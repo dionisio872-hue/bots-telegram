@@ -29,10 +29,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-# Permite importar o pacote src/bots a partir deste diretório irmão.
-_SRC = Path(__file__).resolve().parents[1] / "src"
-if str(_SRC) not in sys.path:
-    sys.path.insert(0, str(_SRC))
+# Permite importar o pacote src/bots: tenta os layouts conhecidos
+# (webhook.py na raiz do repo, com src/ ao lado; ou numa subpasta, com src/ no pai).
+for _candidate in (Path(__file__).resolve().parents[0] / "src", Path(__file__).resolve().parents[1] / "src"):
+    if (_candidate / "bots").is_dir():
+        if str(_candidate) not in sys.path:
+            sys.path.insert(0, str(_candidate))
+        break
 
 from bots.config import ORGS, ServiceConfig  # noqa: E402
 from bots.service import BotService  # noqa: E402
