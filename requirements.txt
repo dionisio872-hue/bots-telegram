@@ -1,0 +1,5 @@
+# v1 usa SOMENTE a biblioteca padrão do Python 3.11+ (urllib/json) —
+# nenhuma dependência obrigatória para rodar o serviço.
+#
+# Desenvolvimento/testes (opcional):
+#   pytest  — os testes também rodam com unittest da stdlib, sem instalar nada.
