@@ -1,0 +1,31 @@
+"""Cliente mínimo da Bot API do Telegram (getUpdates/sendMessage) — stdlib."""
+from __future__ import annotations
+
+import json
+import urllib.parse
+import urllib.request
+
+
+class TelegramClient:
+    def __init__(self, token: str):
+        if not token:
+            raise RuntimeError("Token do bot vazio — defina a variável de ambiente do bot.")
+        self._base = f"https://api.telegram.org/bot{token}"
+
+    def _call(self, method: str, params: dict, timeout_s: int = 40) -> dict:
+        url = f"{self._base}/{method}?{urllib.parse.urlencode(params)}"
+        with urllib.request.urlopen(url, timeout=timeout_s) as resp:  # noqa: S310 (API oficial)
+            data = json.loads(resp.read().decode("utf-8"))
+        if not data.get("ok"):
+            raise RuntimeError(f"Telegram {method} falhou: {data.get('description', data)}")
+        return data["result"]
+
+    def get_updates(self, offset: int | None, timeout_s: int = 30) -> list[dict]:
+        params: dict = {"timeout": timeout_s}
+        if offset is not None:
+            params["offset"] = offset
+        return self._call("getUpdates", params, timeout_s=timeout_s + 10)
+
+    def send_message(self, chat_id: int, text: str) -> dict:
+        # Telegram limita a 4096 caracteres por mensagem.
+        return self._call("sendMessage", {"chat_id": chat_id, "text": text[:4096]})
