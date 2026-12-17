@@ -77,7 +77,19 @@ class BotService:
             + history[-self.cfg.history_limit:]
             + [{"role": "user", "content": text}]
         )
-        answer = self.ai.chat(messages)
+        try:
+            answer = self.ai.chat(messages)
+        except Exception:  # noqa: BLE001 — IA fora do ar nunca pode virar silêncio pro cliente
+            log.exception("Falha na IA de %s; respondendo fallback", self.org.org_id)
+            if self.org.org_id == "los_hombres":
+                return (
+                    "Tive uma instabilidade agora e não consegui te responder direito. "
+                    f"Chama no {self.org.handoff_human_label} que te atendem na hora: {self.org.handoff_human_url}"
+                )
+            return (
+                "Tive uma instabilidade agora e não consegui te responder direito. "
+                "Tenta de novo em alguns instantes — e o site oficial é https://jontattomasso.com/"
+            )
         history.extend(
             [{"role": "user", "content": text}, {"role": "assistant", "content": answer}]
         )

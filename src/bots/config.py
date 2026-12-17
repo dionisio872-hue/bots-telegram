@@ -65,7 +65,7 @@ ORGS: dict[str, OrgConfig] = {
 
 @dataclass
 class ServiceConfig:
-    openai_api_key: str = field(default_factory=lambda: os.environ.get("OPENAI_API_KEY", ""))
+    openai_api_key: str = field(default_factory=lambda: os.environ.get("OPENAI_API_KEY", "").strip())
     openai_model: str = field(default_factory=lambda: os.environ.get("OPENAI_MODEL", "gpt-6-luna"))
     poll_timeout_s: int = 30
     history_limit: int = 12  # mensagens de contexto por conversa
