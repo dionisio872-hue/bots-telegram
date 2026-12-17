@@ -1,0 +1,185 @@
+{
+  "versao": "2026-12-17",
+  "nota": "Links de formulário individuais documentados, sem teste ao vivo. null significa não confirmado.",
+  "destinos": {
+    "site": "https://www.loshombres.com.br/",
+    "tabela": "https://www.loshombres.com.br/tabela.html",
+    "quiz": "https://www.loshombres.com.br/quiz.html",
+    "agendamento": "https://www.loshombres.com.br/agendar",
+    "formulario": "https://los-hombres-v5-previa.dionisio872.chatgpt.site/",
+    "whatsapp": "https://wa.me/5531983244713"
+  },
+  "tecnicas": [
+    {
+      "id": "MASS-001",
+      "nome": "Relaxante Sensual",
+      "referencia": "Relaxamento e experiência sensorial",
+      "apresentacao": "https://www.loshombres.com.br/index.html#massagem-relaxante-sensual",
+      "agendamento": "https://www.loshombres.com.br/agendar?agendar=massagem-relaxante-sensual",
+      "formulario": "https://los-hombres-v5-previa.dionisio872.chatgpt.site/m/relaxante-sensual?lang=pt",
+      "estado": "documentado_sem_teste_ao_vivo"
+    },
+    {
+      "id": "MASS-002",
+      "nome": "Tantra Experience",
+      "referencia": "Presença, respiração e percepção corporal",
+      "apresentacao": "https://www.loshombres.com.br/index.html#massagem-tantra-experience",
+      "agendamento": "https://www.loshombres.com.br/agendar?agendar=massagem-tantra-experience",
+      "formulario": "https://los-hombres-v5-previa.dionisio872.chatgpt.site/m/61453314-6fe9-4e53-b51b-d9f2edfccda4?lang=pt",
+      "estado": "documentado_sem_teste_ao_vivo"
+    },
+    {
+      "id": "MASS-003",
+      "nome": "Quick Massage",
+      "referencia": "Sessão breve conforme descrição a revisar",
+      "apresentacao": "https://www.loshombres.com.br/index.html#massagem-quick",
+      "agendamento": "https://www.loshombres.com.br/agendar?agendar=massagem-quick",
+      "formulario": "https://los-hombres-v5-previa.dionisio872.chatgpt.site/m/quick?lang=pt",
+      "estado": "identificador_documentado_no_codigo_sem_teste_ao_vivo"
+    },
+    {
+      "id": "MASS-004",
+      "nome": "Miofacial",
+      "referencia": "Nome e finalidade precisam de conferência",
+      "apresentacao": "https://www.loshombres.com.br/index.html#massagem-miofacial",
+      "agendamento": "https://www.loshombres.com.br/agendar?agendar=massagem-miofacial",
+      "formulario": null,
+      "estado": "confirmar_variante_jonathan_ou_micael"
+    },
+    {
+      "id": "MASS-005",
+      "nome": "Nuru Summa",
+      "referencia": "Vivência corporal e sensorial",
+      "apresentacao": "https://www.loshombres.com.br/index.html#massagem-nuru-summa",
+      "agendamento": "https://www.loshombres.com.br/agendar?agendar=massagem-nuru-summa",
+      "formulario": "https://los-hombres-v5-previa.dionisio872.chatgpt.site/m/nuru?lang=pt",
+      "estado": "documentado_sem_teste_ao_vivo"
+    },
+    {
+      "id": "MASS-006",
+      "nome": "Tantra Mútua",
+      "referencia": "Experiência guiada de toque consciente",
+      "apresentacao": "https://www.loshombres.com.br/index.html#massagem-tantra-mutua",
+      "agendamento": "https://www.loshombres.com.br/agendar?agendar=massagem-tantra-mutua",
+      "formulario": "https://los-hombres-v5-previa.dionisio872.chatgpt.site/m/tantra-mutua?lang=pt",
+      "estado": "documentado_sem_teste_ao_vivo"
+    },
+    {
+      "id": "MASS-007",
+      "nome": "Podoloterapia",
+      "referencia": "Sessão com foco nos pés",
+      "apresentacao": "https://www.loshombres.com.br/index.html#massagem-podoloterapia",
+      "agendamento": "https://www.loshombres.com.br/agendar?agendar=massagem-podoloterapia",
+      "formulario": "https://los-hombres-v5-previa.dionisio872.chatgpt.site/m/cea991db-c377-4e66-aec3-352f5a6a7630?lang=pt",
+      "estado": "documentado_sem_teste_ao_vivo"
+    },
+    {
+      "id": "MASS-008",
+      "nome": "Blind Experience",
+      "referencia": "Experiência sensorial com restrição visual",
+      "apresentacao": "https://www.loshombres.com.br/index.html#massagem-blind-experience",
+      "agendamento": "https://www.loshombres.com.br/agendar?agendar=massagem-blind-experience",
+      "formulario": "https://los-hombres-v5-previa.dionisio872.chatgpt.site/m/de2cdccc-a983-46f0-8de9-230ae27184ca?lang=pt",
+      "estado": "documentado_sem_teste_ao_vivo"
+    },
+    {
+      "id": "MASS-009",
+      "nome": "Dos Deuses",
+      "referencia": "Experiência descrita pelo estúdio como premium",
+      "apresentacao": "https://www.loshombres.com.br/index.html#massagem-dos-deuses",
+      "agendamento": "https://www.loshombres.com.br/agendar?agendar=massagem-dos-deuses",
+      "formulario": null,
+      "estado": "link_individual_pendente"
+    },
+    {
+      "id": "MASS-010",
+      "nome": "HOT",
+      "referencia": "Descrição informativa a revisar",
+      "apresentacao": "https://www.loshombres.com.br/index.html#massagem-hot",
+      "agendamento": "https://www.loshombres.com.br/agendar?agendar=massagem-hot",
+      "formulario": null,
+      "estado": "link_individual_pendente"
+    },
+    {
+      "id": "MASS-011",
+      "nome": "Tie and Teaser (BDSM)",
+      "referencia": "Experiência sensorial guiada, com limites e consentimento",
+      "apresentacao": "https://www.loshombres.com.br/index.html#massagem-tie-and-teaser",
+      "agendamento": "https://www.loshombres.com.br/agendar?agendar=massagem-tie-and-teaser",
+      "formulario": null,
+      "estado": "link_individual_pendente"
+    },
+    {
+      "id": "MASS-012",
+      "nome": "Hidrotantra",
+      "referencia": "Experiência em ambiente aquático",
+      "apresentacao": "https://www.loshombres.com.br/index.html#massagem-hidrotantra",
+      "agendamento": "https://www.loshombres.com.br/agendar?agendar=massagem-hidrotantra",
+      "formulario": null,
+      "estado": "link_individual_pendente"
+    },
+    {
+      "id": "MASS-013",
+      "nome": "Burn",
+      "referencia": "Experiência térmica e sensorial a revisar",
+      "apresentacao": "https://www.loshombres.com.br/index.html#massagem-burn",
+      "agendamento": "https://www.loshombres.com.br/agendar?agendar=massagem-burn",
+      "formulario": null,
+      "estado": "link_individual_pendente"
+    },
+    {
+      "id": "MASS-014",
+      "nome": "Summa Experientia",
+      "referencia": "Combinação de técnicas descritas pelo estúdio",
+      "apresentacao": "https://www.loshombres.com.br/index.html#massagem-summa-experientia",
+      "agendamento": "https://www.loshombres.com.br/agendar?agendar=massagem-summa-experientia",
+      "formulario": null,
+      "estado": "link_individual_pendente"
+    },
+    {
+      "id": "MASS-015",
+      "nome": "Relaxante 4 Mãos",
+      "referencia": "Sessão com dois profissionais",
+      "apresentacao": "https://www.loshombres.com.br/index.html#massagem-4-maos",
+      "agendamento": "https://www.loshombres.com.br/agendar?agendar=massagem-4-maos",
+      "formulario": "https://los-hombres-v5-previa.dionisio872.chatgpt.site/m/massagem-4-maos?lang=pt",
+      "estado": "documentado_sem_teste_ao_vivo"
+    },
+    {
+      "id": "MASS-016",
+      "nome": "Nuru Casal",
+      "referencia": "Vivência sensorial para casal",
+      "apresentacao": "https://www.loshombres.com.br/index.html#massagem-nuru-casais",
+      "agendamento": "https://www.loshombres.com.br/agendar?agendar=massagem-nuru-casais",
+      "formulario": null,
+      "estado": "link_individual_pendente"
+    },
+    {
+      "id": "MASS-017",
+      "nome": "Tântrica Casal",
+      "referencia": "Sessão para casal com presença e percepção corporal",
+      "apresentacao": "https://www.loshombres.com.br/index.html#massagem-tantrica-casais",
+      "agendamento": "https://www.loshombres.com.br/agendar?agendar=massagem-tantrica-casais",
+      "formulario": "https://los-hombres-v5-previa.dionisio872.chatgpt.site/m/0d622f00-e3f6-44e7-85a1-de1119c078d1?lang=pt",
+      "estado": "documentado_sem_teste_ao_vivo"
+    },
+    {
+      "id": "MASS-018",
+      "nome": "Grupo às Cegas",
+      "referencia": "Experiência em grupo, conforme regras a revisar",
+      "apresentacao": "https://www.loshombres.com.br/?modal=cegas",
+      "agendamento": "https://www.loshombres.com.br/?modal=cegas",
+      "formulario": null,
+      "estado": "link_individual_pendente"
+    },
+    {
+      "id": "MASS-019",
+      "nome": "Ventosa — Micael",
+      "referencia": "Recurso com ventosas; nome da página precisa ser conferido",
+      "apresentacao": "https://drive.google.com/file/d/1rLtbjo84VKprCxUP6llxRS3EVhymPYzG/view",
+      "agendamento": null,
+      "formulario": "https://los-hombres-v5-previa.dionisio872.chatgpt.site/m/ventosaterapia?lang=pt",
+      "estado": "links_de_agendamento_divergentes_na_planilha"
+    }
+  ]
+}
