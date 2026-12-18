@@ -82,7 +82,14 @@ class BotResponder:
                 return
         if not out.text:
             return
-        if out.reply_markup is not None and not self._custom_send:
+        if out.html_text and not self._custom_send:
+            # FRENTE 2: versão rica (título em negrito + blockquote) com
+            # os botões estilo app, via parse_mode=HTML.
+            tg.send_message(
+                chat_id, out.html_text,
+                reply_markup=out.reply_markup, parse_mode="HTML",
+            )
+        elif out.reply_markup is not None and not self._custom_send:
             tg.send_message(chat_id, out.text, reply_markup=out.reply_markup)
         else:
             self._send(chat_id, out.text)
