@@ -38,7 +38,7 @@ for _candidate in (Path(__file__).resolve().parents[0] / "src", Path(__file__).r
         break
 
 from bots.config import ORGS, ServiceConfig  # noqa: E402
-from bots.service import BotService  # noqa: E402
+from bots.service import BotService, OutgoingMessage  # noqa: E402
 from bots.telegram import media_kind  # noqa: E402
 
 log = logging.getLogger(__name__)
@@ -65,14 +65,47 @@ class BotResponder:
     def __init__(self, service: BotService, send_fn: Callable[[int, str], dict] | None = None):
         self.service = service
         self._send = send_fn or service.telegram.send_message
+        # Com send_fn injetado (testes), só o texto é entregue; teclado,
+        # edição e toast de callback vão pela API real do serviço.
+        self._custom_send = send_fn is not None
 
-    def handle_text(self, chat_id: int, text: str) -> None:
-        answer = self.service.reply(chat_id, text)
+    def _deliver(self, chat_id: int, out: OutgoingMessage) -> None:
+        tg = self.service.telegram
+        if out.callback_answer is not None and not self._custom_send:
+            cq_id, cq_text = out.callback_answer
+            if cq_id:
+                tg.answer_callback_query(cq_id, cq_text)
+        if out.edit_markup is not None and not self._custom_send:
+            e_chat, e_msg, markup = out.edit_markup
+            tg.edit_message_reply_markup(e_chat, e_msg, markup)
+            if not out.text:
+                return
+        if not out.text:
+            return
+        if out.reply_markup is not None and not self._custom_send:
+            tg.send_message(chat_id, out.text, reply_markup=out.reply_markup)
+        else:
+            self._send(chat_id, out.text)
+
+    def handle_text(self, chat_id: int, text: str, language_code: str | None = None) -> None:
+        out = self.service.reply_full(chat_id, text, language_code)
+        self._deliver(chat_id, out)
+
+    def handle_media(self, chat_id: int, kind: str, language_code: str | None = None) -> None:
+        answer = self.service.reply_media(chat_id, kind, language_code)
         self._send(chat_id, answer)
 
-    def handle_media(self, chat_id: int, kind: str) -> None:
-        answer = self.service.reply_media(chat_id, kind)
-        self._send(chat_id, answer)
+    def handle_callback(
+        self,
+        chat_id: int,
+        data: str,
+        callback_query_id: str = "",
+        message_id: int | None = None,
+        language_code: str | None = None,
+    ) -> None:
+        out = self.service.handle_callback(chat_id, data, callback_query_id, message_id, language_code)
+        if out is not None:
+            self._deliver(chat_id, out)
 
 
 class WebhookDispatcher:
@@ -100,36 +133,65 @@ class WebhookDispatcher:
         except (ValueError, UnicodeDecodeError):
             return WebhookResult(400, {"ok": False, "error": "JSON inválido"})
 
+        responder = self.responders[org_id]
+
+        # Callback de botão inline (seletor de idioma): vem em callback_query,
+        # com a mensagem original e o language_code de quem tocou.
+        cq = update.get("callback_query")
+        if cq:
+            cmsg = cq.get("message") or {}
+            cchat = cmsg.get("chat") or {}
+            if "id" not in cchat:
+                return WebhookResult(200, {"ok": True, "ignored": True})
+            payload = (
+                "callback",
+                cchat["id"],
+                cq.get("data") or "",
+                cq.get("id") or "",
+                cmsg.get("message_id"),
+                (cq.get("from") or {}).get("language_code"),
+            )
+            if defer:
+                threading.Thread(target=self._safe_dispatch, args=(responder, payload), daemon=True).start()
+            else:
+                self._safe_dispatch(responder, payload)
+            return WebhookResult(200, {"ok": True})
+
         msg = update.get("message") or update.get("edited_message") or {}
         chat = msg.get("chat") or {}
         if "id" not in chat:
-            # Update sem chat de mensagem (entrada no grupo, callback etc.): aceita e ignora.
+            # Update sem chat de mensagem (entrada no grupo etc.): aceita e ignora.
             return WebhookResult(200, {"ok": True, "ignored": True})
 
-        responder = self.responders[org_id]
         chat_id = chat["id"]
+        language_code = (msg.get("from") or {}).get("language_code")
         text = msg.get("text") or msg.get("caption") or ""
         kind = "" if text else (media_kind(msg) or "")
         if not text and not kind:
             return WebhookResult(200, {"ok": True, "ignored": True})
 
+        payload = ("media", chat_id, kind, language_code) if kind else ("text", chat_id, text, language_code)
         if defer:
-            threading.Thread(
-                target=self._safe_handle, args=(responder, chat_id, text, kind), daemon=True
-            ).start()
+            threading.Thread(target=self._safe_dispatch, args=(responder, payload), daemon=True).start()
         else:
-            self._safe_handle(responder, chat_id, text, kind)
+            self._safe_dispatch(responder, payload)
         return WebhookResult(200, {"ok": True})
 
     @staticmethod
-    def _safe_handle(responder: BotResponder, chat_id: int, text: str, kind: str = "") -> None:
+    def _safe_dispatch(responder: BotResponder, payload: tuple) -> None:
         try:
-            if kind:
-                responder.handle_media(chat_id, kind)
+            kind = payload[0]
+            if kind == "callback":
+                _, chat_id, data, cq_id, message_id, language_code = payload
+                responder.handle_callback(chat_id, data, cq_id, message_id, language_code)
+            elif kind == "media":
+                _, chat_id, media, language_code = payload
+                responder.handle_media(chat_id, media, language_code)
             else:
-                responder.handle_text(chat_id, text)
+                _, chat_id, text, language_code = payload
+                responder.handle_text(chat_id, text, language_code)
         except Exception:  # noqa: BLE001 — erro de IA/rede não pode virar retry do Telegram
-            log.exception("Erro ao processar update (chat %s)", chat_id)
+            log.exception("Erro ao processar update (chat %s)", payload[1] if len(payload) > 1 else "?")
 
 
 def build_dispatcher(service_config: ServiceConfig | None = None) -> WebhookDispatcher:
