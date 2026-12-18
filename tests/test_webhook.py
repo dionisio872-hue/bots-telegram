@@ -113,12 +113,30 @@ class WebhookTest(unittest.TestCase):
         system = self.ai.calls[0][0]["content"]
         self.assertIn("Los Hombres", system)
 
-    def test_update_sem_texto_200_ignorado(self):
+    def test_update_sem_texto_foto_recebe_resposta(self):
+        # P0-1: foto sem texto não é mais ignorada — o bot responde com a
+        # orientação padrão (comprovante → WhatsApp oficial).
         body = json.dumps({"update_id": 2, "message": {"chat": {"id": 5}, "photo": []}}).encode()
+        r = self.handle("los_hombres", header("segredo-lh"), body)
+        self.assertEqual(r.status, 200)
+        self.assertEqual(len(self.sent), 1)
+        self.assertIn("wa.me/5531983244713", self.sent[0][1])
+
+    def test_update_sem_chat_200_ignorado(self):
+        body = json.dumps({"update_id": 3, "my_chat_member": {"chat": {"id": -100}}}).encode()
         r = self.handle("los_hombres", header("segredo-lh"), body)
         self.assertEqual(r.status, 200)
         self.assertTrue(r.payload.get("ignored"))
         self.assertEqual(self.sent, [])
+
+    def test_foto_com_legenda_trata_como_texto(self):
+        body = json.dumps(
+            {"update_id": 4, "message": {"chat": {"id": 5}, "photo": [], "caption": "/start"}}
+        ).encode()
+        r = self.handle("los_hombres", header("segredo-lh"), body)
+        self.assertEqual(r.status, 200)
+        self.assertEqual(len(self.sent), 1)
+        self.assertIn("Los Hombres", self.sent[0][1])
 
     def test_json_invalido_400(self):
         r = self.handle("los_hombres", header("segredo-lh"), b"nao-e-json")
