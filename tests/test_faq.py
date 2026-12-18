@@ -198,12 +198,18 @@ class FaqTest(unittest.TestCase):
         self.assertIn("Conteúdo grátis", r)
 
     def test_start_lh_avisa_horario_humano(self):
-        r = self.lh.reply(1, "/start")
+        # Sem idioma salvo, o /start abre o seletor de idioma; a
+        # boas-vindas (com o aviso de horário humano) vem no toque.
+        out = self.lh.reply_full(1, "/start")
+        self.assertIsNotNone(out.reply_markup)
+        r = self.lh.handle_callback(1, "lang:set:pt-BR").text
         self.assertIn("9h–19h", r)
         self.assertIn("24h", r)
 
     def test_start_jtm_nao_e_o_jonathan(self):
-        r = self.jtm.reply(1, "/start")
+        out = self.jtm.reply_full(1, "/start")
+        self.assertIsNotNone(out.reply_markup)
+        r = self.jtm.handle_callback(1, "lang:set:pt-BR").text
         self.assertIn("não sou o Jonathan", r)
 
 

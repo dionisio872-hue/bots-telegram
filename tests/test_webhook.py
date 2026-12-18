@@ -53,6 +53,20 @@ def header(secret: str) -> dict:
     return {"X-Telegram-Bot-Api-Secret-Token": secret}
 
 
+def make_callback(data: str, chat_id: int = 123) -> bytes:
+    return json.dumps(
+        {
+            "update_id": 9,
+            "callback_query": {
+                "id": "cb1",
+                "from": {"id": 999, "first_name": "Teste", "language_code": "pt-br"},
+                "message": {"message_id": 10, "chat": {"id": chat_id, "type": "private"}},
+                "data": data,
+            },
+        }
+    ).encode("utf-8")
+
+
 class WebhookTest(unittest.TestCase):
     def setUp(self):
         self.sent: list[tuple[int, str]] = []
@@ -70,16 +84,24 @@ class WebhookTest(unittest.TestCase):
         return self.d.handle(org, headers, body, defer=False)
 
     def test_start_los_hombres(self):
+        # /start sem idioma salvo abre o seletor; o toque no idioma
+        # dispara a boas-vindas da org.
         r = self.handle("los_hombres", header("segredo-lh"), make_update("/start"))
         self.assertEqual(r.status, 200)
         self.assertEqual(len(self.sent), 1)
-        self.assertIn("Los Hombres", self.sent[0][1])
+        self.assertIn("Escolha seu idioma", self.sent[0][1])
         self.assertEqual(self.ai.calls, [])  # /start não chama a IA
+        r = self.handle("los_hombres", header("segredo-lh"), make_callback("lang:set:pt-BR"))
+        self.assertEqual(r.status, 200)
+        self.assertIn("Los Hombres", self.sent[-1][1])
 
     def test_start_jontattomasso(self):
         r = self.handle("jontattomasso", header("segredo-jtm"), make_update("/start"))
         self.assertEqual(r.status, 200)
-        self.assertIn("Jontattomasso", self.sent[0][1])
+        self.assertIn("Escolha seu idioma", self.sent[0][1])
+        r = self.handle("jontattomasso", header("segredo-jtm"), make_callback("lang:set:pt-BR"))
+        self.assertEqual(r.status, 200)
+        self.assertIn("Jontattomasso", self.sent[-1][1])
 
     def test_secret_errado_403_sem_envio(self):
         r = self.handle("los_hombres", header("errado"), make_update("/start"))
@@ -136,7 +158,7 @@ class WebhookTest(unittest.TestCase):
         r = self.handle("los_hombres", header("segredo-lh"), body)
         self.assertEqual(r.status, 200)
         self.assertEqual(len(self.sent), 1)
-        self.assertIn("Los Hombres", self.sent[0][1])
+        self.assertIn("Escolha seu idioma", self.sent[0][1])
 
     def test_json_invalido_400(self):
         r = self.handle("los_hombres", header("segredo-lh"), b"nao-e-json")
