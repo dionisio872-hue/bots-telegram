@@ -163,8 +163,17 @@ class SelectorFlowTest(unittest.TestCase):
     def test_start_com_salvo_vai_direto(self):
         self.lh.handle_callback(42, "lang:set:de")
         out = self.lh.reply_full(42, "/start")
-        self.assertIsNone(out.reply_markup)
         self.assertEqual(out.text, i18n.t("start_lh", "de"))
+        # FRENTE 2 (18/12/2026): as boas-vindas ganham os botões estilo
+        # app (URLs), NÃO o teclado do seletor de idioma.
+        self.assertIsNotNone(out.reply_markup)
+        callbacks = [
+            btn.get("callback_data", "")
+            for row in out.reply_markup["inline_keyboard"] for btn in row
+        ]
+        self.assertFalse(any(c.startswith("lang:") for c in callbacks))
+        urls = [btn.get("url", "") for row in out.reply_markup["inline_keyboard"] for btn in row]
+        self.assertTrue(any("loshombres.com.br/agendar" in u for u in urls))
 
     def test_idioma_reabre_seletor_mesmo_com_salvo(self):
         self.lh.handle_callback(42, "lang:set:de")
