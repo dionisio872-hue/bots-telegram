@@ -1,0 +1,281 @@
+"""Botões estilo app (FRENTE 2 — pedido do Jonathan, 18/12/2026).
+
+Em vez de links soltos no texto, as mensagens-chave dos dois bots
+ganham teclados inline com botões de URL:
+- /start e boas-vindas: os destinos principais de cada organização;
+- handoff: botão para o destino certo (WhatsApp LH / MadBot JTM /
+  WhatsApp da tatuagem);
+- FAQ: o link principal da resposta vira botão (agendador, tabela,
+  técnica, formulário, MadBot, canal...);
+- respostas da IA: se o texto cita um destino conhecido, o link
+  principal vira botão abaixo da mensagem;
+- agenda desligada: botão [📅 Ver horários e agendar] pro agendador.
+
+Os rótulos ficam neste módulo (não no i18n) para não quebrar a trava
+de completude dos 42 templates × 30 idiomas: há rótulo em pt-BR, en,
+es, fr, de, it e zh-CN; os demais idiomas caem para o inglês.
+URLs são sempre os destinos oficiais já validados (knowledge/).
+"""
+from __future__ import annotations
+
+import re
+
+from .config import OrgConfig
+from .handoff import Handoff
+from .links import get_catalog
+
+MADBOT_URL = "https://t.me/Jontattomasso_bot"
+CANAL_JTM_URL = "https://t.me/jontattomassocanal1"
+LH_BOT_URL = "https://t.me/LosHombresIA_bot"
+YT_TAUROO_URL = "https://www.youtube.com/@TaurooTattoo"
+IG_DIONISIO_URL = "https://www.instagram.com/dionisiofotografia"
+
+_LABELS: dict[str, dict[str, str]] = {
+    "book": {
+        "pt-BR": "📅 Agendar", "en": "📅 Book now", "es": "📅 Reservar",
+        "fr": "📅 Réserver", "de": "📅 Termin buchen", "it": "📅 Prenota",
+        "zh-CN": "📅 预约",
+    },
+    "schedule": {
+        "pt-BR": "📅 Ver horários e agendar", "en": "📅 See times & book",
+        "es": "📅 Ver horarios y reservar", "fr": "📅 Voir les horaires et réserver",
+        "de": "📅 Zeiten ansehen & buchen", "it": "📅 Vedi orari e prenota",
+        "zh-CN": "📅 查看时间并预约",
+    },
+    "techniques": {
+        "pt-BR": "💆 Técnicas e preços", "en": "💆 Techniques & prices",
+        "es": "💆 Técnicas y precios", "fr": "💆 Techniques et tarifs",
+        "de": "💆 Techniken & Preise", "it": "💆 Tecniche e prezzi",
+        "zh-CN": "💆 项目与价格",
+    },
+    "table": {
+        "pt-BR": "💆 Ver tabela completa", "en": "💆 Full price list",
+        "es": "💆 Lista completa de precios", "fr": "💆 Tous les tarifs",
+        "de": "💆 Komplette Preisliste", "it": "💆 Listino completo",
+        "zh-CN": "💆 完整价目表",
+    },
+    "whatsapp": {
+        "pt-BR": "📱 WhatsApp do estúdio", "en": "📱 Studio WhatsApp",
+        "es": "📱 WhatsApp del estudio", "fr": "📱 WhatsApp du studio",
+        "de": "📱 Studio-WhatsApp", "it": "📱 WhatsApp dello studio",
+        "zh-CN": "📱 工作室 WhatsApp",
+    },
+    "site": {
+        "pt-BR": "🌐 Site", "en": "🌐 Website", "es": "🌐 Sitio web",
+        "fr": "🌐 Site web", "de": "🌐 Webseite", "it": "🌐 Sito web",
+        "zh-CN": "🌐 网站",
+    },
+    "site_official": {
+        "pt-BR": "🌐 Site oficial", "en": "🌐 Official site",
+        "es": "🌐 Sitio oficial", "fr": "🌐 Site officiel",
+        "de": "🌐 Offizielle Seite", "it": "🌐 Sito ufficiale",
+        "zh-CN": "🌐 官方网站",
+    },
+    "form": {
+        "pt-BR": "📝 Formulário de preferências", "en": "📝 Preferences form",
+        "es": "📝 Formulario de preferencias", "fr": "📝 Formulaire de préférences",
+        "de": "📝 Präferenzformular", "it": "📝 Modulo preferenze",
+        "zh-CN": "📝 偏好表单",
+    },
+    "technique_book": {
+        "pt-BR": "📅 Agendar essa técnica", "en": "📅 Book this technique",
+        "es": "📅 Reservar esta técnica", "fr": "📅 Réserver cette technique",
+        "de": "📅 Diese Technik buchen", "it": "📅 Prenota questa tecnica",
+        "zh-CN": "📅 预约这个项目",
+    },
+    "quiz": {
+        "pt-BR": "🎯 Fazer o teste", "en": "🎯 Take the quiz",
+        "es": "🎯 Hacer el test", "fr": "🎯 Faire le test",
+        "de": "🎯 Test machen", "it": "🎯 Fai il test", "zh-CN": "🎯 做测试",
+    },
+    "vip": {
+        "pt-BR": "⭐ Assinar VIP", "en": "⭐ Join the VIP",
+        "es": "⭐ Suscribirme al VIP", "fr": "⭐ Rejoindre le VIP",
+        "de": "⭐ VIP beitreten", "it": "⭐ Abbonati al VIP", "zh-CN": "⭐ 订阅 VIP",
+    },
+    "sales_bot": {
+        "pt-BR": "⭐ Bot de vendas", "en": "⭐ Sales bot",
+        "es": "⭐ Bot de ventas", "fr": "⭐ Bot de vente",
+        "de": "⭐ Verkaufsbot", "it": "⭐ Bot di vendita", "zh-CN": "⭐ 销售机器人",
+    },
+    "channel": {
+        "pt-BR": "📣 Canal gratuito", "en": "📣 Free channel",
+        "es": "📣 Canal gratuito", "fr": "📣 Chaîne gratuite",
+        "de": "📣 Kostenloser Kanal", "it": "📣 Canale gratuito",
+        "zh-CN": "📣 免费频道",
+    },
+    "youtube": {"pt-BR": "▶️ YouTube", "en": "▶️ YouTube"},
+    "instagram": {"pt-BR": "📸 Instagram", "en": "📸 Instagram"},
+    "lh_bot": {
+        "pt-BR": "💆 Bot Los Hombres", "en": "💆 Los Hombres bot",
+        "es": "💆 Bot Los Hombres", "fr": "💆 Bot Los Hombres",
+        "de": "💆 Los Hombres Bot", "it": "💆 Bot Los Hombres",
+        "zh-CN": "💆 Los Hombres 机器人",
+    },
+}
+
+
+def label(key: str, language: str = "pt-BR") -> str:
+    """Rótulo do botão no idioma do usuário (fallback: base do idioma → en → pt-BR)."""
+    variants = _LABELS[key]
+    if language in variants:
+        return variants[language]
+    base = (language or "").split("-")[0]
+    for code, text in variants.items():
+        if code.split("-")[0] == base:
+            return text
+    return variants.get("en") or variants["pt-BR"]
+
+
+def _btn(key: str, url: str, language: str) -> dict:
+    return {"text": label(key, language), "url": url}
+
+
+def _kb(*rows: list[dict]) -> dict:
+    return {"inline_keyboard": [row for row in rows if row]}
+
+
+# ------------------------------------------------------------------ /start
+
+def start_keyboard(org: OrgConfig, language: str = "pt-BR") -> dict:
+    """Botões da boas-vindas: os destinos principais de cada org."""
+    if org.org_id == "los_hombres":
+        d = get_catalog().destinations
+        return _kb(
+            [_btn("book", d["agendamento"], language)],
+            [_btn("techniques", d["tabela"], language), _btn("whatsapp", d["whatsapp"], language)],
+            [_btn("site", d["site"], language)],
+        )
+    return _kb(
+        [_btn("vip", MADBOT_URL, language)],
+        [_btn("site_official", org.site_url, language), _btn("channel", CANAL_JTM_URL, language)],
+    )
+
+
+# ----------------------------------------------------------------- handoff
+
+def handoff_keyboard(org: OrgConfig, handoff: Handoff, language: str = "pt-BR") -> dict | None:
+    """Botão para o destino do handoff (o link principal sai do texto)."""
+    if not handoff.target_url:
+        return None
+    if org.org_id == "los_hombres":
+        return _kb([_btn("whatsapp", handoff.target_url, language)])
+    if handoff.reason == "orcamento_tatuagem_so_pelo_whatsapp_do_estudio":
+        return _kb([_btn("whatsapp", handoff.target_url, language)])
+    if handoff.reason == "suporte_assinatura":
+        return _kb([_btn("sales_bot", handoff.target_url, language)])
+    return _kb([_btn("vip", handoff.target_url, language)])
+
+
+# ---------------------------------------------------------------------- FAQ
+
+def faq_keyboard(org: OrgConfig, reason: str, text: str, language: str = "pt-BR") -> dict | None:
+    """Botão da FAQ pela razão que disparou (link principal da resposta)."""
+    if org.org_id == "los_hombres":
+        d = get_catalog().destinations
+        if reason == "faq_horarios":
+            return _kb([_btn("schedule", d["agendamento"], language)])
+        if reason == "faq_precos":
+            return _kb([_btn("table", d["tabela"], language)])
+        if reason == "faq_limite_programa":
+            return _kb([_btn("table", d["tabela"], language)])
+        if reason == "faq_tecnica_links":
+            catalog = get_catalog()
+            tech = catalog.find_technique(text)
+            if tech is not None and tech.booking:
+                return _kb([_btn("technique_book", tech.booking, language)])
+            if tech is not None and tech.form:
+                return _kb([_btn("form", catalog.form_url(tech, language), language)])
+            return _kb([_btn("book", d["agendamento"], language)])
+        if reason == "faq_formulario":
+            catalog = get_catalog()
+            tech = catalog.find_technique(text)
+            return _kb([_btn("form", catalog.form_url(tech, language), language)])
+        if reason in ("faq_sinal", "faq_emergencia", "faq_golpe", "faq_perfil_falso"):
+            return _kb([_btn("whatsapp", org.handoff_human_url, language)])
+        if reason in ("faq_cashback", "faq_indicacao"):
+            return _kb([_btn("form", d["formulario"], language)])
+        if reason == "faq_endereco":
+            return _kb([_btn("schedule", d["agendamento"], language)])
+        if reason == "faq_pagamento":
+            return _kb([_btn("book", d["agendamento"], language)])
+        return None
+    # jontattomasso
+    if reason in ("faq_preco_planos", "faq_o_que_e_vip", "faq_privacidade"):
+        return _kb([_btn("vip", MADBOT_URL, language)])
+    if reason == "faq_cupom":
+        return _kb([_btn("vip", MADBOT_URL, language)], [_btn("channel", CANAL_JTM_URL, language)])
+    if reason in ("faq_gratis_previas", "faq_plataformas"):
+        return _kb([_btn("channel", CANAL_JTM_URL, language)])
+    if reason == "faq_conteudo_tatuagem":
+        return _kb([{"text": label("youtube", language), "url": YT_TAUROO_URL}])
+    if reason == "faq_fotografia_cruzado":
+        return _kb([{"text": label("instagram", language), "url": IG_DIONISIO_URL}])
+    if reason == "faq_massagem_cruzado":
+        return _kb([_btn("lh_bot", LH_BOT_URL, language)])
+    if reason in ("faq_golpe", "faq_perfil_falso"):
+        return _kb([_btn("site_official", org.site_url, language)])
+    if reason == "faq_identidade":
+        return _kb([_btn("vip", MADBOT_URL, language)])
+    return None
+
+
+# ------------------------------------------------------------------- agenda
+
+def schedule_keyboard(language: str = "pt-BR") -> dict:
+    """Agenda desligada: o destino é o agendador oficial."""
+    d = get_catalog().destinations
+    return _kb([_btn("schedule", d["agendamento"], language)])
+
+
+def agenda_keyboard(language: str = "pt-BR") -> dict:
+    """Agenda ligada (sugestões): fechar o horário é no agendador."""
+    d = get_catalog().destinations
+    return _kb([_btn("book", d["agendamento"], language)])
+
+
+# ----------------------------------------------------------------------- IA
+
+_URL_RE = re.compile(r"https?://[^\s)>\]]+")
+
+# (trecho da URL citada na resposta, chave do rótulo, URL canônica ou None
+# para usar a própria URL citada). A ordem é a prioridade: o primeiro
+# destino conhecido que a resposta citar vira o botão.
+_AI_TARGETS_LH: tuple[tuple[str, str, str | None], ...] = (
+    ("loshombres.com.br/agendar?", "technique_book", None),
+    ("loshombres.com.br/agendar", "schedule", "https://www.loshombres.com.br/agendar"),
+    ("loshombres.com.br/tabela", "table", "https://www.loshombres.com.br/tabela.html"),
+    ("loshombres.com.br/quiz", "quiz", "https://www.loshombres.com.br/quiz.html"),
+    ("chatgpt.site", "form", None),
+    ("wa.me/5531983244713", "whatsapp", "https://wa.me/5531983244713"),
+    ("loshombres.com.br", "site", "https://www.loshombres.com.br/"),
+)
+
+_AI_TARGETS_JTM: tuple[tuple[str, str, str | None], ...] = (
+    ("t.me/Jontattomasso_bot", "vip", MADBOT_URL),
+    ("t.me/jontattomassocanal1", "channel", CANAL_JTM_URL),
+    ("t.me/LosHombresIA_bot", "lh_bot", LH_BOT_URL),
+    ("wa.me/5531991266270", "whatsapp", "https://wa.me/5531991266270"),
+    ("youtube.com/@TaurooTattoo", "youtube", YT_TAUROO_URL),
+    ("instagram.com/dionisiofotografia", "instagram", IG_DIONISIO_URL),
+    ("jontattomasso.com", "site_official", "https://jontattomasso.com/"),
+)
+
+
+def ai_keyboard(org: OrgConfig, answer: str, language: str = "pt-BR") -> dict | None:
+    """Se a resposta da IA cita um destino conhecido, o link principal
+    vira botão abaixo da mensagem (um botão só — o principal)."""
+    targets = _AI_TARGETS_LH if org.org_id == "los_hombres" else _AI_TARGETS_JTM
+    urls = _URL_RE.findall(answer or "")
+    for needle, key, canonical in targets:
+        for url in urls:
+            if needle in url:
+                return _kb([_btn(key, canonical or url, language)])
+    return None
+
+
+def fallback_keyboard(org: OrgConfig, language: str = "pt-BR") -> dict:
+    """Fallback de IA fora do ar: botão pro canal oficial da org."""
+    if org.org_id == "los_hombres":
+        return _kb([_btn("whatsapp", org.handoff_human_url, language)])
+    return _kb([_btn("site_official", org.site_url, language)])

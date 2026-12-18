@@ -125,9 +125,16 @@ def _plans_for(language: str) -> tuple[str, str]:
 
 
 def _jtm_preco(org: OrgConfig, text: str, language: str) -> str:
-    # "Quanto custa?" sobre OUTRA marca (massagem, tatuagem, ensaio) não é
-    # preço do VIP: devolve vazio e o roteamento segue para o destino certo.
-    if re.search(r"massag|masaje|tatuag|tattoo|ensaio|fotograf", text, re.IGNORECASE):
+    # "Quanto custa?" sobre OUTRA coisa (outra marca, OnlyFans/Privacy,
+    # conteúdo personalizado, live, curso) não é preço do VIP: devolve
+    # vazio e o roteamento segue para o destino certo (bateria
+    # conversacional 18/12/2026: "quanto custa o OnlyFans?" e "ele faz
+    # vídeo personalizado, quanto custa?" recebiam os planos do VIP).
+    if re.search(
+        r"massag|masaje|tatuag|tattoo|ensaio|fotograf|onlyfans|privacy|personaliz|"
+        r"\blive\b|chamada|\bcurso\b",
+        text, re.IGNORECASE,
+    ):
         return ""
     plans, alt = _plans_for(language)
     return t("faq_preco_jtm", language, plans=plans, alt=alt, bot=org.sales_bot)
@@ -150,7 +157,22 @@ _LH_ENDERECO = (
     "https://www.loshombres.com.br/agendar"
 )
 
+# Técnicas cujos preços ESTÃO na lista-resumo do template faq_precos_lh.
+# Se a pergunta cita outra técnica (ou casal), a lista-resumo não responde
+# a pergunta — devolve vazio e a IA responde com o preço da base (ou
+# "consultar", quando o catálogo não publica). Bateria 18/12/2026:
+# "Quanto custa a Tântrica para Casais?" recebia a lista genérica, sem o
+# preço (não publicado) da técnica perguntada.
+_PRECOS_RESUMO = {"Relaxante Sensual", "Nuru Summa", "Relaxante 4 Mãos", "Tantra Experience"}
+
+
 def _lh_precos(org: OrgConfig, text: str, language: str) -> str:
+    catalog = get_catalog()
+    tech = catalog.find_technique(text)
+    if tech is not None and tech.name not in _PRECOS_RESUMO:
+        return ""
+    if tech is None and re.search(r"\bcasais?\b", text, re.IGNORECASE):
+        return ""
     return t("faq_precos_lh", language)
 
 _LH_CASHBACK = (
@@ -168,6 +190,18 @@ _LH_INDICACAO = (
     "elegibilidade. O link de indicação é pessoal e é gerado pelo sistema: entre na Área do "
     "Cliente do formulário e abra a opção de indicação: "
     "https://los-hombres-v5-previa.dionisio872.chatgpt.site/"
+)
+
+# Formas de pagamento da tabela oficial (base: Pix, dinheiro com 5% de
+# desconto, cartão parcelado sujeito às taxas da máquina, PayPal no
+# fluxo online). Bateria 18/12/2026: "quais as formas de pagamento?"
+# caía na IA por falta de FAQ determinística.
+_LH_PAGAMENTO = (
+    "As formas de pagamento da tabela oficial são: Pix; dinheiro (com 5% de desconto); "
+    "e cartão parcelado, sujeito às taxas da máquina. No fluxo online pode aparecer "
+    "também o PayPal. Para reservar, o estúdio pede um sinal a partir de R$ 30,00 via "
+    "Pix — a chave oficial aparece só dentro do fluxo de agendamento — e o restante é "
+    "pago no dia, no local: https://www.loshombres.com.br/agendar"
 )
 
 
@@ -243,6 +277,18 @@ _JTM_PRIVACIDADE = (
     "confira na tela de pagamento do bot de vendas antes de finalizar — é lá que ele é exibido."
 )
 
+# Da base: "Não existe cupom de desconto nem teste grátis do VIP."
+# Bateria 18/12/2026: "tem cupom pro VIP?" caía no handoff de vendas
+# (a palavra VIP dispara o handoff antes da IA) e o cliente saía sem
+# a resposta que a base já tem.
+_JTM_CUPOM = (
+    "Não existe cupom de desconto nem teste grátis do VIP. A amostra oficial são os "
+    "canais gratuitos: o canal no Telegram https://t.me/jontattomassocanal1, o OnlyFans "
+    "gratuito https://onlyfans.com/jontattomassofree e o Privacy gratuito "
+    "https://privacy.com.br/Profile/Jontattomassofree. Os planos — e qualquer campanha "
+    "vigente — aparecem no bot de vendas @Jontattomasso_bot."
+)
+
 
 def _identidade(org: OrgConfig, text: str, language: str) -> str:
     if org.org_id == "los_hombres":
@@ -301,7 +347,7 @@ _ENTRIES: tuple[FaqEntry, ...] = (
     ),
     FaqEntry(
         "jontattomasso", "pre",
-        (r"\bvaza(do|mento|ram|ndo)\b", r"conte[úu]do\s+vazado", r"v[íi]deos?\s+vazados?"),
+        (r"\bvazad", r"conte[úu]do\s+vazado", r"v[íi]deos?.{0,25}vazad"),
         _vazamento_jtm, "faq_vazamento", critical_category="vazamento",
     ),
     # ---------- pré-handoff: LH sinal informativo / JTM preço (H-4) ----------
@@ -314,9 +360,15 @@ _ENTRIES: tuple[FaqEntry, ...] = (
     FaqEntry(
         "jontattomasso", "pre",
         (r"quanto\s+custa", r"quanto\s+[ée]\s+(o|a|pra|para)", r"quais\s+(os|s[ãa]o\s+os)\s+planos",
-         r"pre[çc]o\s+do\s+vip", r"valor\s+(da\s+assinatura|do\s+vip)", r"planos\s+do\s+vip",
-         r"how\s+much", r"cu[áa]nto\s+cuesta"),
+         r"pre[çc]o\s+do\s+vip", r"preco\s+do\s+vip", r"valor\s+(da\s+assinatura|do\s+vip)", r"planos\s+do\s+vip",
+         r"how\s+much", r"cu[áa]nto\s+cuesta",
+         r"qnto\s+custa", r"qto\s+custa"),
         _jtm_preco, "faq_preco_planos",
+    ),
+    FaqEntry(
+        "jontattomasso", "pre",
+        (r"\bcupom\b", r"tem\s+(algum\s+)?desconto", r"desconto\s+(no|pro|pra|para)\s+vip"),
+        _JTM_CUPOM, "faq_cupom",
     ),
     FaqEntry(
         "jontattomasso", "pre",
@@ -333,7 +385,7 @@ _ENTRIES: tuple[FaqEntry, ...] = (
     FaqEntry(
         "los_hombres", "post",
         (r"hor[áa]rio\s+de\s+(funcionamento|atendimento)", r"funcionam?\s+at[ée]\s+que\s+horas",
-         r"que\s+horas\s+(abre|fecha|come[çc]a|termina)", r"\bdomingo\b"),
+         r"que\s+horas\b.{0,15}\b(abre|abrem|fecha|fecham|come[çc]a|termina)\b", r"\bdomingo\b"),
         _lh_horarios, "faq_horarios",
     ),
     FaqEntry(
@@ -356,6 +408,12 @@ _ENTRIES: tuple[FaqEntry, ...] = (
         "los_hombres", "post",
         (r"\bformul[áa]rio\b", r"\banamnese\b", r"\bficha\b", r"[áa]rea\s+do\s+cliente"),
         _lh_formulario, "faq_formulario",
+    ),
+    FaqEntry(
+        "los_hombres", "post",
+        (r"formas?\s+de\s+pagamento", r"aceita(m)?\s+(cart[ãa]o|pix|dinheiro)",
+         r"posso\s+pagar\s+(no|com|de)\s+(cart[ãa]o|pix|dinheiro)", r"pagar\s+no\s+(cart[ãa]o|pix)"),
+        _LH_PAGAMENTO, "faq_pagamento",
     ),
     FaqEntry("los_hombres", "post", (r"\bcashback\b",), _LH_CASHBACK, "faq_cashback"),
     FaqEntry(
@@ -386,10 +444,13 @@ _ENTRIES: tuple[FaqEntry, ...] = (
          r"fotos?\s+de\s+casamento", r"\bboudoir\b"),
         _JTM_FOTOGRAFIA, "faq_fotografia_cruzado",
     ),
+    # Privacidade/fatura é "pre": no "post" ela perdia para o handoff de
+    # vendas quando a pergunta citava "assinar" (bateria 18/12/2026:
+    # "o que aparece na fatura do cartão se eu assinar?").
     FaqEntry(
-        "jontattomasso", "post",
+        "jontattomasso", "pre",
         (r"\blgpd\b", r"meus\s+dados", r"\bprivacidade\b", r"sigilo\s+da\s+assinatura",
-         r"algu[ée]m\s+fica\s+sabendo", r"aparece\s+meu\s+nome"),
+         r"algu[ée]m\s+fica\s+sabendo", r"aparece\s+meu\s+nome", r"\bfatura\b"),
         _JTM_PRIVACIDADE, "faq_privacidade",
     ),
     # ---------- pós-handoff: identidade (os dois) ----------

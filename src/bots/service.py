@@ -27,6 +27,15 @@ from typing import Callable
 from .agenda import CalendarEvent, format_suggestions, now_sp, suggest_dates, today_sp
 from .ai import OpenAIClient
 from .booking import BookingFlow
+from .buttons import (
+    agenda_keyboard,
+    ai_keyboard,
+    fallback_keyboard,
+    faq_keyboard,
+    handoff_keyboard,
+    schedule_keyboard,
+    start_keyboard,
+)
 from .config import OrgConfig, ServiceConfig
 from .faq import route_faq
 from .google_calendar import GoogleCalendarAdapter
@@ -36,6 +45,7 @@ from .language import LANGUAGE_NAMES, resolve_language
 from .langselect import SELECTOR_PROMPT, build_keyboard, parse_callback
 from .notify import build_alert, safe_notify
 from .prompt import build_system_prompt
+from .rich import framed_html, welcome_html
 from .state import ConversationStateStore
 from .telegram import TelegramClient, media_kind
 
@@ -50,12 +60,15 @@ class OutgoingMessage:
     edit_markup: (chat_id, message_id, markup) para trocar o teclado de
     uma mensagem existente (paginação do seletor de idioma).
     callback_answer: (callback_query_id, texto) para o toast do botão.
+    html_text: versão rica (parse_mode=HTML) usada SÓ na entrega —
+    o `text` puro continua sendo o texto aprovado (FRENTE 2).
     """
 
     text: str
     reply_markup: dict | None = None
     edit_markup: tuple[int, int, dict] | None = None
     callback_answer: tuple[str, str | None] | None = None
+    html_text: str | None = None
 
 
 def _start_key(org_id: str) -> str:
@@ -196,13 +209,24 @@ class BotService:
 
         if text.startswith("/start"):
             if saved:
-                # Quem já escolheu idioma vai direto pras boas-vindas nele.
-                return OutgoingMessage(t(_start_key(self.org.org_id), language))
+                # Quem já escolheu idioma vai direto pras boas-vindas nele
+                # — com os botões estilo app e o texto emoldurado (FRENTE 2).
+                welcome = t(_start_key(self.org.org_id), language)
+                return OutgoingMessage(
+                    welcome,
+                    reply_markup=start_keyboard(self.org, language),
+                    html_text=framed_html(self.org.org_id, welcome),
+                )
             return OutgoingMessage(SELECTOR_PROMPT, reply_markup=build_keyboard(0))
         if text.startswith("/idioma") or text.startswith("/language"):
             return OutgoingMessage(SELECTOR_PROMPT, reply_markup=build_keyboard(0))
         if text.startswith("/help") or text.startswith("/ajuda"):
-            return OutgoingMessage(t(_help_key(self.org.org_id), language))
+            help_text = t(_help_key(self.org.org_id), language)
+            return OutgoingMessage(
+                help_text,
+                reply_markup=start_keyboard(self.org, language),
+                html_text=framed_html(self.org.org_id, help_text),
+            )
         if not text:
             return OutgoingMessage(t("empty_text", language))
 
@@ -223,13 +247,19 @@ class BotService:
         if faq_pre is not None:
             if faq_pre.critical_category:
                 self._alert(faq_pre.critical_category, chat_id, text)
-            return OutgoingMessage(faq_pre.answer)
+            return OutgoingMessage(
+                faq_pre.answer,
+                reply_markup=faq_keyboard(self.org, faq_pre.reason, text, language),
+            )
 
         handoff = route_handoff(self.org, text)
         if handoff is not None:
             if handoff.critical:
                 self._alert(handoff.category, chat_id, text, "Cliente encaminhado ao canal oficial.")
-            return OutgoingMessage(self._handoff_reply(handoff, language))
+            return OutgoingMessage(
+                self._handoff_reply(handoff, language),
+                reply_markup=handoff_keyboard(self.org, handoff, language),
+            )
 
         # Início do fluxo de reserva (Fase C; inativo sem flag/adaptador).
         if self.booking is not None and _BOOKING_START_RE.search(text):
@@ -240,12 +270,29 @@ class BotService:
         if faq_post is not None:
             if faq_post.critical_category:
                 self._alert(faq_post.critical_category, chat_id, text)
-            return OutgoingMessage(faq_post.answer)
+            return OutgoingMessage(
+                faq_post.answer,
+                reply_markup=faq_keyboard(self.org, faq_post.reason, text, language),
+            )
 
         if self.org.org_id == "los_hombres":
-            agenda_reply = self._agenda_reply(text, language)
-            if agenda_reply:
-                return OutgoingMessage(agenda_reply)
+            if self.booking is not None:
+                # Agenda real ligada (Fase C): sugestões cruzadas com o
+                # calendário comum + botão pro agendador.
+                agenda_reply = self._agenda_reply(text, language)
+                if agenda_reply:
+                    return OutgoingMessage(
+                        agenda_reply, reply_markup=agenda_keyboard(language)
+                    )
+            else:
+                # FRENTE 2: com a agenda DESLIGADA o bot não pode fingir
+                # que consultou o calendário (as "sugestões" da semana
+                # padrão pareciam disponibilidade real). Pergunta de
+                # horário/vaga com unidade → horários de funcionamento +
+                # botão pro agendador oficial.
+                agenda_off = self._agenda_off_reply(text, language)
+                if agenda_off is not None:
+                    return agenda_off
 
         history = self._history.setdefault(chat_id, [])
         messages = (
@@ -258,16 +305,24 @@ class BotService:
         except Exception:  # noqa: BLE001 — IA fora do ar nunca pode virar silêncio pro cliente
             log.exception("Falha na IA de %s; respondendo fallback", self.org.org_id)
             if self.org.org_id == "los_hombres":
-                return OutgoingMessage(t(
-                    "ai_fallback_lh", language,
-                    label=self.org.handoff_human_label, url=self.org.handoff_human_url,
-                ))
-            return OutgoingMessage(t("ai_fallback_jtm", language))
+                return OutgoingMessage(
+                    t(
+                        "ai_fallback_lh", language,
+                        label=self.org.handoff_human_label, url=self.org.handoff_human_url,
+                    ),
+                    reply_markup=fallback_keyboard(self.org, language),
+                )
+            return OutgoingMessage(
+                t("ai_fallback_jtm", language),
+                reply_markup=fallback_keyboard(self.org, language),
+            )
         history.extend(
             [{"role": "user", "content": text}, {"role": "assistant", "content": answer}]
         )
         del history[: -self.cfg.history_limit * 2]
-        return OutgoingMessage(answer)
+        # FRENTE 2: se a resposta cita um destino oficial, o link
+        # principal vira botão abaixo da mensagem.
+        return OutgoingMessage(answer, reply_markup=ai_keyboard(self.org, answer, language))
 
     def handle_callback(
         self,
@@ -295,6 +350,8 @@ class BotService:
         welcome = t(_start_key(self.org.org_id), code)
         return OutgoingMessage(
             f"{chosen}\n\n{welcome}",
+            reply_markup=start_keyboard(self.org, code),
+            html_text=welcome_html(self.org.org_id, chosen, welcome),
             callback_answer=(callback_query_id, chosen) if callback_query_id else None,
         )
 
@@ -310,7 +367,13 @@ class BotService:
             if not out.text:
                 return
         if out.text:
-            self.telegram.send_message(chat_id, out.text, reply_markup=out.reply_markup)
+            if out.html_text:
+                self.telegram.send_message(
+                    chat_id, out.html_text,
+                    reply_markup=out.reply_markup, parse_mode="HTML",
+                )
+            else:
+                self.telegram.send_message(chat_id, out.text, reply_markup=out.reply_markup)
 
     def _handoff_reply(self, handoff: Handoff, language: str = "pt-BR") -> str:
         if handoff.reason == "suporte_assinatura":
@@ -325,9 +388,26 @@ class BotService:
             reply += t("handoff_hours_note", language)
         return reply
 
-    def _agenda_reply(self, text: str, language: str = "pt-BR") -> str | None:
+    def _agenda_trigger(self, text: str) -> str | None:
+        """Unidade citada + intenção de horário/vaga/agendamento, ou None."""
         unit = next((u for u, rx in _UNIT_RE.items() if rx.search(text)), None)
         if unit is None or not _BOOKING_RE.search(text):
+            return None
+        return unit
+
+    def _agenda_off_reply(self, text: str, language: str = "pt-BR") -> OutgoingMessage | None:
+        """Agenda desligada (FRENTE 2): nada de fingir consulta ao
+        calendário — horários de funcionamento + botão pro agendador."""
+        if self._agenda_trigger(text) is None:
+            return None
+        return OutgoingMessage(
+            t("faq_horarios_lh", language),
+            reply_markup=schedule_keyboard(language),
+        )
+
+    def _agenda_reply(self, text: str, language: str = "pt-BR") -> str | None:
+        unit = self._agenda_trigger(text)
+        if unit is None:
             return None
         now = now_sp()
         events: list[CalendarEvent] = self.events_provider(now, now + timedelta(days=28))

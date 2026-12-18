@@ -79,6 +79,7 @@ _JTM_SUPPORT = (
     r"link.{0,30}n[ãa]o\s+funciona",
     r"paguei\s+duas\s+vezes", r"pagamento\s+duplicado", r"cobr(aram|ado)\s+duas\s+vezes",
     r"\breembolso\b", r"dinheiro\s+de\s+volta", r"quero\s+meu\s+dinheiro",
+    r"\bcancel(ar|amento|o|a)?\s+(minha\s+)?(assinatura|plano)\b", r"\bcancel my\b",
     r"erro\s+no\s+pagamento", r"erro\s+ao\s+pagar", r"erro.{0,15}pag", r"pagamento\s+falhou", r"n[ãa]o\s+entrou\s+o\s+acesso",
 )
 _JTM_TATTOO = (r"\btatuagem\b", r"\btattoo\b", r"\borçamento\b.*\btatu", r"\bfechar.*braço\b")
@@ -119,7 +120,11 @@ def route_handoff(org: OrgConfig, text: str) -> Handoff | None:
         return None
 
     if org.org_id == "jontattomasso":
-        if _has(t, *_JTM_TATTOO):
+        # Pergunta sobre CURSO de tatuagem não é orçamento: a base responde
+        # (não há curso de tatuagem; o curso é o Jornada do Criador).
+        # Bateria 18/12/2026: "ele dá curso de tatuagem?" era desviado
+        # para o WhatsApp do estúdio sem resposta.
+        if _has(t, *_JTM_TATTOO) and not re.search(r"\bcurso\b", t, re.IGNORECASE):
             return Handoff(
                 target_label="WhatsApp do estúdio de tatuagem (31) 99126-6270",
                 target_url=org.tattoo_whatsapp,
