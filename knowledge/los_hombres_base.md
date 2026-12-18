@@ -215,6 +215,43 @@ Relaxante Tradicional — https://los-hombres-v5-previa.dionisio872.chatgpt.site
 Relaxante para Casais — https://los-hombres-v5-previa.dionisio872.chatgpt.site/m/relaxante-casais-400?lang=pt
 Miofascial — Micael — https://los-hombres-v5-previa.dionisio872.chatgpt.site/m/miofascial-micael?lang=pt
 
+## Horário de funcionamento e semana de atendimento
+Segunda a sexta, das 9h às 19h. Sábado, das 9h às 15h. Domingo não há atendimento definido. O atendimento é somente com hora marcada. A semana padrão do profissional é: segunda Savassi; terça Savassi ou Betim; quarta Betim; quinta Savassi ou Betim; sexta Savassi; sábado Savassi. Essa semana é uma preferência para sugerir dias — não é bloqueio: a disponibilidade real é a do agendador e do estúdio.
+
+## Endereços
+Savassi: Rua Tomé de Souza, 503, ap. 208, Belo Horizonte/MG — endereço divulgado para clientes. Betim: o endereço exato da unidade é informado no agendador e na confirmação da reserva (endereço completo de Betim ainda não é divulgado nesta base). Não invente endereço de Betim.
+
+## Sinal e reserva
+Para reservar, o estúdio pede um sinal a partir de R$ 30,00 via Pix; o restante é pago no dia do atendimento, no local. A chave Pix oficial aparece somente dentro do fluxo oficial de agendamento/confirmação do estúdio — nunca forneça chave Pix nesta conversa. O envio do comprovante não confirma a reserva sozinho: a confirmação é manual, pelo estúdio.
+
+## Preços e durações por técnica (catálogo oficial)
+Valores consultados em 17/12/2026 no catálogo público oficial do formulário (GET /api/public/catalog). Onde o catálogo não publica duração ou preço, está indicado — nesses casos, direcione à tabela/agendador sem inventar. A tabela do site e o formulário podem divergir: mostre o valor com a fonte e peça conferência antes de finalizar.
+- Relaxante Sensual — R$ 320,00 — duração: consultar agendador
+- Relaxante Tradicional — R$ 250,00 — duração: consultar agendador
+- Quick Massagem — R$ 250,00 — sessão breve; duração exata no agendador
+- Massagem Nuru Summa — R$ 499,00 — duração: consultar agendador
+- Massagem 4 Mãos — R$ 650,00 — duração: consultar agendador
+- Ventosaterapia com massagem — R$ 250,00 — duração: consultar agendador
+- Massagem Miofascial (Micael) — R$ 230,00 — duração: consultar agendador
+- Tantra Experience — R$ 400,00 — duração: consultar agendador
+- Tantra Mútua — R$ 499,00 — 60 minutos
+- Podoloterapia — R$ 449,00 — duração: consultar agendador
+- Blind Experience — R$ 499,00 — duração: consultar agendador
+- Massagem dos Deuses — R$ 750,00 — duração: consultar agendador
+- Massagem Burn — R$ 399,00 — duração: consultar agendador
+- Tie and Teaser — R$ 450,00 — duração: consultar agendador
+- Summa Experientia — R$ 1.350,00 — 90 minutos
+- Fisting — R$ 599,00 — 40 minutos
+- Relaxante para Casais — R$ 400,00 — 60 minutos
+- Nuru para Casais — R$ 650,00 — duração: consultar agendador
+- Tântrica para Casais — preço não publicado no catálogo; consultar tabela/agendador
+- Hot Massagem — preço não publicado no catálogo; consultar tabela/agendador
+
+## Direcionamentos cruzados e canais oficiais
+- Gravar conteúdo/vídeo com o Jonathan: isso é do universo Jontattomasso — direcione ao site https://jontattomasso.com/ (formulário de modelo/gravação) ou ao bot @JontattomassoIA_bot. Aqui no Los Hombres não se trata de gravação com clientes.
+- Fotos e vídeos das técnicas e do estúdio: site oficial, Instagram https://www.instagram.com/loshombresestudiospa, canal do Telegram @loshombresestudio e YouTube https://www.youtube.com/@loshombresestudiospa. Este bot não envia fotos nem vídeos.
+- Tatuagem: Tauroo Tattoo, orçamento só pelo WhatsApp (31) 99126-6270. Fotografia: Dionisio Fotografia, pelo Instagram @dionisiofotografia.
+
 ## Fontes e limites
 Site oficial e páginas públicas consultados em 17/12/2026. Catálogo de referência extraído da planilha oficial de projetos. Links individuais documentados na cópia do código do formulário e em registros anteriores. A consulta ao catálogo público ao vivo não foi concluída. Nomes, disponibilidade, preços, durações e links individuais precisam de sincronização com o catálogo atual antes de uso automático. O painel administrativo, fichas privadas, senhas e comprovantes ficam fora desta base.
 
