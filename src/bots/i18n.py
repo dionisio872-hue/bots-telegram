@@ -1,0 +1,5105 @@
+"""Templates determinísticos nos 30 idiomas do plugin.
+
+Regra (plano de idiomas v2): resposta pronta NUNCA sai em pt-BR para
+quem não fala pt-BR. Cada template central (handoff, 18+, emergência,
+horários, preço, /help, /start, mídia sem texto, agenda) tem texto nos
+30 idiomas; onde um template não existir num idioma, o fallback é o
+inglês — e as FAQs informativas sem template localizado nem disparam
+(a IA responde no idioma, a partir da base).
+
+Placeholders entre chaves ({label}, {url}, {target}, {bot}, {plans},
+{alt}, {unit}, {marker}, {date}, {units}, {note}, {titles}, {name})
+são preenchidos por quem chama; URLs, preços e nomes próprios nunca
+mudam com o idioma.
+"""
+from __future__ import annotations
+
+from .language import LANGUAGE_CODES
+
+DEFAULT_LANG = "pt-BR"
+FALLBACK_LANG = "en"
+
+# Prompt do seletor: é o próprio seletor, então é trilíngue fixo.
+SELECTOR_PROMPT = (
+    "🌐 Escolha seu idioma / Choose your language / Elige tu idioma:"
+)
+
+_PT: dict[str, str] = {
+    "lang_chosen": "✅ Perfeito! A partir de agora te atendo em {name}. Para trocar de idioma, é só mandar /idioma.",
+    "start_lh": (
+        "Olá! Bem-vindo ao Los Hombres. Posso ajudar com técnicas, valores, "
+        "unidades (Savassi e Betim) e agendamento. Como posso ajudar?\n\n"
+        "Atendo por aqui 24h. A equipe do estúdio responde no WhatsApp em horário "
+        "de atendimento: seg a sex, 9h–19h; sáb, 9h–15h."
+    ),
+    "start_jtm": (
+        "Olá! Sou o atendimento virtual do Jontattomasso. Posso tirar dúvidas sobre "
+        "assinatura VIP, conteúdos e tatuagem. Como posso ajudar?\n\n"
+        "Atendo por aqui 24h — mas não sou o Jonathan respondendo pessoalmente. "
+        "Assinatura e acesso ao VIP são pelo bot de vendas @Jontattomasso_bot."
+    ),
+    "help_lh": (
+        "Posso te ajudar com:\n"
+        "• Técnicas e valores — a tabela oficial e os links de cada técnica\n"
+        "• Qual técnica combina com você — o teste em https://www.loshombres.com.br/quiz.html\n"
+        "• Agendamento — horários e unidades (Savassi e Betim)\n"
+        "• Formulário de preferências/anamnese — o link da sua técnica, no seu idioma\n"
+        "• Cashback e indicação — regras e Área do Cliente\n"
+        "• Falar com o estúdio — WhatsApp (31) 98324-4713, seg a sex 9h–19h e sáb 9h–15h\n"
+        "É só me mandar sua dúvida por texto."
+    ),
+    "help_jtm": (
+        "Posso te ajudar com:\n"
+        "• Planos e conteúdo do VIP — me pergunta o valor ou o que tem no grupo\n"
+        "• Conteúdo grátis e prévias — canal e perfis gratuitos oficiais\n"
+        "• OnlyFans, Privacy, X e Bluesky — links oficiais\n"
+        "• Tatuagem (Tauroo) — orçamento só pelo WhatsApp do estúdio (31) 99126-6270\n"
+        "• Fotografia (Dionisio Fotografia) — ensaios, aniversários e casamentos\n"
+        "• Massagem (Los Hombres) — bot @LosHombresIA_bot ou WhatsApp (31) 98324-4713\n"
+        "• Gravar com o Jonathan, curso e parcerias — pelo site oficial\n"
+        "• Suporte da assinatura (paguei e não recebi, acesso, reembolso) — @Jontattomasso_bot\n"
+        "Site oficial: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "Isso quem resolve é o canal oficial: {target}. Posso ajudar com mais alguma dúvida?",
+    "handoff_support": (
+        "Isso é suporte da sua assinatura — quem resolve é o bot oficial "
+        "{label}: {url}. Por lá, usa o botão \"Já sou assinante\" e, se tiver, manda o comprovante do pagamento. "
+        "Posso ajudar com mais alguma dúvida?"
+    ),
+    "handoff_hours_note": " A equipe responde no WhatsApp em horário de atendimento: seg a sex, 9h–19h; sáb, 9h–15h.",
+    "faq_18_lh": (
+        "O atendimento do Los Hombres é exclusivo para maiores de 18 anos. "
+        "Se você é menor de idade, não posso te atender por aqui."
+    ),
+    "faq_18_jtm": (
+        "O conteúdo e a assinatura do Jontattomasso são exclusivos para maiores de 18 anos. "
+        "Se você é menor de idade, não posso te atender por aqui."
+    ),
+    "faq_limite_lh": (
+        "O Los Hombres é um estúdio de massagem: trabalhamos com as técnicas do catálogo, "
+        "com áreas de toque e limites combinados antes de cada sessão. Não é programa e não inclui sexo. "
+        "Se quiser conhecer as técnicas, a tabela oficial é https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "Encontros pessoais não fazem parte da oferta do Jontattomasso. O conteúdo dele é online "
+        "(VIP no Telegram, OnlyFans e Privacy). Os serviços presenciais são os das marcas dele — "
+        "tatuagem (Tauroo Tattoo), fotografia (Dionisio Fotografia) e massagem (Los Hombres) — "
+        "cada um pelo seu canal oficial."
+    ),
+    "faq_emergencia_lh": (
+        "Sinto muito que você esteja passando por isso. Se os sintomas forem fortes ou "
+        "persistirem, procure atendimento médico ou uma urgência agora (SAMU: 192) — "
+        "não espere resposta por aqui. Avise também o estúdio pelo "
+        "{label}: {url} para eles acompanharem o seu caso. "
+        "Já deixei seu aviso registrado com a equipe."
+    ),
+    "faq_golpe_lh": (
+        "Obrigado por avisar — isso é golpe: os únicos canais oficiais são "
+        "o site oficial https://www.loshombres.com.br/ e o WhatsApp do estúdio ({url}). Nunca pague nada fora deles. Se puder, me manda o @ ou o link do perfil "
+        "falso por aqui. Já registrei seu relato para a equipe."
+    ),
+    "faq_golpe_jtm": (
+        "Obrigado por avisar — isso é golpe: os únicos canais oficiais são "
+        "o site oficial https://jontattomasso.com/ e o bot de vendas @Jontattomasso_bot. Nunca pague nada fora deles. Se puder, me manda o @ ou o link do perfil "
+        "falso por aqui. Já registrei seu relato para a equipe."
+    ),
+    "faq_vazamento_jtm": (
+        "Obrigado por avisar. O conteúdo do VIP é exclusivo dos assinantes e o compartilhamento "
+        "é proibido — quem vaza é removido. Me manda o link ou o @ de onde você viu, por favor. "
+        "Já registrei a denúncia para a equipe."
+    ),
+    "faq_sinal_lh": (
+        "Para reservar, o estúdio pede um sinal a partir de R$ 30,00 via Pix — o restante é "
+        "pago no dia, no local. A chave Pix oficial aparece só dentro do fluxo de agendamento "
+        "(nunca por aqui). Para fechar sua reserva, chama o "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "Os planos do VIP são: {plans} (em dólar: {alt}). "
+        "O trimestral e o semestral saem mais baratos por mês. Para assinar, é pelo bot de "
+        "vendas {bot} — pagamento e entrada no grupo acontecem por lá."
+    ),
+    "faq_vip_jtm": (
+        "O VIP é o grupo exclusivo do Jonathan no Telegram, com os vídeos e fotos completos "
+        "dele — o conteúdo que não vai para os perfis gratuitos. "
+        "Planos: {plans}. Para assinar, é pelo bot de vendas {bot}."
+    ),
+    "faq_horarios_lh": (
+        "Nosso horário de atendimento é: segunda a sexta, das 9h às 19h; sábado, das 9h às 15h. "
+        "Domingo não temos atendimento. O atendimento é só com hora marcada — você escolhe o "
+        "horário no agendador: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "Alguns valores do catálogo oficial: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "A tabela completa, com todas as técnicas, está em https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "Sou o atendimento virtual do Los Hombres — um robô que responde 24h com as "
+        "informações oficiais do estúdio. Não sou o Jonathan. Para falar com a equipe, "
+        "é o {label}: {url} (horário de atendimento: "
+        "seg a sex 9h–19h, sáb 9h–15h)."
+    ),
+    "faq_identidade_jtm": (
+        "Sou o atendimento virtual da marca Jontattomasso — um robô que responde 24h. "
+        "Não sou o Jonathan e ele não responde pessoalmente por aqui. Assinaturas e acesso "
+        "ao VIP são pelo bot de vendas {bot}; o site oficial é https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "Recebi seu arquivo. Se for o comprovante do sinal/pagamento, manda também "
+        "pelo {label}: {url} — é por lá que o estúdio confirma. "
+        "Se for outra coisa, me conta por texto o que você precisa."
+    ),
+    "media_lh_audio": (
+        "Recebi seu áudio, mas por aqui eu ainda não consigo ouvir áudios. "
+        "Pode me mandar por texto? Se for urgente, o WhatsApp do estúdio é {url}."
+    ),
+    "media_lh_video": (
+        "Recebi seu vídeo, mas não consigo assistir vídeos por aqui. Me conta por "
+        "texto o que você precisa — ou chama o estúdio no WhatsApp: {url}."
+    ),
+    "media_lh_sticker": "Recebi! Me conta por texto como posso ajudar: técnicas, valores, unidades ou agendamento.",
+    "media_lh_generic": "Recebi sua mensagem. Me conta por texto como posso ajudar.",
+    "media_jtm_photo": (
+        "Recebi sua imagem. Se for um print de erro no pagamento ou no acesso, me "
+        "descreve por texto o que aconteceu. O suporte da assinatura é no bot oficial "
+        "{bot} — por lá, usa o botão \"Já sou assinante\"."
+    ),
+    "media_jtm_audio": (
+        "Recebi seu áudio, mas por aqui eu ainda não consigo ouvir áudios. "
+        "Pode me mandar por texto o que você precisa?"
+    ),
+    "media_jtm_video": (
+        "Recebi seu vídeo, mas não consigo assistir nem enviar vídeos por aqui. "
+        "O conteúdo oficial do Jonathan é no VIP, no OnlyFans e na Privacy — "
+        "links no site https://jontattomasso.com/."
+    ),
+    "media_jtm_sticker": "Recebi! Me conta por texto como posso ajudar: VIP, conteúdo grátis, tatuagem ou outros projetos.",
+    "media_jtm_generic": "Recebi sua mensagem. Me conta por texto como posso ajudar.",
+    "ai_fallback_lh": (
+        "Tive uma instabilidade agora e não consegui te responder direito. "
+        "Chama no {label} que te atendem na hora: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "Tive uma instabilidade agora e não consegui te responder direito. "
+        "Tenta de novo em alguns instantes — e o site oficial é https://jontattomasso.com/"
+    ),
+    "empty_text": "Pode me mandar sua dúvida em texto que eu te ajudo.",
+    "agenda_header": "Para {unit}, as datas que combinam melhor com a agenda são (sugestão, a confirmação é do estúdio):",
+    "agenda_line": "{marker} {date} — dia de {units} ({note})",
+    "agenda_note_none": "sem compromissos registrados na agenda comum",
+    "agenda_note_busy": "agenda já tem: {titles}",
+    "agenda_no_units": "sem atendimento definido",
+    "agenda_close": "\nPara fechar o horário, use o agendador oficial: https://www.loshombres.com.br/agendar — ou o {label}: {url}",
+}
+
+_EN: dict[str, str] = {
+    "lang_chosen": "✅ Perfect! I'll assist you in {name} from now on. To change the language, just send /idioma.",
+    "start_lh": (
+        "Hello! Welcome to Los Hombres. I can help with techniques, prices, "
+        "locations (Savassi and Betim) and booking. How can I help?\n\n"
+        "I'm here 24h. The studio team replies on WhatsApp during opening hours: "
+        "Mon–Fri, 9am–7pm; Sat, 9am–3pm."
+    ),
+    "start_jtm": (
+        "Hello! I'm the Jontattomasso virtual assistant. I can answer questions about "
+        "the VIP subscription, content and tattoos. How can I help?\n\n"
+        "I'm here 24h — but I'm not Jonathan replying personally. Subscriptions and "
+        "VIP access are handled by the sales bot @Jontattomasso_bot."
+    ),
+    "help_lh": (
+        "I can help you with:\n"
+        "• Techniques and prices — the official price list and the links for each technique\n"
+        "• Which technique suits you — the quiz at https://www.loshombres.com.br/quiz.html\n"
+        "• Booking — times and locations (Savassi and Betim)\n"
+        "• Preferences/health form — the link for your technique, in your language\n"
+        "• Cashback and referrals — rules and the Client Area\n"
+        "• Talk to the studio — WhatsApp (31) 98324-4713, Mon–Fri 9am–7pm and Sat 9am–3pm\n"
+        "Just send me your question in text."
+    ),
+    "help_jtm": (
+        "I can help you with:\n"
+        "• VIP plans and content — ask me the price or what's in the group\n"
+        "• Free content and previews — official channel and free profiles\n"
+        "• OnlyFans, Privacy, X and Bluesky — official links\n"
+        "• Tattoos (Tauroo) — quotes only via the studio WhatsApp (31) 99126-6270\n"
+        "• Photography (Dionisio Fotografia) — shoots, birthdays and weddings\n"
+        "• Massage (Los Hombres) — bot @LosHombresIA_bot or WhatsApp (31) 98324-4713\n"
+        "• Recording with Jonathan, course and partnerships — via the official website\n"
+        "• Subscription support (paid but no access, access issues, refunds) — @Jontattomasso_bot\n"
+        "Official website: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "That's handled by the official channel: {target}. Can I help you with anything else?",
+    "handoff_support": (
+        "That's support for your subscription — the official bot handles it: "
+        "{label}: {url}. There, use the \"Já sou assinante\" button and, if you have it, send the payment receipt. "
+        "Can I help you with anything else?"
+    ),
+    "handoff_hours_note": " The team replies on WhatsApp during opening hours: Mon–Fri, 9am–7pm; Sat, 9am–3pm.",
+    "faq_18_lh": (
+        "Los Hombres services are for adults only (18+). "
+        "If you are under 18, I can't assist you here."
+    ),
+    "faq_18_jtm": (
+        "Jontattomasso content and subscriptions are for adults only (18+). "
+        "If you are under 18, I can't assist you here."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres is a massage studio: we work with the techniques in the catalog, "
+        "with touch areas and limits agreed before each session. It is not an escort service and does not include sex. "
+        "To see the techniques, the official list is https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "In-person meetings are not part of what Jontattomasso offers. His content is online "
+        "(VIP on Telegram, OnlyFans and Privacy). In-person services are those of his brands — "
+        "tattoos (Tauroo Tattoo), photography (Dionisio Fotografia) and massage (Los Hombres) — "
+        "each through its official channel."
+    ),
+    "faq_emergencia_lh": (
+        "I'm sorry you're going through this. If the symptoms are strong or "
+        "persist, seek medical care or an emergency room now (SAMU: 192) — "
+        "don't wait for a reply here. Also let the studio know via "
+        "{label}: {url} so they can follow up on your case. "
+        "I've already registered your message with the team."
+    ),
+    "faq_golpe_lh": (
+        "Thanks for reporting — that's a scam: the only official channels are "
+        "the official website https://www.loshombres.com.br/ and the studio WhatsApp ({url}). Never pay anything outside them. If you can, send me the @ or the link of the fake "
+        "profile here. I've registered your report with the team."
+    ),
+    "faq_golpe_jtm": (
+        "Thanks for reporting — that's a scam: the only official channels are "
+        "the official website https://jontattomasso.com/ and the sales bot @Jontattomasso_bot. Never pay anything outside them. If you can, send me the @ or the link of the fake "
+        "profile here. I've registered your report with the team."
+    ),
+    "faq_vazamento_jtm": (
+        "Thanks for reporting. VIP content is exclusive to subscribers and sharing "
+        "is forbidden — leakers are removed. Please send me the link or the @ where you saw it. "
+        "I've registered the report with the team."
+    ),
+    "faq_sinal_lh": (
+        "To book, the studio asks for a deposit starting at R$ 30.00 via Pix — the rest is "
+        "paid on the day, at the studio. The official Pix key only appears inside the booking "
+        "flow (never here). To complete your booking, contact "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "The VIP plans are: {plans} (also in BRL: {alt}). "
+        "To subscribe, use the official sales bot {bot} — payment and group access happen there."
+    ),
+    "faq_vip_jtm": (
+        "The VIP is Jonathan's exclusive Telegram group, with his full videos and photos "
+        "— the content that doesn't go to the free profiles. "
+        "Plans: {plans}. To subscribe, use the sales bot {bot}."
+    ),
+    "faq_horarios_lh": (
+        "Our opening hours are: Monday to Friday, 9am to 7pm; Saturday, 9am to 3pm. "
+        "We are closed on Sundays. Service is by appointment only — pick your "
+        "time in the booking system: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "Some prices from the official catalog: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "The full list, with all techniques, is at https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "I'm the Los Hombres virtual assistant — a bot that replies 24h with the "
+        "studio's official information. I'm not Jonathan. To talk to the team, "
+        "use {label}: {url} (opening hours: "
+        "Mon–Fri 9am–7pm, Sat 9am–3pm)."
+    ),
+    "faq_identidade_jtm": (
+        "I'm the Jontattomasso brand virtual assistant — a bot that replies 24h. "
+        "I'm not Jonathan and he doesn't reply personally here. Subscriptions and VIP "
+        "access are via the sales bot {bot}; the official website is https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "I received your file. If it's the deposit/payment receipt, please also send it "
+        "via {label}: {url} — that's where the studio confirms it. "
+        "If it's something else, tell me in text what you need."
+    ),
+    "media_lh_audio": (
+        "I received your audio, but I can't listen to audio messages here yet. "
+        "Could you type it instead? If it's urgent, the studio WhatsApp is {url}."
+    ),
+    "media_lh_video": (
+        "I received your video, but I can't watch videos here. Tell me in "
+        "text what you need — or reach the studio on WhatsApp: {url}."
+    ),
+    "media_lh_sticker": "Got it! Tell me in text how I can help: techniques, prices, locations or booking.",
+    "media_lh_generic": "I received your message. Tell me in text how I can help.",
+    "media_jtm_photo": (
+        "I received your image. If it's a screenshot of a payment or access error, please "
+        "describe in text what happened. Subscription support is at the official bot "
+        "{bot} — there, use the \"Já sou assinante\" button."
+    ),
+    "media_jtm_audio": (
+        "I received your audio, but I can't listen to audio messages here yet. "
+        "Could you type what you need?"
+    ),
+    "media_jtm_video": (
+        "I received your video, but I can't watch or send videos here. "
+        "Jonathan's official content is on the VIP, OnlyFans and Privacy — "
+        "links at https://jontattomasso.com/."
+    ),
+    "media_jtm_sticker": "Got it! Tell me in text how I can help: VIP, free content, tattoos or other projects.",
+    "media_jtm_generic": "I received your message. Tell me in text how I can help.",
+    "ai_fallback_lh": (
+        "I hit a glitch just now and couldn't answer properly. "
+        "Reach out via {label} and they'll help you right away: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "I hit a glitch just now and couldn't answer properly. "
+        "Try again in a few moments — and the official website is https://jontattomasso.com/"
+    ),
+    "empty_text": "Please send me your question in text and I'll help you.",
+    "agenda_header": "For {unit}, the dates that best fit the schedule are (suggestion only — the studio confirms):",
+    "agenda_line": "{marker} {date} — {units} day ({note})",
+    "agenda_note_none": "no appointments registered in the shared calendar",
+    "agenda_note_busy": "calendar already has: {titles}",
+    "agenda_no_units": "no service defined",
+    "agenda_close": "\nTo lock in a time, use the official booking system: https://www.loshombres.com.br/agendar — or {label}: {url}",
+}
+
+_ES: dict[str, str] = {
+    "lang_chosen": "✅ ¡Perfecto! A partir de ahora te atiendo en {name}. Para cambiar el idioma, solo envía /idioma.",
+    "start_lh": (
+        "¡Hola! Bienvenido a Los Hombres. Puedo ayudarte con técnicas, precios, "
+        "sucursales (Savassi y Betim) y reservas. ¿Cómo puedo ayudarte?\n\n"
+        "Atiendo por aquí las 24 h. El equipo del estudio responde por WhatsApp en horario "
+        "de atención: lun a vie, 9h–19h; sáb, 9h–15h."
+    ),
+    "start_jtm": (
+        "¡Hola! Soy el asistente virtual de Jontattomasso. Puedo resolver dudas sobre "
+        "la suscripción VIP, contenidos y tatuajes. ¿Cómo puedo ayudarte?\n\n"
+        "Atiendo por aquí las 24 h — pero no soy Jonathan respondiendo personalmente. "
+        "La suscripción y el acceso al VIP son por el bot de ventas @Jontattomasso_bot."
+    ),
+    "help_lh": (
+        "Puedo ayudarte con:\n"
+        "• Técnicas y precios — la tabla oficial y los enlaces de cada técnica\n"
+        "• Qué técnica te conviene — el test en https://www.loshombres.com.br/quiz.html\n"
+        "• Reservas — horarios y sucursales (Savassi y Betim)\n"
+        "• Formulario de preferencias/anamnesis — el enlace de tu técnica, en tu idioma\n"
+        "• Cashback y referidos — reglas y Área del Cliente\n"
+        "• Hablar con el estudio — WhatsApp (31) 98324-4713, lun a vie 9h–19h y sáb 9h–15h\n"
+        "Solo envíame tu duda por texto."
+    ),
+    "help_jtm": (
+        "Puedo ayudarte con:\n"
+        "• Planes y contenido del VIP — pregúntame el precio o qué hay en el grupo\n"
+        "• Contenido gratis y previas — canal y perfiles gratuitos oficiales\n"
+        "• OnlyFans, Privacy, X y Bluesky — enlaces oficiales\n"
+        "• Tatuajes (Tauroo) — presupuestos solo por el WhatsApp del estudio (31) 99126-6270\n"
+        "• Fotografía (Dionisio Fotografia) — sesiones, cumpleaños y bodas\n"
+        "• Masajes (Los Hombres) — bot @LosHombresIA_bot o WhatsApp (31) 98324-4713\n"
+        "• Grabar con Jonathan, curso y alianzas — por el sitio oficial\n"
+        "• Soporte de la suscripción (pagué y no recibí, acceso, reembolso) — @Jontattomasso_bot\n"
+        "Sitio oficial: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "Eso lo resuelve el canal oficial: {target}. ¿Puedo ayudarte con alguna otra duda?",
+    "handoff_support": (
+        "Eso es soporte de tu suscripción — lo resuelve el bot oficial "
+        "{label}: {url}. Allí, usa el botón \"Já sou assinante\" y, si lo tienes, envía el comprobante de pago. "
+        "¿Puedo ayudarte con alguna otra duda?"
+    ),
+    "handoff_hours_note": " El equipo responde por WhatsApp en horario de atención: lun a vie, 9h–19h; sáb, 9h–15h.",
+    "faq_18_lh": (
+        "La atención de Los Hombres es exclusiva para mayores de 18 años. "
+        "Si eres menor de edad, no puedo atenderte por aquí."
+    ),
+    "faq_18_jtm": (
+        "El contenido y la suscripción de Jontattomasso son exclusivos para mayores de 18 años. "
+        "Si eres menor de edad, no puedo atenderte por aquí."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres es un estudio de masajes: trabajamos con las técnicas del catálogo, "
+        "con zonas de contacto y límites acordados antes de cada sesión. No es un servicio de acompañantes y no incluye sexo. "
+        "Para conocer las técnicas, la tabla oficial es https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "Los encuentros personales no forman parte de la oferta de Jontattomasso. Su contenido es en línea "
+        "(VIP en Telegram, OnlyFans y Privacy). Los servicios presenciales son los de sus marcas — "
+        "tatuajes (Tauroo Tattoo), fotografía (Dionisio Fotografia) y masajes (Los Hombres) — "
+        "cada uno por su canal oficial."
+    ),
+    "faq_emergencia_lh": (
+        "Lamento que estés pasando por esto. Si los síntomas son fuertes o "
+        "persisten, busca atención médica o una urgencia ahora (SAMU: 192) — "
+        "no esperes respuesta por aquí. Avisa también al estudio por "
+        "{label}: {url} para que sigan tu caso. "
+        "Ya dejé tu aviso registrado con el equipo."
+    ),
+    "faq_golpe_lh": (
+        "Gracias por avisar — eso es una estafa: los únicos canales oficiales son "
+        "el sitio oficial https://www.loshombres.com.br/ y el WhatsApp del estudio ({url}). Nunca pagues nada fuera de ellos. Si puedes, envíame el @ o el enlace del perfil "
+        "falso por aquí. Ya registré tu reporte para el equipo."
+    ),
+    "faq_golpe_jtm": (
+        "Gracias por avisar — eso es una estafa: los únicos canales oficiales son "
+        "el sitio oficial https://jontattomasso.com/ y el bot de ventas @Jontattomasso_bot. Nunca pagues nada fuera de ellos. Si puedes, envíame el @ o el enlace del perfil "
+        "falso por aquí. Ya registré tu reporte para el equipo."
+    ),
+    "faq_vazamento_jtm": (
+        "Gracias por avisar. El contenido del VIP es exclusivo de los suscriptores y compartirlo "
+        "está prohibido — quien filtra es expulsado. Envíame el enlace o el @ donde lo viste, por favor. "
+        "Ya registré la denuncia para el equipo."
+    ),
+    "faq_sinal_lh": (
+        "Para reservar, el estudio pide una seña desde R$ 30,00 por Pix — el resto se "
+        "paga el día, en el local. La clave Pix oficial aparece solo dentro del flujo de reserva "
+        "(nunca por aquí). Para cerrar tu reserva, contacta a "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "Los planes VIP son: {plans} (también en BRL: {alt}). "
+        "Para suscribirte, usa el bot oficial de ventas {bot} — el pago y el acceso al grupo se hacen ahí."
+    ),
+    "faq_vip_jtm": (
+        "El VIP es el grupo exclusivo de Jonathan en Telegram, con sus videos y fotos completos "
+        "— el contenido que no va a los perfiles gratuitos. "
+        "Planes: {plans}. Para suscribirte, es por el bot de ventas {bot}."
+    ),
+    "faq_horarios_lh": (
+        "Nuestro horario de atención es: lunes a viernes, de 9h a 19h; sábado, de 9h a 15h. "
+        "Los domingos no atendemos. La atención es solo con cita previa — eliges el "
+        "horario en el sistema de reservas: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "Algunos precios del catálogo oficial: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "La tabla completa, con todas las técnicas, está en https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "Soy el asistente virtual de Los Hombres — un robot que responde las 24 h con la "
+        "información oficial del estudio. No soy Jonathan. Para hablar con el equipo, "
+        "es el {label}: {url} (horario de atención: "
+        "lun a vie 9h–19h, sáb 9h–15h)."
+    ),
+    "faq_identidade_jtm": (
+        "Soy el asistente virtual de la marca Jontattomasso — un robot que responde las 24 h. "
+        "No soy Jonathan y él no responde personalmente por aquí. Las suscripciones y el acceso "
+        "al VIP son por el bot de ventas {bot}; el sitio oficial es https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "Recibí tu archivo. Si es el comprobante de la seña/pago, envíalo también "
+        "por el {label}: {url} — es por allí que el estudio lo confirma. "
+        "Si es otra cosa, cuéntame por texto qué necesitas."
+    ),
+    "media_lh_audio": (
+        "Recibí tu audio, pero por aquí todavía no puedo escuchar audios. "
+        "¿Puedes enviármelo por texto? Si es urgente, el WhatsApp del estudio es {url}."
+    ),
+    "media_lh_video": (
+        "Recibí tu video, pero no puedo ver videos por aquí. Cuéntame por "
+        "texto qué necesitas — o contacta al estudio por WhatsApp: {url}."
+    ),
+    "media_lh_sticker": "¡Recibido! Cuéntame por texto cómo puedo ayudarte: técnicas, precios, sucursales o reservas.",
+    "media_lh_generic": "Recibí tu mensaje. Cuéntame por texto cómo puedo ayudarte.",
+    "media_jtm_photo": (
+        "Recibí tu imagen. Si es una captura de un error en el pago o en el acceso, "
+        "descríbeme por texto qué pasó. El soporte de la suscripción es en el bot oficial "
+        "{bot} — allí, usa el botón \"Já sou assinante\"."
+    ),
+    "media_jtm_audio": (
+        "Recibí tu audio, pero por aquí todavía no puedo escuchar audios. "
+        "¿Puedes enviarme por texto lo que necesitas?"
+    ),
+    "media_jtm_video": (
+        "Recibí tu video, pero no puedo ver ni enviar videos por aquí. "
+        "El contenido oficial de Jonathan está en el VIP, OnlyFans y Privacy — "
+        "enlaces en el sitio https://jontattomasso.com/."
+    ),
+    "media_jtm_sticker": "¡Recibido! Cuéntame por texto cómo puedo ayudarte: VIP, contenido gratis, tatuajes u otros proyectos.",
+    "media_jtm_generic": "Recibí tu mensaje. Cuéntame por texto cómo puedo ayudarte.",
+    "ai_fallback_lh": (
+        "Tuve una inestabilidad ahora y no pude responderte bien. "
+        "Escribe al {label} que te atienden enseguida: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "Tuve una inestabilidad ahora y no pude responderte bien. "
+        "Inténtalo de nuevo en unos instantes — y el sitio oficial es https://jontattomasso.com/"
+    ),
+    "empty_text": "Envíame tu duda por texto y te ayudo.",
+    "agenda_header": "Para {unit}, las fechas que mejor encajan con la agenda son (sugerencia, la confirmación es del estudio):",
+    "agenda_line": "{marker} {date} — día de {units} ({note})",
+    "agenda_note_none": "sin compromisos registrados en la agenda común",
+    "agenda_note_busy": "la agenda ya tiene: {titles}",
+    "agenda_no_units": "sin atención definida",
+    "agenda_close": "\nPara cerrar el horario, usa el sistema de reservas oficial: https://www.loshombres.com.br/agendar — o el {label}: {url}",
+}
+
+_FR: dict[str, str] = {
+    "lang_chosen": "✅ Parfait ! Je vous répondrai en {name} à partir de maintenant. Pour changer de langue, envoyez simplement /idioma.",
+    "start_lh": (
+        "Bonjour ! Bienvenue chez Los Hombres. Je peux vous aider avec les techniques, les prix, "
+        "les adresses (Savassi et Betim) et les rendez-vous. Comment puis-je vous aider ?\n\n"
+        "Je suis là 24h/24. L'équipe du studio répond sur WhatsApp pendant les horaires "
+        "d'ouverture : lun–ven, 9h–19h ; sam, 9h–15h."
+    ),
+    "start_jtm": (
+        "Bonjour ! Je suis l'assistant virtuel de Jontattomasso. Je peux répondre à vos questions sur "
+        "l'abonnement VIP, les contenus et les tatouages. Comment puis-je vous aider ?\n\n"
+        "Je suis là 24h/24 — mais ce n'est pas Jonathan qui répond personnellement. L'abonnement et "
+        "l'accès au VIP passent par le bot de vente @Jontattomasso_bot."
+    ),
+    "help_lh": (
+        "Je peux vous aider avec :\n"
+        "• Techniques et prix — la grille officielle et les liens de chaque technique\n"
+        "• Quelle technique vous convient — le quiz sur https://www.loshombres.com.br/quiz.html\n"
+        "• Rendez-vous — horaires et adresses (Savassi et Betim)\n"
+        "• Formulaire de préférences/anamnesis — le lien de votre technique, dans votre langue\n"
+        "• Cashback et parrainage — règles et Espace Client\n"
+        "• Parler au studio — WhatsApp (31) 98324-4713, lun à ven 9h–19h et sam 9h–15h\n"
+        "Envoyez-moi simplement votre question par écrit."
+    ),
+    "help_jtm": (
+        "Je peux vous aider avec :\n"
+        "• Offres et contenu du VIP — demandez-moi le prix ou ce qu'il y a dans le groupe\n"
+        "• Contenu gratuit et aperçus — canal et profils gratuits officiels\n"
+        "• OnlyFans, Privacy, X et Bluesky — liens officiels\n"
+        "• Tatouages (Tauroo) — devis uniquement via le WhatsApp du studio (31) 99126-6270\n"
+        "• Photographie (Dionisio Fotografia) — shootings, anniversaires et mariages\n"
+        "• Massage (Los Hombres) — bot @LosHombresIA_bot ou WhatsApp (31) 98324-4713\n"
+        "• Filmer avec Jonathan, cours et partenariats — via le site officiel\n"
+        "• Support de l'abonnement (payé sans accès, accès, remboursement) — @Jontattomasso_bot\n"
+        "Site officiel : https://jontattomasso.com/"
+    ),
+    "handoff_generic": "Cela est traité par le canal officiel : {target}. Puis-je vous aider avec autre chose ?",
+    "handoff_support": (
+        "C'est le support de votre abonnement — le bot officiel s'en occupe : "
+        "{label} : {url}. Là-bas, utilisez le bouton \"Já sou assinante\" et, si vous l'avez, envoyez le reçu de paiement. "
+        "Puis-je vous aider avec autre chose ?"
+    ),
+    "handoff_hours_note": " L'équipe répond sur WhatsApp pendant les horaires d'ouverture : lun–ven, 9h–19h ; sam, 9h–15h.",
+    "faq_18_lh": (
+        "Les services de Los Hombres sont réservés aux personnes majeures (18 ans et plus). "
+        "Si vous êtes mineur, je ne peux pas vous aider ici."
+    ),
+    "faq_18_jtm": (
+        "Le contenu et les abonnements de Jontattomasso sont réservés aux personnes majeures (18 ans et plus). "
+        "Si vous êtes mineur, je ne peux pas vous aider ici."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres est un studio de massage : nous travaillons avec les techniques du catalogue, "
+        "avec des zones de contact et des limites convenus avant chaque séance. Ce n'est pas un service d'escorte et cela n'inclut pas de rapports sexuels. "
+        "Pour découvrir les techniques, la liste officielle est https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "Les rencontres en personne ne font pas partie de l'offre de Jontattomasso. Son contenu est en ligne "
+        "(VIP sur Telegram, OnlyFans et Privacy). Les services en présentiel sont ceux de ses marques — "
+        "tatouage (Tauroo Tattoo), photographie (Dionisio Fotografia) et massage (Los Hombres) — "
+        "chacun par son canal officiel."
+    ),
+    "faq_emergencia_lh": (
+        "Je suis désolé que vous traversiez cela. Si les symptômes sont forts ou "
+        "persistent, consultez un médecin ou rendez-vous aux urgences maintenant (SAMU : 192) — "
+        "n'attendez pas de réponse ici. Prévenez aussi le studio via "
+        "{label} : {url} pour qu'ils suivent votre cas. "
+        "J'ai déjà transmis votre message à l'équipe."
+    ),
+    "faq_golpe_lh": (
+        "Merci pour le signalement — c'est une arnaque : les seuls canaux officiels sont "
+        "le site officiel https://www.loshombres.com.br/ et le WhatsApp du studio ({url}). Ne payez jamais rien en dehors d'eux. Si possible, envoyez-moi le @ ou le lien du faux "
+        "profil ici. J'ai transmis votre signalement à l'équipe."
+    ),
+    "faq_golpe_jtm": (
+        "Merci pour le signalement — c'est une arnaque : les seuls canaux officiels sont "
+        "le site officiel https://jontattomasso.com/ et le bot de vente @Jontattomasso_bot. Ne payez jamais rien en dehors d'eux. Si possible, envoyez-moi le @ ou le lien du faux "
+        "profil ici. J'ai transmis votre signalement à l'équipe."
+    ),
+    "faq_vazamento_jtm": (
+        "Merci pour le signalement. Le contenu VIP est réservé aux abonnés et le partage "
+        "est interdit — ceux qui le divulguent sont exclus. Envoyez-moi le lien ou le @ où vous l'avez vu, s'il vous plaît. "
+        "J'ai transmis le signalement à l'équipe."
+    ),
+    "faq_sinal_lh": (
+        "Pour réserver, le studio demande un acompte à partir de R$ 30,00 via Pix — le reste est "
+        "payé le jour même, sur place. La clé Pix officielle n'apparaît que dans le parcours de réservation "
+        "(jamais ici). Pour finaliser votre réservation, contactez "
+        "{label} : {url}"
+    ),
+    "faq_preco_jtm": (
+        "Les offres VIP sont : {plans} (aussi en BRL : {alt}). "
+        "Pour vous abonner, utilisez le bot de vente officiel {bot} — le paiement et l'accès au groupe se font là-bas."
+    ),
+    "faq_vip_jtm": (
+        "Le VIP est le groupe Telegram exclusif de Jonathan, avec ses vidéos et photos complètes "
+        "— le contenu qui n'est pas publié sur les profils gratuits. "
+        "Offres : {plans}. Pour vous abonner, c'est via le bot de vente {bot}."
+    ),
+    "faq_horarios_lh": (
+        "Nos horaires d'ouverture : du lundi au vendredi, de 9h à 19h ; le samedi, de 9h à 15h. "
+        "Nous sommes fermés le dimanche. Le service est uniquement sur rendez-vous — choisissez votre "
+        "horaire dans le système de réservation : https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "Quelques prix du catalogue officiel : Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "La liste complète, avec toutes les techniques, est sur https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "Je suis l'assistant virtuel de Los Hombres — un robot qui répond 24h/24 avec les "
+        "informations officielles du studio. Je ne suis pas Jonathan. Pour parler à l'équipe, "
+        "c'est {label} : {url} (horaires d'ouverture : "
+        "lun–ven 9h–19h, sam 9h–15h)."
+    ),
+    "faq_identidade_jtm": (
+        "Je suis l'assistant virtuel de la marque Jontattomasso — un robot qui répond 24h/24. "
+        "Je ne suis pas Jonathan et il ne répond pas personnellement ici. Les abonnements et l'accès "
+        "au VIP passent par le bot de vente {bot} ; le site officiel est https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "J'ai bien reçu votre fichier. S'il s'agit du reçu de l'acompte/paiement, envoyez-le aussi "
+        "via {label} : {url} — c'est là que le studio le confirme. "
+        "Si c'est autre chose, dites-moi par écrit ce qu'il vous faut."
+    ),
+    "media_lh_audio": (
+        "J'ai reçu votre audio, mais je ne peux pas encore écouter les messages vocaux ici. "
+        "Pouvez-vous l'écrire ? Si c'est urgent, le WhatsApp du studio est {url}."
+    ),
+    "media_lh_video": (
+        "J'ai reçu votre vidéo, mais je ne peux pas regarder de vidéos ici. Dites-moi par "
+        "écrit ce qu'il vous faut — ou contactez le studio sur WhatsApp : {url}."
+    ),
+    "media_lh_sticker": "Bien reçu ! Dites-moi par écrit comment je peux aider : techniques, prix, adresses ou rendez-vous.",
+    "media_lh_generic": "J'ai reçu votre message. Dites-moi par écrit comment je peux aider.",
+    "media_jtm_photo": (
+        "J'ai reçu votre image. Si c'est une capture d'une erreur de paiement ou d'accès, "
+        "décrivez-moi par écrit ce qui s'est passé. Le support de l'abonnement est sur le bot officiel "
+        "{bot} — là-bas, utilisez le bouton \"Já sou assinante\"."
+    ),
+    "media_jtm_audio": (
+        "J'ai reçu votre audio, mais je ne peux pas encore écouter les messages vocaux ici. "
+        "Pouvez-vous écrire ce qu'il vous faut ?"
+    ),
+    "media_jtm_video": (
+        "J'ai reçu votre vidéo, mais je ne peux ni regarder ni envoyer de vidéos ici. "
+        "Le contenu officiel de Jonathan est sur le VIP, OnlyFans et Privacy — "
+        "liens sur le site https://jontattomasso.com/."
+    ),
+    "media_jtm_sticker": "Bien reçu ! Dites-moi par écrit comment je peux aider : VIP, contenu gratuit, tatouages ou autres projets.",
+    "media_jtm_generic": "J'ai reçu votre message. Dites-moi par écrit comment je peux aider.",
+    "ai_fallback_lh": (
+        "J'ai eu un petit souci technique et je n'ai pas pu répondre correctement. "
+        "Contactez le {label}, ils vous aideront tout de suite : {url}"
+    ),
+    "ai_fallback_jtm": (
+        "J'ai eu un petit souci technique et je n'ai pas pu répondre correctement. "
+        "Réessayez dans quelques instants — et le site officiel est https://jontattomasso.com/"
+    ),
+    "empty_text": "Envoyez-moi votre question par écrit et je vous aiderai.",
+    "agenda_header": "Pour {unit}, les dates qui correspondent le mieux à l'agenda sont (simple suggestion — le studio confirme) :",
+    "agenda_line": "{marker} {date} — jour de {units} ({note})",
+    "agenda_note_none": "aucun rendez-vous enregistré dans l'agenda commune",
+    "agenda_note_busy": "l'agenda a déjà : {titles}",
+    "agenda_no_units": "aucun service défini",
+    "agenda_close": "\nPour réserver l'horaire, utilisez le système de réservation officiel : https://www.loshombres.com.br/agendar — ou le {label} : {url}",
+}
+
+_DE: dict[str, str] = {
+    "lang_chosen": "✅ Perfekt! Ab jetzt helfe ich dir auf {name}. Um die Sprache zu wechseln, sende einfach /idioma.",
+    "start_lh": (
+        "Hallo! Willkommen bei Los Hombres. Ich helfe dir mit Techniken, Preisen, "
+        "Standorten (Savassi und Betim) und Terminbuchung. Wie kann ich helfen?\n\n"
+        "Ich bin hier rund um die Uhr da. Das Studio-Team antwortet per WhatsApp zu den Öffnungszeiten: "
+        "Mo–Fr, 9–19 Uhr; Sa, 9–15 Uhr."
+    ),
+    "start_jtm": (
+        "Hallo! Ich bin der virtuelle Assistent von Jontattomasso. Ich beantworte Fragen zum "
+        "VIP-Abo, zu Inhalten und Tattoos. Wie kann ich helfen?\n\n"
+        "Ich bin rund um die Uhr da — aber ich bin nicht Jonathan, der persönlich antwortet. Abo und "
+        "VIP-Zugang laufen über den Verkaufs-Bot @Jontattomasso_bot."
+    ),
+    "help_lh": (
+        "Ich kann dir helfen mit:\n"
+        "• Techniken und Preisen — die offizielle Preisliste und die Links zu jeder Technik\n"
+        "• Welche Technik zu dir passt — der Test auf https://www.loshombres.com.br/quiz.html\n"
+        "• Terminbuchung — Zeiten und Standorte (Savassi und Betim)\n"
+        "• Formular für Vorlieben/Anamnese — der Link zu deiner Technik, in deiner Sprache\n"
+        "• Cashback und Empfehlungen — Regeln und Kundenbereich\n"
+        "• Mit dem Studio sprechen — WhatsApp (31) 98324-4713, Mo bis Fr 9–19 Uhr und Sa 9–15 Uhr\n"
+        "Schick mir einfach deine Frage als Text."
+    ),
+    "help_jtm": (
+        "Ich kann dir helfen mit:\n"
+        "• VIP-Plänen und Inhalten — frag mich nach dem Preis oder was in der Gruppe ist\n"
+        "• Kostenlosen Inhalten und Vorschauen — offizieller Kanal und kostenlose Profile\n"
+        "• OnlyFans, Privacy, X und Bluesky — offizielle Links\n"
+        "• Tattoos (Tauroo) — Kostenvoranschlag nur über das Studio-WhatsApp (31) 99126-6270\n"
+        "• Fotografie (Dionisio Fotografia) — Shootings, Geburtstage und Hochzeiten\n"
+        "• Massage (Los Hombres) — Bot @LosHombresIA_bot oder WhatsApp (31) 98324-4713\n"
+        "• Mit Jonathan aufnehmen, Kurs und Partnerschaften — über die offizielle Website\n"
+        "• Abo-Support (bezahlt, aber kein Zugang, Zugang, Rückerstattung) — @Jontattomasso_bot\n"
+        "Offizielle Website: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "Darum kümmert sich der offizielle Kanal: {target}. Kann ich dir sonst noch helfen?",
+    "handoff_support": (
+        "Das ist Support für dein Abo — darum kümmert sich der offizielle Bot: "
+        "{label}: {url}. Nutze dort den Button \"Já sou assinante\" und sende, falls vorhanden, den Zahlungsbeleg. "
+        "Kann ich dir sonst noch helfen?"
+    ),
+    "handoff_hours_note": " Das Team antwortet per WhatsApp zu den Öffnungszeiten: Mo–Fr, 9–19 Uhr; Sa, 9–15 Uhr.",
+    "faq_18_lh": (
+        "Die Leistungen von Los Hombres sind nur für Erwachsene (18+). "
+        "Wenn du unter 18 bist, kann ich dir hier nicht helfen."
+    ),
+    "faq_18_jtm": (
+        "Inhalte und Abos von Jontattomasso sind nur für Erwachsene (18+). "
+        "Wenn du unter 18 bist, kann ich dir hier nicht helfen."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres ist ein Massagestudio: Wir arbeiten mit den Techniken aus dem Katalog, "
+        "mit Berührungsbereichen und Grenzen, die vor jeder Sitzung vereinbart werden. Es ist kein Escort-Service und beinhaltet keinen Sex. "
+        "Die Techniken findest du in der offiziellen Liste: https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "Persönliche Treffen gehören nicht zum Angebot von Jontattomasso. Seine Inhalte sind online "
+        "(VIP auf Telegram, OnlyFans und Privacy). Persönliche Leistungen sind die seiner Marken — "
+        "Tattoo (Tauroo Tattoo), Fotografie (Dionisio Fotografia) und Massage (Los Hombres) — "
+        "jeweils über den offiziellen Kanal."
+    ),
+    "faq_emergencia_lh": (
+        "Es tut mir leid, dass du das durchmachst. Wenn die Symptome stark sind oder "
+        "anhalten, suche jetzt ärztliche Hilfe oder eine Notaufnahme auf (SAMU: 192) — "
+        "warte nicht auf eine Antwort hier. Informiere auch das Studio über "
+        "{label}: {url}, damit sie deinen Fall begleiten können. "
+        "Ich habe deine Nachricht bereits an das Team weitergegeben."
+    ),
+    "faq_golpe_lh": (
+        "Danke für den Hinweis — das ist Betrug: Die einzigen offiziellen Kanäle sind "
+        "die offizielle Website https://www.loshombres.com.br/ und das Studio-WhatsApp ({url}). Zahle niemals etwas außerhalb dieser Kanäle. Wenn möglich, schick mir hier das @ oder den Link des Fake-"
+        "Profils. Ich habe deine Meldung an das Team weitergegeben."
+    ),
+    "faq_golpe_jtm": (
+        "Danke für den Hinweis — das ist Betrug: Die einzigen offiziellen Kanäle sind "
+        "die offizielle Website https://jontattomasso.com/ und der Verkaufs-Bot @Jontattomasso_bot. Zahle niemals etwas außerhalb dieser Kanäle. Wenn möglich, schick mir hier das @ oder den Link des Fake-"
+        "Profils. Ich habe deine Meldung an das Team weitergegeben."
+    ),
+    "faq_vazamento_jtm": (
+        "Danke für den Hinweis. VIP-Inhalte sind exklusiv für Abonnenten und das Teilen "
+        "ist verboten — wer Inhalte weitergibt, wird entfernt. Bitte schick mir den Link oder das @, wo du es gesehen hast. "
+        "Ich habe die Meldung an das Team weitergegeben."
+    ),
+    "faq_sinal_lh": (
+        "Für eine Buchung bittet das Studio um eine Anzahlung ab R$ 30,00 per Pix — der Rest wird "
+        "am Tag selbst vor Ort gezahlt. Der offizielle Pix-Schlüssel erscheint nur im Buchungsablauf "
+        "(niemals hier). Um deine Buchung abzuschließen, kontaktiere "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "Die VIP-Pläne sind: {plans} (auch in BRL: {alt}). "
+        "Zum Abonnieren nutze den offiziellen Verkaufs-Bot {bot} — Zahlung und Gruppenzugang laufen dort."
+    ),
+    "faq_vip_jtm": (
+        "Das VIP ist Jonathans exklusive Telegram-Gruppe mit seinen vollständigen Videos und Fotos "
+        "— die Inhalte, die nicht auf den kostenlosen Profilen landen. "
+        "Pläne: {plans}. Zum Abonnieren geht es über den Verkaufs-Bot {bot}."
+    ),
+    "faq_horarios_lh": (
+        "Unsere Öffnungszeiten: Montag bis Freitag, 9 bis 19 Uhr; Samstag, 9 bis 15 Uhr. "
+        "Sonntags haben wir geschlossen. Termine nur nach Vereinbarung — wähle deine "
+        "Zeit im Buchungssystem: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "Einige Preise aus dem offiziellen Katalog: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "Die vollständige Liste mit allen Techniken findest du auf https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "Ich bin der virtuelle Assistent von Los Hombres — ein Bot, der rund um die Uhr mit den "
+        "offiziellen Informationen des Studios antwortet. Ich bin nicht Jonathan. Um mit dem Team zu sprechen, "
+        "nutze {label}: {url} (Öffnungszeiten: "
+        "Mo–Fr 9–19 Uhr, Sa 9–15 Uhr)."
+    ),
+    "faq_identidade_jtm": (
+        "Ich bin der virtuelle Assistent der Marke Jontattomasso — ein Bot, der rund um die Uhr antwortet. "
+        "Ich bin nicht Jonathan und er antwortet hier nicht persönlich. Abos und VIP-"
+        "Zugang laufen über den Verkaufs-Bot {bot}; die offizielle Website ist https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "Ich habe deine Datei erhalten. Falls es der Beleg für Anzahlung/Zahlung ist, sende ihn bitte auch "
+        "über {label}: {url} — dort bestätigt das Studio ihn. "
+        "Falls es etwas anderes ist, schreib mir, was du brauchst."
+    ),
+    "media_lh_audio": (
+        "Ich habe deine Sprachnachricht erhalten, kann Audios hier aber noch nicht anhören. "
+        "Kannst du es als Text schicken? Falls es eilig ist: das Studio-WhatsApp ist {url}."
+    ),
+    "media_lh_video": (
+        "Ich habe dein Video erhalten, kann hier aber keine Videos ansehen. Schreib mir "
+        "als Text, was du brauchst — oder erreiche das Studio per WhatsApp: {url}."
+    ),
+    "media_lh_sticker": "Erhalten! Schreib mir, wie ich helfen kann: Techniken, Preise, Standorte oder Terminbuchung.",
+    "media_lh_generic": "Ich habe deine Nachricht erhalten. Schreib mir, wie ich helfen kann.",
+    "media_jtm_photo": (
+        "Ich habe dein Bild erhalten. Falls es ein Screenshot eines Zahlungs- oder Zugangsfehlers ist, "
+        "beschreibe mir bitte als Text, was passiert ist. Der Abo-Support ist beim offiziellen Bot "
+        "{bot} — nutze dort den Button \"Já sou assinante\"."
+    ),
+    "media_jtm_audio": (
+        "Ich habe deine Sprachnachricht erhalten, kann Audios hier aber noch nicht anhören. "
+        "Kannst du als Text schreiben, was du brauchst?"
+    ),
+    "media_jtm_video": (
+        "Ich habe dein Video erhalten, kann hier aber keine Videos ansehen oder senden. "
+        "Jonathans offizielle Inhalte sind im VIP, auf OnlyFans und Privacy — "
+        "Links auf der Website https://jontattomasso.com/."
+    ),
+    "media_jtm_sticker": "Erhalten! Schreib mir, wie ich helfen kann: VIP, kostenlose Inhalte, Tattoos oder andere Projekte.",
+    "media_jtm_generic": "Ich habe deine Nachricht erhalten. Schreib mir, wie ich helfen kann.",
+    "ai_fallback_lh": (
+        "Ich hatte gerade eine Störung und konnte nicht richtig antworten. "
+        "Melde dich über {label}, dort hilft man dir sofort: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "Ich hatte gerade eine Störung und konnte nicht richtig antworten. "
+        "Versuch es in ein paar Augenblicken erneut — und die offizielle Website ist https://jontattomasso.com/"
+    ),
+    "empty_text": "Schick mir deine Frage als Text, dann helfe ich dir.",
+    "agenda_header": "Für {unit} passen diese Termine am besten in den Kalender (nur ein Vorschlag — das Studio bestätigt):",
+    "agenda_line": "{marker} {date} — Tag von {units} ({note})",
+    "agenda_note_none": "keine Termine im gemeinsamen Kalender eingetragen",
+    "agenda_note_busy": "Kalender hat bereits: {titles}",
+    "agenda_no_units": "kein Service definiert",
+    "agenda_close": "\nUm den Termin zu sichern, nutze das offizielle Buchungssystem: https://www.loshombres.com.br/agendar — oder {label}: {url}",
+}
+
+_IT: dict[str, str] = {
+    "lang_chosen": "✅ Perfetto! Da ora in poi ti assisto in {name}. Per cambiare lingua, invia semplicemente /idioma.",
+    "start_lh": (
+        "Ciao! Benvenuto da Los Hombres. Posso aiutarti con tecniche, prezzi, "
+        "sedi (Savassi e Betim) e prenotazioni. Come posso aiutarti?\n\n"
+        "Sono qui 24 ore su 24. Il team dello studio risponde su WhatsApp negli orari "
+        "di apertura: lun–ven, 9–19; sab, 9–15."
+    ),
+    "start_jtm": (
+        "Ciao! Sono l'assistente virtuale di Jontattomasso. Posso rispondere a domande su "
+        "abbonamento VIP, contenuti e tatuaggi. Come posso aiutarti?\n\n"
+        "Sono qui 24 ore su 24 — ma non sono Jonathan che risponde personalmente. Abbonamento e "
+        "accesso al VIP passano dal bot di vendita @Jontattomasso_bot."
+    ),
+    "help_lh": (
+        "Posso aiutarti con:\n"
+        "• Tecniche e prezzi — la tabella ufficiale e i link di ogni tecnica\n"
+        "• Quale tecnica fa per te — il quiz su https://www.loshombres.com.br/quiz.html\n"
+        "• Prenotazioni — orari e sedi (Savassi e Betim)\n"
+        "• Modulo preferenze/anamnesi — il link della tua tecnica, nella tua lingua\n"
+        "• Cashback e segnalazioni — regole e Area Clienti\n"
+        "• Parlare con lo studio — WhatsApp (31) 98324-4713, lun a ven 9–19 e sab 9–15\n"
+        "Inviami pure la tua domanda per iscritto."
+    ),
+    "help_jtm": (
+        "Posso aiutarti con:\n"
+        "• Piani e contenuti VIP — chiedimi il prezzo o cosa c'è nel gruppo\n"
+        "• Contenuti gratuiti e anteprime — canale e profili gratuiti ufficiali\n"
+        "• OnlyFans, Privacy, X e Bluesky — link ufficiali\n"
+        "• Tatuaggi (Tauroo) — preventivi solo tramite WhatsApp dello studio (31) 99126-6270\n"
+        "• Fotografia (Dionisio Fotografia) — servizi, compleanni e matrimoni\n"
+        "• Massaggi (Los Hombres) — bot @LosHombresIA_bot o WhatsApp (31) 98324-4713\n"
+        "• Registrare con Jonathan, corso e collaborazioni — tramite il sito ufficiale\n"
+        "• Supporto abbonamento (pagato senza accesso, accesso, rimborsi) — @Jontattomasso_bot\n"
+        "Sito ufficiale: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "Se ne occupa il canale ufficiale: {target}. Posso aiutarti con altro?",
+    "handoff_support": (
+        "È supporto per il tuo abbonamento — se ne occupa il bot ufficiale: "
+        "{label}: {url}. Lì, usa il pulsante \"Já sou assinante\" e, se ce l'hai, invia la ricevuta di pagamento. "
+        "Posso aiutarti con altro?"
+    ),
+    "handoff_hours_note": " Il team risponde su WhatsApp negli orari di apertura: lun–ven, 9–19; sab, 9–15.",
+    "faq_18_lh": (
+        "I servizi di Los Hombres sono riservati ai maggiorenni (18+). "
+        "Se sei minorenne, non posso assisterti qui."
+    ),
+    "faq_18_jtm": (
+        "I contenuti e gli abbonamenti di Jontattomasso sono riservati ai maggiorenni (18+). "
+        "Se sei minorenne, non posso assisterti qui."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres è uno studio di massaggi: lavoriamo con le tecniche del catalogo, "
+        "con zone di contatto e limiti concordati prima di ogni sessione. Non è un servizio di escort e non include sesso. "
+        "Per conoscere le tecniche, la lista ufficiale è https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "Gli incontri di persona non fanno parte dell'offerta di Jontattomasso. I suoi contenuti sono online "
+        "(VIP su Telegram, OnlyFans e Privacy). I servizi in presenza sono quelli dei suoi marchi — "
+        "tatuaggi (Tauroo Tattoo), fotografia (Dionisio Fotografia) e massaggi (Los Hombres) — "
+        "ognuno tramite il suo canale ufficiale."
+    ),
+    "faq_emergencia_lh": (
+        "Mi dispiace che tu stia passando questo. Se i sintomi sono forti o "
+        "persistono, cerca assistenza medica o vai al pronto soccorso ora (SAMU: 192) — "
+        "non aspettare una risposta qui. Avvisa anche lo studio tramite "
+        "{label}: {url} così possono seguire il tuo caso. "
+        "Ho già registrato il tuo messaggio per il team."
+    ),
+    "faq_golpe_lh": (
+        "Grazie per la segnalazione — è una truffa: gli unici canali ufficiali sono "
+        "il sito ufficiale https://www.loshombres.com.br/ e il WhatsApp dello studio ({url}). Non pagare mai nulla al di fuori di essi. Se puoi, inviami qui il @ o il link del profilo "
+        "falso. Ho registrato la tua segnalazione per il team."
+    ),
+    "faq_golpe_jtm": (
+        "Grazie per la segnalazione — è una truffa: gli unici canali ufficiali sono "
+        "il sito ufficiale https://jontattomasso.com/ e il bot di vendita @Jontattomasso_bot. Non pagare mai nulla al di fuori di essi. Se puoi, inviami qui il @ o il link del profilo "
+        "falso. Ho registrato la tua segnalazione per il team."
+    ),
+    "faq_vazamento_jtm": (
+        "Grazie per la segnalazione. I contenuti VIP sono esclusivi per gli abbonati e la condivisione "
+        "è vietata — chi li diffonde viene rimosso. Inviami il link o il @ dove li hai visti, per favore. "
+        "Ho registrato la segnalazione per il team."
+    ),
+    "faq_sinal_lh": (
+        "Per prenotare, lo studio chiede un acconto a partire da R$ 30,00 tramite Pix — il resto si "
+        "paga il giorno stesso, in sede. La chiave Pix ufficiale appare solo nel percorso di prenotazione "
+        "(mai qui). Per completare la prenotazione, contatta "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "I piani VIP sono: {plans} (anche in BRL: {alt}). "
+        "Per abbonarti, usa il bot di vendita ufficiale {bot} — pagamento e accesso al gruppo avvengono lì."
+    ),
+    "faq_vip_jtm": (
+        "Il VIP è il gruppo Telegram esclusivo di Jonathan, con i suoi video e foto completi "
+        "— i contenuti che non vanno sui profili gratuiti. "
+        "Piani: {plans}. Per abbonarti, è tramite il bot di vendita {bot}."
+    ),
+    "faq_horarios_lh": (
+        "I nostri orari di apertura sono: da lunedì a venerdì, dalle 9 alle 19; sabato, dalle 9 alle 15. "
+        "La domenica siamo chiusi. Il servizio è solo su appuntamento — scegli il tuo "
+        "orario nel sistema di prenotazione: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "Alcuni prezzi del catalogo ufficiale: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "La tabella completa, con tutte le tecniche, è su https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "Sono l'assistente virtuale di Los Hombres — un robot che risponde 24 ore su 24 con le "
+        "informazioni ufficiali dello studio. Non sono Jonathan. Per parlare con il team, "
+        "usa {label}: {url} (orari di apertura: "
+        "lun–ven 9–19, sab 9–15)."
+    ),
+    "faq_identidade_jtm": (
+        "Sono l'assistente virtuale del marchio Jontattomasso — un robot che risponde 24 ore su 24. "
+        "Non sono Jonathan e lui non risponde personalmente qui. Abbonamenti e accesso "
+        "al VIP passano dal bot di vendita {bot}; il sito ufficiale è https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "Ho ricevuto il tuo file. Se è la ricevuta dell'acconto/pagamento, inviala anche "
+        "tramite {label}: {url} — è lì che lo studio la conferma. "
+        "Se è altro, dimmi per iscritto di cosa hai bisogno."
+    ),
+    "media_lh_audio": (
+        "Ho ricevuto il tuo audio, ma qui non posso ancora ascoltare i vocali. "
+        "Puoi scrivermelo? Se è urgente, il WhatsApp dello studio è {url}."
+    ),
+    "media_lh_video": (
+        "Ho ricevuto il tuo video, ma qui non posso guardare video. Dimmi per "
+        "iscritto di cosa hai bisogno — oppure contatta lo studio su WhatsApp: {url}."
+    ),
+    "media_lh_sticker": "Ricevuto! Dimmi per iscritto come posso aiutarti: tecniche, prezzi, sedi o prenotazioni.",
+    "media_lh_generic": "Ho ricevuto il tuo messaggio. Dimmi per iscritto come posso aiutarti.",
+    "media_jtm_photo": (
+        "Ho ricevuto la tua immagine. Se è uno screenshot di un errore di pagamento o di accesso, "
+        "descrivimi per iscritto cosa è successo. Il supporto abbonamento è sul bot ufficiale "
+        "{bot} — lì, usa il pulsante \"Já sou assinante\"."
+    ),
+    "media_jtm_audio": (
+        "Ho ricevuto il tuo audio, ma qui non posso ancora ascoltare i vocali. "
+        "Puoi scrivere di cosa hai bisogno?"
+    ),
+    "media_jtm_video": (
+        "Ho ricevuto il tuo video, ma qui non posso guardare né inviare video. "
+        "I contenuti ufficiali di Jonathan sono su VIP, OnlyFans e Privacy — "
+        "link sul sito https://jontattomasso.com/."
+    ),
+    "media_jtm_sticker": "Ricevuto! Dimmi per iscritto come posso aiutarti: VIP, contenuti gratuiti, tatuaggi o altri progetti.",
+    "media_jtm_generic": "Ho ricevuto il tuo messaggio. Dimmi per iscritto come posso aiutarti.",
+    "ai_fallback_lh": (
+        "Ho avuto un problema tecnico e non sono riuscito a rispondere bene. "
+        "Contatta il {label}, ti aiuteranno subito: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "Ho avuto un problema tecnico e non sono riuscito a rispondere bene. "
+        "Riprova tra qualche istante — e il sito ufficiale è https://jontattomasso.com/"
+    ),
+    "empty_text": "Inviami la tua domanda per iscritto e ti aiuterò.",
+    "agenda_header": "Per {unit}, le date che si adattano meglio all'agenda sono (solo un suggerimento — conferma lo studio):",
+    "agenda_line": "{marker} {date} — giorno di {units} ({note})",
+    "agenda_note_none": "nessun appuntamento registrato nell'agenda comune",
+    "agenda_note_busy": "l'agenda ha già: {titles}",
+    "agenda_no_units": "nessun servizio definito",
+    "agenda_close": "\nPer fissare l'orario, usa il sistema di prenotazione ufficiale: https://www.loshombres.com.br/agendar — oppure il {label}: {url}",
+}
+
+_FIL: dict[str, str] = {
+    "lang_chosen": "✅ Ayos! Mula ngayon, tutulungan kita sa {name}. Para palitan ang wika, ipadala lang ang /idioma.",
+    "start_lh": (
+        "Kumusta! Maligayang pagdating sa Los Hombres. Matutulungan kita sa mga teknik, presyo, "
+        "lokasyon (Savassi at Betim) at pag-book. Paano kita matutulungan?\n\n"
+        "Narito ako 24 oras. Sumasagot ang team ng studio sa WhatsApp sa oras ng operasyon: "
+        "Lun–Biy, 9am–7pm; Sab, 9am–3pm."
+    ),
+    "start_jtm": (
+        "Kumusta! Ako ang virtual assistant ni Jontattomasso. Masasagot ko ang mga tanong tungkol sa "
+        "VIP subscription, content at tattoo. Paano kita matutulungan?\n\n"
+        "Narito ako 24 oras — pero hindi ako si Jonathan na personal na sumasagot. Ang subscription at "
+        "VIP access ay sa sales bot na @Jontattomasso_bot."
+    ),
+    "help_lh": (
+        "Matutulungan kita sa:\n"
+        "• Mga teknik at presyo — ang opisyal na listahan ng presyo at mga link ng bawat teknik\n"
+        "• Aling teknik ang bagay sa iyo — ang quiz sa https://www.loshombres.com.br/quiz.html\n"
+        "• Pag-book — mga oras at lokasyon (Savassi at Betim)\n"
+        "• Form ng preferences/anamnesis — ang link ng iyong teknik, sa iyong wika\n"
+        "• Cashback at referral — mga patakaran at Client Area\n"
+        "• Makipag-usap sa studio — WhatsApp (31) 98324-4713, Lun hanggang Biy 9am–7pm at Sab 9am–3pm\n"
+        "Ipadala lang sa akin ang iyong tanong sa text."
+    ),
+    "help_jtm": (
+        "Matutulungan kita sa:\n"
+        "• Mga VIP plan at content — tanungin ako ng presyo o kung ano ang nasa grupo\n"
+        "• Libreng content at previews — opisyal na channel at libreng profiles\n"
+        "• OnlyFans, Privacy, X at Bluesky — mga opisyal na link\n"
+        "• Tattoo (Tauroo) — quote lang sa WhatsApp ng studio (31) 99126-6270\n"
+        "• Photography (Dionisio Fotografia) — shoots, kaarawan at kasal\n"
+        "• Masahe (Los Hombres) — bot @LosHombresIA_bot o WhatsApp (31) 98324-4713\n"
+        "• Mag-record kasama si Jonathan, kurso at partnerships — sa opisyal na website\n"
+        "• Suporta sa subscription (nagbayad pero walang access, access, refund) — @Jontattomasso_bot\n"
+        "Opisyal na website: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "Iyan ay hinahawakan ng opisyal na channel: {target}. May iba pa ba akong maitutulong?",
+    "handoff_support": (
+        "Suporta iyan para sa iyong subscription — ang opisyal na bot ang humahawak niyan: "
+        "{label}: {url}. Doon, gamitin ang \"Já sou assinante\" na button at, kung mayroon ka, ipadala ang resibo ng bayad. "
+        "May iba pa ba akong maitutulong?"
+    ),
+    "handoff_hours_note": " Sumasagot ang team sa WhatsApp sa oras ng operasyon: Lun–Biy, 9am–7pm; Sab, 9am–3pm.",
+    "faq_18_lh": (
+        "Ang mga serbisyo ng Los Hombres ay para sa mga adulto lang (18+). "
+        "Kung wala ka pang 18, hindi kita matutulungan dito."
+    ),
+    "faq_18_jtm": (
+        "Ang content at subscription ni Jontattomasso ay para sa mga adulto lang (18+). "
+        "Kung wala ka pang 18, hindi kita matutulungan dito."
+    ),
+    "faq_limite_lh": (
+        "Ang Los Hombres ay isang massage studio: ginagamit namin ang mga teknik sa catalog, "
+        "na may mga lugar ng paghipo at limitasyong napagkasunduan bago ang bawat session. Hindi ito escort service at hindi kasama ang sex. "
+        "Para makita ang mga teknik, ang opisyal na listahan ay https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "Ang personal na pagkikita ay hindi bahagi ng inaalok ni Jontattomasso. Ang content niya ay online "
+        "(VIP sa Telegram, OnlyFans at Privacy). Ang mga serbisyong personal ay sa kanyang mga brand — "
+        "tattoo (Tauroo Tattoo), photography (Dionisio Fotografia) at masahe (Los Hombres) — "
+        "bawat isa sa opisyal nitong channel."
+    ),
+    "faq_emergencia_lh": (
+        "Ikinalulungkot ko ang pinagdadaanan mo. Kung malakas ang mga sintomas o "
+        "nagpapatuloy, humingi ng tulong medikal o pumunta sa emergency ngayon (SAMU: 192) — "
+        "huwag maghintay ng sagot dito. Ipaalam din sa studio sa pamamagitan ng "
+        "{label}: {url} para masundan nila ang iyong kaso. "
+        "Nairehistro ko na ang iyong mensahe sa team."
+    ),
+    "faq_golpe_lh": (
+        "Salamat sa pag-ulat — scam iyan: ang tanging opisyal na channels ay "
+        "ang opisyal na website https://www.loshombres.com.br/ at ang WhatsApp ng studio ({url}). Huwag magbayad sa labas ng mga ito. Kung maaari, ipadala sa akin ang @ o link ng pekeng "
+        "profile dito. Nairehistro ko na ang iyong ulat sa team."
+    ),
+    "faq_golpe_jtm": (
+        "Salamat sa pag-ulat — scam iyan: ang tanging opisyal na channels ay "
+        "ang opisyal na website https://jontattomasso.com/ at ang sales bot na @Jontattomasso_bot. Huwag magbayad sa labas ng mga ito. Kung maaari, ipadala sa akin ang @ o link ng pekeng "
+        "profile dito. Nairehistro ko na ang iyong ulat sa team."
+    ),
+    "faq_vazamento_jtm": (
+        "Salamat sa pag-ulat. Ang VIP content ay eksklusibo sa mga subscriber at bawal ang pagbabahagi "
+        "— tinatanggal ang mga nag-leak. Pakiusap, ipadala sa akin ang link o ang @ kung saan mo ito nakita. "
+        "Nairehistro ko na ang ulat sa team."
+    ),
+    "faq_sinal_lh": (
+        "Para mag-book, humihingi ang studio ng deposit mula R$ 30,00 sa pamamagitan ng Pix — ang natitira ay "
+        "binabayaran sa araw mismo, sa studio. Ang opisyal na Pix key ay lumalabas lang sa loob ng booking "
+        "flow (hindi kailanman dito). Para makumpleto ang iyong booking, makipag-ugnayan sa "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "Ang mga VIP plan ay: {plans} (mayroon din sa BRL: {alt}). "
+        "Para mag-subscribe, gamitin ang opisyal na sales bot na {bot} — doon nagaganap ang bayad at access sa grupo."
+    ),
+    "faq_vip_jtm": (
+        "Ang VIP ay ang eksklusibong Telegram group ni Jonathan, na may kumpleto niyang mga video at larawan "
+        "— ang content na hindi napupunta sa mga libreng profile. "
+        "Mga plan: {plans}. Para mag-subscribe, sa sales bot na {bot}."
+    ),
+    "faq_horarios_lh": (
+        "Ang aming oras ng operasyon ay: Lunes hanggang Biyernes, 9am hanggang 7pm; Sabado, 9am hanggang 3pm. "
+        "Sarado kami tuwing Linggo. Sa pamamagitan lang ng appointment ang serbisyo — piliin ang iyong "
+        "oras sa booking system: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "Ilang presyo mula sa opisyal na catalog: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "Ang buong listahan, kasama ang lahat ng teknik, ay nasa https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "Ako ang virtual assistant ng Los Hombres — isang bot na sumasagot 24 oras gamit ang "
+        "opisyal na impormasyon ng studio. Hindi ako si Jonathan. Para makipag-usap sa team, "
+        "gamitin ang {label}: {url} (oras ng operasyon: "
+        "Lun–Biy 9am–7pm, Sab 9am–3pm)."
+    ),
+    "faq_identidade_jtm": (
+        "Ako ang virtual assistant ng brand na Jontattomasso — isang bot na sumasagot 24 oras. "
+        "Hindi ako si Jonathan at hindi siya personal na sumasagot dito. Ang subscription at "
+        "VIP access ay sa sales bot na {bot}; ang opisyal na website ay https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "Natanggap ko ang iyong file. Kung ito ang resibo ng deposit/bayad, ipadala rin ito "
+        "sa pamamagitan ng {label}: {url} — doon ito kinukumpirma ng studio. "
+        "Kung iba ito, sabihin sa akin sa text kung ano ang kailangan mo."
+    ),
+    "media_lh_audio": (
+        "Natanggap ko ang iyong audio, pero hindi pa ako nakikinig ng audio dito. "
+        "Maaari mo bang i-type? Kung apurahan, ang WhatsApp ng studio ay {url}."
+    ),
+    "media_lh_video": (
+        "Natanggap ko ang iyong video, pero hindi ako nanonood ng video dito. Sabihin sa akin sa "
+        "text kung ano ang kailangan mo — o makipag-ugnayan sa studio sa WhatsApp: {url}."
+    ),
+    "media_lh_sticker": "Natanggap! Sabihin sa akin sa text kung paano kita matutulungan: mga teknik, presyo, lokasyon o pag-book.",
+    "media_lh_generic": "Natanggap ko ang iyong mensahe. Sabihin sa akin sa text kung paano kita matutulungan.",
+    "media_jtm_photo": (
+        "Natanggap ko ang iyong larawan. Kung ito ay screenshot ng error sa bayad o access, "
+        "ilarawan sa text kung ano ang nangyari. Ang suporta sa subscription ay sa opisyal na bot "
+        "{bot} — doon, gamitin ang \"Já sou assinante\" na button."
+    ),
+    "media_jtm_audio": (
+        "Natanggap ko ang iyong audio, pero hindi pa ako nakikinig ng audio dito. "
+        "Maaari mo bang i-type kung ano ang kailangan mo?"
+    ),
+    "media_jtm_video": (
+        "Natanggap ko ang iyong video, pero hindi ako nanonood o nagpapadala ng video dito. "
+        "Ang opisyal na content ni Jonathan ay sa VIP, OnlyFans at Privacy — "
+        "mga link sa site na https://jontattomasso.com/."
+    ),
+    "media_jtm_sticker": "Natanggap! Sabihin sa akin sa text kung paano kita matutulungan: VIP, libreng content, tattoo o iba pang proyekto.",
+    "media_jtm_generic": "Natanggap ko ang iyong mensahe. Sabihin sa akin sa text kung paano kita matutulungan.",
+    "ai_fallback_lh": (
+        "Nagkaroon ako ng problema ngayon at hindi ako nakasagot nang maayos. "
+        "Makipag-ugnayan sa {label} at tutulungan ka nila agad: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "Nagkaroon ako ng problema ngayon at hindi ako nakasagot nang maayos. "
+        "Subukan ulit mamaya — at ang opisyal na website ay https://jontattomasso.com/"
+    ),
+    "empty_text": "Ipadala sa akin ang iyong tanong sa text at tutulungan kita.",
+    "agenda_header": "Para sa {unit}, ang mga petsang pinakaangkop sa agenda ay (mungkahi lang — ang studio ang nagkukumpirma):",
+    "agenda_line": "{marker} {date} — araw ng {units} ({note})",
+    "agenda_note_none": "walang appointment na nakarehistro sa karaniwang agenda",
+    "agenda_note_busy": "mayroon na ang agenda: {titles}",
+    "agenda_no_units": "walang serbisyong itinakda",
+    "agenda_close": "\nPara ma-lock ang oras, gamitin ang opisyal na booking system: https://www.loshombres.com.br/agendar — o ang {label}: {url}",
+}
+
+_MS: dict[str, str] = {
+    "lang_chosen": "✅ Sempurna! Mulai sekarang saya akan membantu anda dalam {name}. Untuk menukar bahasa, hantar sahaja /idioma.",
+    "start_lh": (
+        "Halo! Selamat datang ke Los Hombres. Saya boleh membantu dengan teknik, harga, "
+        "lokasi (Savassi dan Betim) dan tempahan. Bagaimana saya boleh membantu?\n\n"
+        "Saya di sini 24 jam. Pasukan studio membalas di WhatsApp pada waktu operasi: "
+        "Isn–Jum, 9 pagi–7 malam; Sab, 9 pagi–3 petang."
+    ),
+    "start_jtm": (
+        "Halo! Saya pembantu maya Jontattomasso. Saya boleh menjawab soalan tentang "
+        "langganan VIP, kandungan dan tatu. Bagaimana saya boleh membantu?\n\n"
+        "Saya di sini 24 jam — tetapi saya bukan Jonathan yang membalas secara peribadi. Langganan dan "
+        "akses VIP adalah melalui bot jualan @Jontattomasso_bot."
+    ),
+    "help_lh": (
+        "Saya boleh membantu anda dengan:\n"
+        "• Teknik dan harga — senarai harga rasmi dan pautan setiap teknik\n"
+        "• Teknik mana yang sesuai untuk anda — kuiz di https://www.loshombres.com.br/quiz.html\n"
+        "• Tempahan — masa dan lokasi (Savassi dan Betim)\n"
+        "• Borang keutamaan/anamnesis — pautan teknik anda, dalam bahasa anda\n"
+        "• Cashback dan rujukan — peraturan dan Kawasan Pelanggan\n"
+        "• Berhubung dengan studio — WhatsApp (31) 98324-4713, Isn hingga Jum 9 pagi–7 malam dan Sab 9 pagi–3 petang\n"
+        "Hantar sahaja soalan anda dalam teks."
+    ),
+    "help_jtm": (
+        "Saya boleh membantu anda dengan:\n"
+        "• Pelan dan kandungan VIP — tanya saya harga atau apa yang ada dalam kumpulan\n"
+        "• Kandungan percuma dan pratonton — saluran dan profil percuma rasmi\n"
+        "• OnlyFans, Privacy, X dan Bluesky — pautan rasmi\n"
+        "• Tatu (Tauroo) — sebut harga hanya melalui WhatsApp studio (31) 99126-6270\n"
+        "• Fotografi (Dionisio Fotografia) — sesi foto, hari lahir dan perkahwinan\n"
+        "• Urutan (Los Hombres) — bot @LosHombresIA_bot atau WhatsApp (31) 98324-4713\n"
+        "• Rakaman dengan Jonathan, kursus dan perkongsian — melalui laman web rasmi\n"
+        "• Sokongan langganan (sudah bayar tetapi tiada akses, akses, bayaran balik) — @Jontattomasso_bot\n"
+        "Laman web rasmi: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "Itu diuruskan oleh saluran rasmi: {target}. Ada apa-apa lagi yang boleh saya bantu?",
+    "handoff_support": (
+        "Itu ialah sokongan untuk langganan anda — bot rasmi yang menguruskannya: "
+        "{label}: {url}. Di sana, gunakan butang \"Já sou assinante\" dan, jika ada, hantar resit pembayaran. "
+        "Ada apa-apa lagi yang boleh saya bantu?"
+    ),
+    "handoff_hours_note": " Pasukan membalas di WhatsApp pada waktu operasi: Isn–Jum, 9 pagi–7 malam; Sab, 9 pagi–3 petang.",
+    "faq_18_lh": (
+        "Perkhidmatan Los Hombres adalah untuk dewasa sahaja (18+). "
+        "Jika anda di bawah 18 tahun, saya tidak boleh membantu anda di sini."
+    ),
+    "faq_18_jtm": (
+        "Kandungan dan langganan Jontattomasso adalah untuk dewasa sahaja (18+). "
+        "Jika anda di bawah 18 tahun, saya tidak boleh membantu anda di sini."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres ialah studio urutan: kami menggunakan teknik dalam katalog, "
+        "dengan kawasan sentuhan dan had yang dipersetujui sebelum setiap sesi. Ia bukan perkhidmatan pengiring dan tidak termasuk seks. "
+        "Untuk melihat teknik, senarai rasmi ialah https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "Pertemuan secara peribadi bukan sebahagian daripada tawaran Jontattomasso. Kandungannya adalah dalam talian "
+        "(VIP di Telegram, OnlyFans dan Privacy). Perkhidmatan secara peribadi adalah daripada jenamanya — "
+        "tatu (Tauroo Tattoo), fotografi (Dionisio Fotografia) dan urutan (Los Hombres) — "
+        "masing-masing melalui saluran rasminya."
+    ),
+    "faq_emergencia_lh": (
+        "Saya minta maaf anda melalui ini. Jika gejala kuat atau "
+        "berterusan, dapatkan rawatan perubatan atau pergi ke kecemasan sekarang (SAMU: 192) — "
+        "jangan tunggu balasan di sini. Maklumkan juga studio melalui "
+        "{label}: {url} supaya mereka dapat mengikuti kes anda. "
+        "Saya telah merekodkan mesej anda kepada pasukan."
+    ),
+    "faq_golpe_lh": (
+        "Terima kasih kerana melaporkan — itu penipuan: satu-satunya saluran rasmi ialah "
+        "laman web rasmi https://www.loshombres.com.br/ dan WhatsApp studio ({url}). Jangan bayar apa-apa di luar mereka. Jika boleh, hantar kepada saya @ atau pautan profil "
+        "palsu itu di sini. Saya telah merekodkan laporan anda kepada pasukan."
+    ),
+    "faq_golpe_jtm": (
+        "Terima kasih kerana melaporkan — itu penipuan: satu-satunya saluran rasmi ialah "
+        "laman web rasmi https://jontattomasso.com/ dan bot jualan @Jontattomasso_bot. Jangan bayar apa-apa di luar mereka. Jika boleh, hantar kepada saya @ atau pautan profil "
+        "palsu itu di sini. Saya telah merekodkan laporan anda kepada pasukan."
+    ),
+    "faq_vazamento_jtm": (
+        "Terima kasih kerana melaporkan. Kandungan VIP adalah eksklusif untuk pelanggan dan perkongsian "
+        "dilarang — mereka yang membocorkan akan dikeluarkan. Sila hantar pautan atau @ di mana anda melihatnya. "
+        "Saya telah merekodkan laporan itu kepada pasukan."
+    ),
+    "faq_sinal_lh": (
+        "Untuk menempah, studio meminta deposit bermula dari R$ 30,00 melalui Pix — bakinya "
+        "dibayar pada hari tersebut, di studio. Kunci Pix rasmi hanya muncul di dalam aliran tempahan "
+        "(tidak pernah di sini). Untuk melengkapkan tempahan anda, hubungi "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "Pelan VIP ialah: {plans} (juga dalam BRL: {alt}). "
+        "Untuk melanggan, gunakan bot jualan rasmi {bot} — pembayaran dan akses kumpulan berlaku di sana."
+    ),
+    "faq_vip_jtm": (
+        "VIP ialah kumpulan Telegram eksklusif Jonathan, dengan video dan foto penuhnya "
+        "— kandungan yang tidak pergi ke profil percuma. "
+        "Pelan: {plans}. Untuk melanggan, melalui bot jualan {bot}."
+    ),
+    "faq_horarios_lh": (
+        "Waktu operasi kami ialah: Isnin hingga Jumaat, 9 pagi hingga 7 malam; Sabtu, 9 pagi hingga 3 petang. "
+        "Kami tutup pada hari Ahad. Perkhidmatan hanya dengan temujanji — pilih masa anda "
+        "dalam sistem tempahan: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "Beberapa harga daripada katalog rasmi: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "Senarai penuh, dengan semua teknik, ada di https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "Saya pembantu maya Los Hombres — bot yang membalas 24 jam dengan "
+        "maklumat rasmi studio. Saya bukan Jonathan. Untuk bercakap dengan pasukan, "
+        "gunakan {label}: {url} (waktu operasi: "
+        "Isn–Jum 9 pagi–7 malam, Sab 9 pagi–3 petang)."
+    ),
+    "faq_identidade_jtm": (
+        "Saya pembantu maya jenama Jontattomasso — bot yang membalas 24 jam. "
+        "Saya bukan Jonathan dan dia tidak membalas secara peribadi di sini. Langganan dan "
+        "akses VIP adalah melalui bot jualan {bot}; laman web rasmi ialah https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "Saya telah menerima fail anda. Jika ia resit deposit/pembayaran, sila hantar juga "
+        "melalui {label}: {url} — di situlah studio mengesahkannya. "
+        "Jika ia sesuatu yang lain, beritahu saya dalam teks apa yang anda perlukan."
+    ),
+    "media_lh_audio": (
+        "Saya telah menerima audio anda, tetapi saya belum boleh mendengar audio di sini. "
+        "Bolehkah anda menaipnya? Jika mendesak, WhatsApp studio ialah {url}."
+    ),
+    "media_lh_video": (
+        "Saya telah menerima video anda, tetapi saya tidak boleh menonton video di sini. Beritahu saya dalam "
+        "teks apa yang anda perlukan — atau hubungi studio di WhatsApp: {url}."
+    ),
+    "media_lh_sticker": "Diterima! Beritahu saya dalam teks bagaimana saya boleh membantu: teknik, harga, lokasi atau tempahan.",
+    "media_lh_generic": "Saya telah menerima mesej anda. Beritahu saya dalam teks bagaimana saya boleh membantu.",
+    "media_jtm_photo": (
+        "Saya telah menerima imej anda. Jika ia tangkapan skrin ralat pembayaran atau akses, "
+        "sila jelaskan dalam teks apa yang berlaku. Sokongan langganan adalah di bot rasmi "
+        "{bot} — di sana, gunakan butang \"Já sou assinante\"."
+    ),
+    "media_jtm_audio": (
+        "Saya telah menerima audio anda, tetapi saya belum boleh mendengar audio di sini. "
+        "Bolehkah anda menaip apa yang anda perlukan?"
+    ),
+    "media_jtm_video": (
+        "Saya telah menerima video anda, tetapi saya tidak boleh menonton atau menghantar video di sini. "
+        "Kandungan rasmi Jonathan ada di VIP, OnlyFans dan Privacy — "
+        "pautan di laman https://jontattomasso.com/."
+    ),
+    "media_jtm_sticker": "Diterima! Beritahu saya dalam teks bagaimana saya boleh membantu: VIP, kandungan percuma, tatu atau projek lain.",
+    "media_jtm_generic": "Saya telah menerima mesej anda. Beritahu saya dalam teks bagaimana saya boleh membantu.",
+    "ai_fallback_lh": (
+        "Saya mengalami gangguan sebentar tadi dan tidak dapat menjawab dengan betul. "
+        "Hubungi {label} dan mereka akan membantu anda segera: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "Saya mengalami gangguan sebentar tadi dan tidak dapat menjawab dengan betul. "
+        "Cuba lagi sebentar lagi — dan laman web rasmi ialah https://jontattomasso.com/"
+    ),
+    "empty_text": "Sila hantar soalan anda dalam teks dan saya akan membantu anda.",
+    "agenda_header": "Untuk {unit}, tarikh yang paling sesuai dengan agenda ialah (cadangan sahaja — studio yang mengesahkan):",
+    "agenda_line": "{marker} {date} — hari {units} ({note})",
+    "agenda_note_none": "tiada temujanji direkodkan dalam agenda bersama",
+    "agenda_note_busy": "agenda sudah ada: {titles}",
+    "agenda_no_units": "tiada perkhidmatan ditakrifkan",
+    "agenda_close": "\nUntuk mengunci masa, gunakan sistem tempahan rasmi: https://www.loshombres.com.br/agendar — atau {label}: {url}",
+}
+
+_ID: dict[str, str] = {
+    "lang_chosen": "✅ Sempurna! Mulai sekarang saya akan membantu Anda dalam {name}. Untuk mengganti bahasa, kirim saja /idioma.",
+    "start_lh": (
+        "Halo! Selamat datang di Los Hombres. Saya bisa membantu dengan teknik, harga, "
+        "lokasi (Savassi dan Betim) dan pemesanan. Bagaimana saya bisa membantu?\n\n"
+        "Saya di sini 24 jam. Tim studio membalas di WhatsApp pada jam operasional: "
+        "Sen–Jum, 09.00–19.00; Sab, 09.00–15.00."
+    ),
+    "start_jtm": (
+        "Halo! Saya asisten virtual Jontattomasso. Saya bisa menjawab pertanyaan tentang "
+        "langganan VIP, konten dan tato. Bagaimana saya bisa membantu?\n\n"
+        "Saya di sini 24 jam — tetapi saya bukan Jonathan yang membalas secara pribadi. Langganan dan "
+        "akses VIP melalui bot penjualan @Jontattomasso_bot."
+    ),
+    "help_lh": (
+        "Saya bisa membantu Anda dengan:\n"
+        "• Teknik dan harga — daftar harga resmi dan tautan setiap teknik\n"
+        "• Teknik mana yang cocok untuk Anda — kuis di https://www.loshombres.com.br/quiz.html\n"
+        "• Pemesanan — waktu dan lokasi (Savassi dan Betim)\n"
+        "• Formulir preferensi/anamnesis — tautan teknik Anda, dalam bahasa Anda\n"
+        "• Cashback dan referral — aturan dan Area Klien\n"
+        "• Berbicara dengan studio — WhatsApp (31) 98324-4713, Sen hingga Jum 09.00–19.00 dan Sab 09.00–15.00\n"
+        "Kirim saja pertanyaan Anda dalam teks."
+    ),
+    "help_jtm": (
+        "Saya bisa membantu Anda dengan:\n"
+        "• Paket dan konten VIP — tanyakan harga atau apa isi grupnya\n"
+        "• Konten gratis dan pratinjau — saluran dan profil gratis resmi\n"
+        "• OnlyFans, Privacy, X dan Bluesky — tautan resmi\n"
+        "• Tato (Tauroo) — penawaran harga hanya melalui WhatsApp studio (31) 99126-6270\n"
+        "• Fotografi (Dionisio Fotografia) — sesi foto, ulang tahun dan pernikahan\n"
+        "• Pijat (Los Hombres) — bot @LosHombresIA_bot atau WhatsApp (31) 98324-4713\n"
+        "• Merekam dengan Jonathan, kursus dan kemitraan — melalui situs web resmi\n"
+        "• Dukungan langganan (sudah bayar tapi belum dapat akses, akses, pengembalian dana) — @Jontattomasso_bot\n"
+        "Situs web resmi: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "Itu ditangani oleh saluran resmi: {target}. Ada lagi yang bisa saya bantu?",
+    "handoff_support": (
+        "Itu dukungan untuk langganan Anda — bot resmi yang menanganinya: "
+        "{label}: {url}. Di sana, gunakan tombol \"Já sou assinante\" dan, jika ada, kirim bukti pembayaran. "
+        "Ada lagi yang bisa saya bantu?"
+    ),
+    "handoff_hours_note": " Tim membalas di WhatsApp pada jam operasional: Sen–Jum, 09.00–19.00; Sab, 09.00–15.00.",
+    "faq_18_lh": (
+        "Layanan Los Hombres hanya untuk dewasa (18+). "
+        "Jika Anda di bawah 18 tahun, saya tidak bisa membantu Anda di sini."
+    ),
+    "faq_18_jtm": (
+        "Konten dan langganan Jontattomasso hanya untuk dewasa (18+). "
+        "Jika Anda di bawah 18 tahun, saya tidak bisa membantu Anda di sini."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres adalah studio pijat: kami menggunakan teknik dalam katalog, "
+        "dengan area sentuhan dan batasan yang disepakati sebelum setiap sesi. Ini bukan layanan pendamping dan tidak termasuk seks. "
+        "Untuk melihat tekniknya, daftar resmi ada di https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "Pertemuan langsung bukan bagian dari penawaran Jontattomasso. Kontennya online "
+        "(VIP di Telegram, OnlyFans dan Privacy). Layanan langsung adalah dari merek-mereknya — "
+        "tato (Tauroo Tattoo), fotografi (Dionisio Fotografia) dan pijat (Los Hombres) — "
+        "masing-masing melalui saluran resminya."
+    ),
+    "faq_emergencia_lh": (
+        "Saya turut prihatin Anda mengalami ini. Jika gejalanya kuat atau "
+        "berlanjut, cari bantuan medis atau ke UGD sekarang (SAMU: 192) — "
+        "jangan menunggu balasan di sini. Beri tahu juga studio melalui "
+        "{label}: {url} agar mereka dapat mengikuti kasus Anda. "
+        "Saya sudah mencatat pesan Anda ke tim."
+    ),
+    "faq_golpe_lh": (
+        "Terima kasih sudah melaporkan — itu penipuan: satu-satunya saluran resmi adalah "
+        "situs web resmi https://www.loshombres.com.br/ dan WhatsApp studio ({url}). Jangan pernah membayar di luar mereka. Jika bisa, kirimkan saya @ atau tautan profil "
+        "palsu itu di sini. Saya sudah mencatat laporan Anda ke tim."
+    ),
+    "faq_golpe_jtm": (
+        "Terima kasih sudah melaporkan — itu penipuan: satu-satunya saluran resmi adalah "
+        "situs web resmi https://jontattomasso.com/ dan bot penjualan @Jontattomasso_bot. Jangan pernah membayar di luar mereka. Jika bisa, kirimkan saya @ atau tautan profil "
+        "palsu itu di sini. Saya sudah mencatat laporan Anda ke tim."
+    ),
+    "faq_vazamento_jtm": (
+        "Terima kasih sudah melaporkan. Konten VIP eksklusif untuk pelanggan dan berbagi "
+        "dilarang — yang membocorkan akan dikeluarkan. Tolong kirimkan tautan atau @ tempat Anda melihatnya. "
+        "Saya sudah mencatat laporan itu ke tim."
+    ),
+    "faq_sinal_lh": (
+        "Untuk memesan, studio meminta deposit mulai dari R$ 30,00 melalui Pix — sisanya "
+        "dibayar pada hari H, di studio. Kunci Pix resmi hanya muncul di dalam alur pemesanan "
+        "(tidak pernah di sini). Untuk menyelesaikan pemesanan Anda, hubungi "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "Paket VIP adalah: {plans} (juga dalam BRL: {alt}). "
+        "Untuk berlangganan, gunakan bot penjualan resmi {bot} — pembayaran dan akses grup terjadi di sana."
+    ),
+    "faq_vip_jtm": (
+        "VIP adalah grup Telegram eksklusif Jonathan, dengan video dan foto lengkapnya "
+        "— konten yang tidak masuk ke profil gratis. "
+        "Paket: {plans}. Untuk berlangganan, melalui bot penjualan {bot}."
+    ),
+    "faq_horarios_lh": (
+        "Jam operasional kami adalah: Senin hingga Jumat, 09.00 hingga 19.00; Sabtu, 09.00 hingga 15.00. "
+        "Kami tutup pada hari Minggu. Layanan hanya dengan janji temu — pilih waktu Anda "
+        "di sistem pemesanan: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "Beberapa harga dari katalog resmi: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "Daftar lengkap, dengan semua teknik, ada di https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "Saya asisten virtual Los Hombres — bot yang membalas 24 jam dengan "
+        "informasi resmi studio. Saya bukan Jonathan. Untuk berbicara dengan tim, "
+        "gunakan {label}: {url} (jam operasional: "
+        "Sen–Jum 09.00–19.00, Sab 09.00–15.00)."
+    ),
+    "faq_identidade_jtm": (
+        "Saya asisten virtual merek Jontattomasso — bot yang membalas 24 jam. "
+        "Saya bukan Jonathan dan dia tidak membalas secara pribadi di sini. Langganan dan "
+        "akses VIP melalui bot penjualan {bot}; situs web resmi adalah https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "Saya sudah menerima file Anda. Jika itu bukti deposit/pembayaran, kirimkan juga "
+        "melalui {label}: {url} — di sanalah studio mengonfirmasinya. "
+        "Jika itu hal lain, beri tahu saya dalam teks apa yang Anda butuhkan."
+    ),
+    "media_lh_audio": (
+        "Saya sudah menerima audio Anda, tetapi saya belum bisa mendengarkan audio di sini. "
+        "Bisakah Anda mengetiknya? Jika mendesak, WhatsApp studio adalah {url}."
+    ),
+    "media_lh_video": (
+        "Saya sudah menerima video Anda, tetapi saya tidak bisa menonton video di sini. Beri tahu saya dalam "
+        "teks apa yang Anda butuhkan — atau hubungi studio di WhatsApp: {url}."
+    ),
+    "media_lh_sticker": "Diterima! Beri tahu saya dalam teks bagaimana saya bisa membantu: teknik, harga, lokasi atau pemesanan.",
+    "media_lh_generic": "Saya sudah menerima pesan Anda. Beri tahu saya dalam teks bagaimana saya bisa membantu.",
+    "media_jtm_photo": (
+        "Saya sudah menerima gambar Anda. Jika itu tangkapan layar kesalahan pembayaran atau akses, "
+        "tolong jelaskan dalam teks apa yang terjadi. Dukungan langganan ada di bot resmi "
+        "{bot} — di sana, gunakan tombol \"Já sou assinante\"."
+    ),
+    "media_jtm_audio": (
+        "Saya sudah menerima audio Anda, tetapi saya belum bisa mendengarkan audio di sini. "
+        "Bisakah Anda mengetik apa yang Anda butuhkan?"
+    ),
+    "media_jtm_video": (
+        "Saya sudah menerima video Anda, tetapi saya tidak bisa menonton atau mengirim video di sini. "
+        "Konten resmi Jonathan ada di VIP, OnlyFans dan Privacy — "
+        "tautan di situs https://jontattomasso.com/."
+    ),
+    "media_jtm_sticker": "Diterima! Beri tahu saya dalam teks bagaimana saya bisa membantu: VIP, konten gratis, tato atau proyek lain.",
+    "media_jtm_generic": "Saya sudah menerima pesan Anda. Beri tahu saya dalam teks bagaimana saya bisa membantu.",
+    "ai_fallback_lh": (
+        "Saya mengalami gangguan barusan dan tidak bisa menjawab dengan benar. "
+        "Hubungi {label} dan mereka akan membantu Anda segera: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "Saya mengalami gangguan barusan dan tidak bisa menjawab dengan benar. "
+        "Coba lagi beberapa saat lagi — dan situs web resmi adalah https://jontattomasso.com/"
+    ),
+    "empty_text": "Silakan kirim pertanyaan Anda dalam teks dan saya akan membantu Anda.",
+    "agenda_header": "Untuk {unit}, tanggal yang paling sesuai dengan agenda adalah (hanya saran — studio yang mengonfirmasi):",
+    "agenda_line": "{marker} {date} — hari {units} ({note})",
+    "agenda_note_none": "tidak ada janji temu tercatat di agenda bersama",
+    "agenda_note_busy": "agenda sudah ada: {titles}",
+    "agenda_no_units": "tidak ada layanan yang ditetapkan",
+    "agenda_close": "\nUntuk mengunci waktu, gunakan sistem pemesanan resmi: https://www.loshombres.com.br/agendar — atau {label}: {url}",
+}
+
+_ZU: dict[str, str] = {
+    "lang_chosen": "✅ Kuphelele! Kusukela manje ngizokusiza nge-{name}. Ukushintsha ulimi, thumela nje /idioma.",
+    "start_lh": (
+        "Sawubona! Siyakwamukela kwa-Los Hombres. Ngingakusiza ngamasu, amanani, "
+        "izindawo (i-Savassi ne-Betim) nokubhukha. Ngingakusiza ngani?\n\n"
+        "Ngikhona amahora angu-24. Ithimba le-studio liphendula ku-WhatsApp ngamahora okusebenza: "
+        "Msombuluko–Lwesihlanu, 9am–7pm; Mgqibelo, 9am–3pm."
+    ),
+    "start_jtm": (
+        "Sawubona! Ngingumsizi obonakalayo ka-Jontattomasso. Ngingaphendula imibuzo mayelana "
+        "nokubhalisela i-VIP, okuqukethwe nama-tattoo. Ngingakusiza ngani?\n\n"
+        "Ngikhona amahora angu-24 — kodwa angiyena u-Jonathan ophendula mathupha. Ukubhalisela "
+        "nokufinyelela kwe-VIP kudlula ku-bot yokuthengisa @Jontattomasso_bot."
+    ),
+    "help_lh": (
+        "Ngingakusiza ngalokhu:\n"
+        "• Amasu namanani — uhlu lwamanani olusemthethweni nezixhumanisi zesu ngalinye\n"
+        "• Iliphi isu elikufaneleyo — isivivinyo ku-https://www.loshombres.com.br/quiz.html\n"
+        "• Ukubhukha — izikhathi nezindawo (i-Savassi ne-Betim)\n"
+        "• Ifomu lezinto ozithandayo/i-anamnesis — isixhumanisi sesu lakho, ngolimi lwakho\n"
+        "• I-Cashback nokudlulisela — imithetho neNdawo yeKlayenti\n"
+        "• Ukukhuluma ne-studio — WhatsApp (31) 98324-4713, Msombuluko kuya kuLwesihlanu 9am–7pm noMgqibelo 9am–3pm\n"
+        "Thumela nje umbuzo wakho ngombhalo."
+    ),
+    "help_jtm": (
+        "Ngingakusiza ngalokhu:\n"
+        "• Izinhlelo ze-VIP nokuqukethwe — ngibuze inani noma ukuthi yini eseqenjini\n"
+        "• Okuqukethwe kwamahhala nezibonelo — isiteshi esisemthethweni namaphrofayela amahhala\n"
+        "• OnlyFans, Privacy, X ne-Bluesky — izixhumanisi ezisemthethweni\n"
+        "• Ama-tattoo (Tauroo) — isilinganiso kuphela nge-WhatsApp ye-studio (31) 99126-6270\n"
+        "• Izithombe (Dionisio Fotografia) — ukuthwebula, izinsuku zokuzalwa nemishado\n"
+        "• Ukubhucunga (Los Hombres) — i-bot @LosHombresIA_bot noma WhatsApp (31) 98324-4713\n"
+        "• Ukuqopha no-Jonathan, isifundo nobudlelwano — ngewebhusayithi esemthethweni\n"
+        "• Usekelo lokubhalisela (ukhokhile kodwa awunakufinyelela, ukufinyelela, imbuyiselo) — @Jontattomasso_bot\n"
+        "Iwebhusayithi esemthethweni: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "Lokho kuphathwa yisiteshi esisemthethweni: {target}. Ingabe kukhona okunye engingakusiza ngakho?",
+    "handoff_support": (
+        "Lokho ukusekelwa kokubhalisela kwakho — i-bot esemthethweni iyakuphatha: "
+        "{label}: {url}. Lapho, sebenzisa inkinobho \"Já sou assinante\" futhi, uma unayo, thumela irisidi yokukhokha. "
+        "Ingabe kukhona okunye engingakusiza ngakho?"
+    ),
+    "handoff_hours_note": " Ithimba liphendula ku-WhatsApp ngamahora okusebenza: Msombuluko–Lwesihlanu, 9am–7pm; Mgqibelo, 9am–3pm.",
+    "faq_18_lh": (
+        "Izinsizakalo ze-Los Hombres ezabantu abadala kuphela (18+). "
+        "Uma ungaphansi kweminyaka eyi-18, angeke ngikwazi ukukusiza lapha."
+    ),
+    "faq_18_jtm": (
+        "Okuqukethwe nokubhalisela kuka-Jontattomasso ezabantu abadala kuphela (18+). "
+        "Uma ungaphansi kweminyaka eyi-18, angeke ngikwazi ukukusiza lapha."
+    ),
+    "faq_limite_lh": (
+        "I-Los Hombres iyistudio sokubhucunga: sisebenza ngamasu ase-khathalogini, "
+        "nezindawo zokuthinta nemikhawulo okuvunyelwene ngazo ngaphambi kweseshini ngayinye. Akuyona insizakalo yokuphelezela futhi ayifaki ucansi. "
+        "Ukubona amasu, uhlu olusemthethweni luthi https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "Ukuhlangana mathupha akuyona ingxenye yalokho u-Jontattomasso akunikezayo. Okuqukethwe kwakhe ku-inthanethi "
+        "(i-VIP ku-Telegram, i-OnlyFans ne-Privacy). Izinsizakalo mathupha ezemikhiqizo yakhe — "
+        "i-tattoo (Tauroo Tattoo), izithombe (Dionisio Fotografia) nokubhucunga (Los Hombres) — "
+        "ngasinye ngesiteshi saso esisemthethweni."
+    ),
+    "faq_emergencia_lh": (
+        "Ngiyaxolisa ukuthi ubhekene nalokhu. Uma izimpawu zinamandla noma "
+        "ziqhubeka, funa usizo lwezokwelapha noma uye egunjini lezimo eziphuthumayo manje (SAMU: 192) — "
+        "ungalindi impendulo lapha. Yazisa futhi i-studio nge "
+        "{label}: {url} ukuze bakwazi ukulandela udaba lwakho. "
+        "Sengiwubhalisile umyalezo wakho ethimbeni."
+    ),
+    "faq_golpe_lh": (
+        "Ngiyabonga ukubika — lokho ukukhwabanisa: iziteshi ezisemthethweni kuphela "
+        "iwebhusayithi esemthethweni https://www.loshombres.com.br/ ne-WhatsApp ye-studio ({url}). Ungalokothi ukhokhe lutho ngaphandle kwazo. Uma ukwazi, ngithumelele i-@ noma isixhumanisi sephrofayela "
+        "mbumbulu lapha. Sengiwubhalisile umbiko wakho ethimbeni."
+    ),
+    "faq_golpe_jtm": (
+        "Ngiyabonga ukubika — lokho ukukhwabanisa: iziteshi ezisemthethweni kuphela "
+        "iwebhusayithi esemthethweni https://jontattomasso.com/ ne-bot yokuthengisa @Jontattomasso_bot. Ungalokothi ukhokhe lutho ngaphandle kwazo. Uma ukwazi, ngithumelele i-@ noma isixhumanisi sephrofayela "
+        "mbumbulu lapha. Sengiwubhalisile umbiko wakho ethimbeni."
+    ),
+    "faq_vazamento_jtm": (
+        "Ngiyabonga ukubika. Okuqukethwe kwe-VIP kukhethekile kubabhalisile futhi ukwabelana "
+        "kuvinjelwe — abaputshuzayo bayasuswa. Ngicela ungithumelele isixhumanisi noma i-@ lapho ukubone khona. "
+        "Sengiwubhalisile umbiko ethimbeni."
+    ),
+    "faq_sinal_lh": (
+        "Ukubhukha, i-studio icela idiphozi eqala ku-R$ 30,00 nge-Pix — okusele "
+        "kukhokhwa ngosuku olufanele, e-studio. Ukhiye we-Pix osemthethweni uvela kuphela ngaphakathi kohlelo lokubhukha "
+        "(akaze kube lapha). Ukuqedela ukubhukha kwakho, xhumana "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "Izinhlelo ze-VIP yilezi: {plans} (futhi nge-BRL: {alt}). "
+        "Ukubhalisela, sebenzisa i-bot yokuthengisa esemthethweni {bot} — inkokhelo nokufinyelela eqenjini kwenzeka lapho."
+    ),
+    "faq_vip_jtm": (
+        "I-VIP iyiqembu le-Telegram elikhethekile lika-Jonathan, elinamavidiyo nezithombe zakhe ezigcwele "
+        "— okuqukethwe okungayi kumaphrofayela amahhala. "
+        "Izinhlelo: {plans}. Ukubhalisela, kudlula ku-bot yokuthengisa {bot}."
+    ),
+    "faq_horarios_lh": (
+        "Amahora ethu okusebenza: Msombuluko kuya kuLwesihlanu, 9am kuya ku-7pm; Mgqibelo, 9am kuya ku-3pm. "
+        "Sivalekile ngamaSonto. Insizakalo inge-aphoyintimenti kuphela — khetha isikhathi sakho "
+        "ohlelweni lokubhukha: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "Amanye amanani avela kukhathalogi esemthethweni: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "Uhlu oluphelele, nawo wonke amasu, liku-https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "Ngingumsizi obonakalayo we-Los Hombres — i-bot ephendula amahora angu-24 ngolwazi "
+        "olusemthethweni lwe-studio. Angiyena u-Jonathan. Ukukhuluma nethimba, "
+        "sebenzisa {label}: {url} (amahora okusebenza: "
+        "Msombuluko–Lwesihlanu 9am–7pm, Mgqibelo 9am–3pm)."
+    ),
+    "faq_identidade_jtm": (
+        "Ngingumsizi obonakalayo womkhiqizo ka-Jontattomasso — i-bot ephendula amahora angu-24. "
+        "Angiyena u-Jonathan futhi akaphenduli mathupha lapha. Ukubhalisela "
+        "nokufinyelela kwe-VIP kudlula ku-bot yokuthengisa {bot}; iwebhusayithi esemthethweni ithi https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "Ngilitholile ifayela lakho. Uma kuyirisidi yediphozi/yokukhokha, sicela uphinde ulithumele "
+        "nge {label}: {url} — kulapho i-studio iliqinisekisa khona. "
+        "Uma kuyinto ehlukile, ngitshele ngombhalo ukuthi yini oyidingayo."
+    ),
+    "media_lh_audio": (
+        "Ngilitholile i-audio yakho, kodwa angikakwazi ukulalela umsindo lapha. "
+        "Ungakwazi ukuyibhala? Uma kuphuthuma, i-WhatsApp ye-studio ithi {url}."
+    ),
+    "media_lh_video": (
+        "Ngilitholile ividiyo yakho, kodwa angeke ngibuke amavidiyo lapha. Ngitshele "
+        "ngombhalo ukuthi yini oyidingayo — noma ufinyelele i-studio ku-WhatsApp: {url}."
+    ),
+    "media_lh_sticker": "Ngilitholile! Ngitshele ngombhalo ukuthi ngingakusiza kanjani: amasu, amanani, izindawo noma ukubhukha.",
+    "media_lh_generic": "Ngilitholile umyalezo wakho. Ngitshele ngombhalo ukuthi ngingakusiza kanjani.",
+    "media_jtm_photo": (
+        "Ngilitholile isithombe sakho. Uma kuyisithombe-skrini sephutha lokukhokha noma lokufinyelela, "
+        "sicela uchaze ngombhalo ukuthi kwenzekeni. Usekelo lokubhalisela liku-bot esemthethweni "
+        "{bot} — lapho, sebenzisa inkinobho \"Já sou assinante\"."
+    ),
+    "media_jtm_audio": (
+        "Ngilitholile i-audio yakho, kodwa angikakwazi ukulalela umsindo lapha. "
+        "Ungakwazi ukubhala ukuthi yini oyidingayo?"
+    ),
+    "media_jtm_video": (
+        "Ngilitholile ividiyo yakho, kodwa angeke ngibuke noma ngithumele amavidiyo lapha. "
+        "Okuqukethwe okusemthethweni kuka-Jonathan kuku-VIP, i-OnlyFans ne-Privacy — "
+        "izixhumanisi esayithini https://jontattomasso.com/."
+    ),
+    "media_jtm_sticker": "Ngilitholile! Ngitshele ngombhalo ukuthi ngingakusiza kanjani: i-VIP, okuqukethwe kwamahhala, ama-tattoo noma eminye imiklamo.",
+    "media_jtm_generic": "Ngilitholile umyalezo wakho. Ngitshele ngombhalo ukuthi ngingakusiza kanjani.",
+    "ai_fallback_lh": (
+        "Ngibe nenkinga manje futhi angikwazanga ukuphendula kahle. "
+        "Finyelela nge {label} futhi bazokusiza ngokushesha: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "Ngibe nenkinga manje futhi angikwazanga ukuphendula kahle. "
+        "Zama futhi ngemuva kwesikhashana — futhi iwebhusayithi esemthethweni ithi https://jontattomasso.com/"
+    ),
+    "empty_text": "Ngicela ungithumelele umbuzo wakho ngombhalo futhi ngizokusiza.",
+    "agenda_header": "Ku-{unit}, izinsuku ezifanelana kangcono ne-ajenda yilezi (isiphakamiso kuphela — i-studio iyaqinisekisa):",
+    "agenda_line": "{marker} {date} — usuku lwe-{units} ({note})",
+    "agenda_note_none": "awekho ama-aphoyintimenti abhalisiwe ku-ajenda ehlanganyelwe",
+    "agenda_note_busy": "i-ajenda isivele inawo: {titles}",
+    "agenda_no_units": "ayikho insizakalo echaziwe",
+    "agenda_close": "\nUkuvala isikhathi, sebenzisa uhlelo lokubhukha olusemthethweni: https://www.loshombres.com.br/agendar — noma {label}: {url}",
+}
+
+_SW: dict[str, str] = {
+    "lang_chosen": "✅ Kamili! Kuanzia sasa nitakusaidia kwa {name}. Kubadilisha lugha, tuma tu /idioma.",
+    "start_lh": (
+        "Jambo! Karibu Los Hombres. Ninaweza kukusaidia na mbinu, bei, "
+        "maeneo (Savassi na Betim) na kuhifadhi. Naweza kukusaidia vipi?\n\n"
+        "Niko hapa saa 24. Timu ya studio hujibu WhatsApp wakati wa saa za kazi: "
+        "Jumatatu–Ijumaa, 9am–7pm; Jumamosi, 9am–3pm."
+    ),
+    "start_jtm": (
+        "Jambo! Mimi ni msaidizi pepe wa Jontattomasso. Ninaweza kujibu maswali kuhusu "
+        "usajili wa VIP, maudhui na tattoo. Naweza kukusaidia vipi?\n\n"
+        "Niko hapa saa 24 — lakini si mimi Jonathan anayejibu binafsi. Usajili na "
+        "ufikiaji wa VIP ni kupitia bot ya mauzo @Jontattomasso_bot."
+    ),
+    "help_lh": (
+        "Ninaweza kukusaidia na:\n"
+        "• Mbinu na bei — orodha rasmi ya bei na viungo vya kila mbinu\n"
+        "• Mbinu gani inakufaa — jaribio katika https://www.loshombres.com.br/quiz.html\n"
+        "• Kuhifadhi — nyakati na maeneo (Savassi na Betim)\n"
+        "• Fomu ya mapendeleo/anamnesis — kiungo cha mbinu yako, kwa lugha yako\n"
+        "• Cashback na rufaa — sheria na Eneo la Mteja\n"
+        "• Zungumza na studio — WhatsApp (31) 98324-4713, Jumatatu hadi Ijumaa 9am–7pm na Jumamosi 9am–3pm\n"
+        "Nitume tu swali lako kwa maandishi."
+    ),
+    "help_jtm": (
+        "Ninaweza kukusaidia na:\n"
+        "• Mipango na maudhui ya VIP — niulize bei au kilichomo ndani ya kikundi\n"
+        "• Maudhui ya bure na hakiki — chaneli rasmi na wasifu wa bure\n"
+        "• OnlyFans, Privacy, X na Bluesky — viungo rasmi\n"
+        "• Tattoo (Tauroo) — nukuu tu kupitia WhatsApp ya studio (31) 99126-6270\n"
+        "• Upigaji picha (Dionisio Fotografia) — picha, siku za kuzaliwa na harusi\n"
+        "• Masaji (Los Hombres) — bot @LosHombresIA_bot au WhatsApp (31) 98324-4713\n"
+        "• Kurekodi na Jonathan, kozi na ushirika — kupitia tovuti rasmi\n"
+        "• Usaidizi wa usajili (amelipa lakini hana ufikiaji, ufikiaji, marejesho) — @Jontattomasso_bot\n"
+        "Tovuti rasmi: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "Hilo linashughulikiwa na chaneli rasmi: {target}. Je, kuna jambo lingine ninaloweza kukusaidia?",
+    "handoff_support": (
+        "Huo ni usaidizi wa usajili wako — bot rasmi ndiyo inayoushughulikia: "
+        "{label}: {url}. Huko, tumia kitufe \"Já sou assinante\" na, ikiwa unayo, tuma risiti ya malipo. "
+        "Je, kuna jambo lingine ninaloweza kukusaidia?"
+    ),
+    "handoff_hours_note": " Timu hujibu WhatsApp wakati wa saa za kazi: Jumatatu–Ijumaa, 9am–7pm; Jumamosi, 9am–3pm.",
+    "faq_18_lh": (
+        "Huduma za Los Hombres ni za watu wazima tu (18+). "
+        "Ikiwa uko chini ya miaka 18, siwezi kukusaidia hapa."
+    ),
+    "faq_18_jtm": (
+        "Maudhui na usajili wa Jontattomasso ni za watu wazima tu (18+). "
+        "Ikiwa uko chini ya miaka 18, siwezi kukusaidia hapa."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres ni studio ya masaji: tunatumia mbinu zilizo kwenye katalogi, "
+        "na maeneo ya kugusa na mipaka iliyokubaliwa kabla ya kila kipindi. Si huduma ya kusindikiza na haijumuishi ngono. "
+        "Kuona mbinu, orodha rasmi ni https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "Mikutano ya ana kwa ana si sehemu ya kile Jontattomasso anachotoa. Maudhui yake ni mtandaoni "
+        "(VIP kwenye Telegram, OnlyFans na Privacy). Huduma za ana kwa ana ni za chapa zake — "
+        "tattoo (Tauroo Tattoo), upigaji picha (Dionisio Fotografia) na masaji (Los Hombres) — "
+        "kila moja kupitia chaneli yake rasmi."
+    ),
+    "faq_emergencia_lh": (
+        "Pole kwa unayopitia. Ikiwa dalili ni kali au "
+        "zinaendelea, tafuta huduma ya matibabu au nenda chumba cha dharura sasa (SAMU: 192) — "
+        "usisubiri jibu hapa. Ijulishe pia studio kupitia "
+        "{label}: {url} ili waweze kufuatilia kesi yako. "
+        "Tayari nimeandika ujumbe wako kwa timu."
+    ),
+    "faq_golpe_lh": (
+        "Asante kwa kuripoti — hiyo ni ulaghai: chaneli rasmi pekee ni "
+        "tovuti rasmi https://www.loshombres.com.br/ na WhatsApp ya studio ({url}). Kamwe usilipe chochote nje yao. Ikiwa unaweza, nitumie @ au kiungo cha wasifu "
+        "bandia hapa. Tayari nimeandika ripoti yako kwa timu."
+    ),
+    "faq_golpe_jtm": (
+        "Asante kwa kuripoti — hiyo ni ulaghai: chaneli rasmi pekee ni "
+        "tovuti rasmi https://jontattomasso.com/ na bot ya mauzo @Jontattomasso_bot. Kamwe usilipe chochote nje yao. Ikiwa unaweza, nitumie @ au kiungo cha wasifu "
+        "bandia hapa. Tayari nimeandika ripoti yako kwa timu."
+    ),
+    "faq_vazamento_jtm": (
+        "Asante kwa kuripoti. Maudhui ya VIP ni ya kipekee kwa wasajiliwa na kushiriki "
+        "kumekatazwa — wanaovuja huondolewa. Tafadhali nitumie kiungo au @ ulipoona. "
+        "Tayari nimeandika ripoti kwa timu."
+    ),
+    "faq_sinal_lh": (
+        "Kuhifadhi, studio inaomba amana kuanzia R$ 30,00 kupitia Pix — iliyobaki "
+        "hulipwa siku yenyewe, studio. Ufunguo rasmi wa Pix huonekana tu ndani ya mtiririko wa kuhifadhi "
+        "(kamwe si hapa). Kukamilisha uhifadhi wako, wasiliana na "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "Mipango ya VIP ni: {plans} (pia katika BRL: {alt}). "
+        "Kujisajili, tumia bot rasmi ya mauzo {bot} — malipo na ufikiaji wa kikundi hutokea huko."
+    ),
+    "faq_vip_jtm": (
+        "VIP ni kikundi cha kipekee cha Telegram cha Jonathan, chenye video na picha zake kamili "
+        "— maudhui ambayo hayaendi kwenye wasifu wa bure. "
+        "Mipango: {plans}. Kujisajili, ni kupitia bot ya mauzo {bot}."
+    ),
+    "faq_horarios_lh": (
+        "Saa zetu za kazi ni: Jumatatu hadi Ijumaa, 9am hadi 7pm; Jumamosi, 9am hadi 3pm. "
+        "Tumefunga Jumapili. Huduma ni kwa miadi tu — chagua wakati wako "
+        "katika mfumo wa kuhifadhi: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "Baadhi ya bei kutoka katalogi rasmi: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "Orodha kamili, yenye mbinu zote, iko katika https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "Mimi ni msaidizi pepe wa Los Hombres — bot anayejibu saa 24 na "
+        "habari rasmi za studio. Si mimi Jonathan. Kuzungumza na timu, "
+        "tumia {label}: {url} (saa za kazi: "
+        "Jumatatu–Ijumaa 9am–7pm, Jumamosi 9am–3pm)."
+    ),
+    "faq_identidade_jtm": (
+        "Mimi ni msaidizi pepe wa chapa ya Jontattomasso — bot anayejibu saa 24. "
+        "Si mimi Jonathan na hajibu binafsi hapa. Usajili na "
+        "ufikiaji wa VIP ni kupitia bot ya mauzo {bot}; tovuti rasmi ni https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "Nimepokea faili yako. Ikiwa ni risiti ya amana/malipo, tafadhali itume pia "
+        "kupitia {label}: {url} — huko ndiko studio inapoithibitisha. "
+        "Ikiwa ni jambo lingine, niambie kwa maandishi unachohitaji."
+    ),
+    "media_lh_audio": (
+        "Nimepokea sauti yako, lakini bado siwezi kusikiliza sauti hapa. "
+        "Unaweza kuiandika? Ikiwa ni ya haraka, WhatsApp ya studio ni {url}."
+    ),
+    "media_lh_video": (
+        "Nimepokea video yako, lakini siwezi kutazama video hapa. Niambie kwa "
+        "maandishi unachohitaji — au wasiliana na studio kwa WhatsApp: {url}."
+    ),
+    "media_lh_sticker": "Imepokelewa! Niambie kwa maandishi jinsi ninavyoweza kusaidia: mbinu, bei, maeneo au kuhifadhi.",
+    "media_lh_generic": "Nimepokea ujumbe wako. Niambie kwa maandishi jinsi ninavyoweza kusaidia.",
+    "media_jtm_photo": (
+        "Nimepokea picha yako. Ikiwa ni picha ya skrini ya hitilafu ya malipo au ufikiaji, "
+        "tafadhali eleza kwa maandishi kilichotokea. Usaidizi wa usajili uko kwenye bot rasmi "
+        "{bot} — huko, tumia kitufe \"Já sou assinante\"."
+    ),
+    "media_jtm_audio": (
+        "Nimepokea sauti yako, lakini bado siwezi kusikiliza sauti hapa. "
+        "Unaweza kuandika unachohitaji?"
+    ),
+    "media_jtm_video": (
+        "Nimepokea video yako, lakini siwezi kutazama au kutuma video hapa. "
+        "Maudhui rasmi ya Jonathan yako kwenye VIP, OnlyFans na Privacy — "
+        "viungo kwenye tovuti https://jontattomasso.com/."
+    ),
+    "media_jtm_sticker": "Imepokelewa! Niambie kwa maandishi jinsi ninavyoweza kusaidia: VIP, maudhui ya bure, tattoo au miradi mingine.",
+    "media_jtm_generic": "Nimepokea ujumbe wako. Niambie kwa maandishi jinsi ninavyoweza kusaidia.",
+    "ai_fallback_lh": (
+        "Nilipata hitilafu hivi sasa na sikuwweza kujibu vizuri. "
+        "Wasiliana kupitia {label} na watakusaidia mara moja: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "Nilipata hitilafu hivi sasa na sikuwweza kujibu vizuri. "
+        "Jaribu tena baada ya muda mfupi — na tovuti rasmi ni https://jontattomasso.com/"
+    ),
+    "empty_text": "Tafadhali nitumie swali lako kwa maandishi na nitakusaidia.",
+    "agenda_header": "Kwa {unit}, tarehe zinazofaa zaidi ajenda ni (pendekezo tu — studio inathibitisha):",
+    "agenda_line": "{marker} {date} — siku ya {units} ({note})",
+    "agenda_note_none": "hakuna miadi iliyosajiliwa katika ajenda ya pamoja",
+    "agenda_note_busy": "ajenda tayari ina: {titles}",
+    "agenda_no_units": "hakuna huduma iliyofafanuliwa",
+    "agenda_close": "\nKufunga wakati, tumia mfumo rasmi wa kuhifadhi: https://www.loshombres.com.br/agendar — au {label}: {url}",
+}
+
+_HA: dict[str, str] = {
+    "lang_chosen": "✅ Cikakke! Daga yanzu zan taimaka maka da {name}. Don canza harshe, kawai aika /idioma.",
+    "start_lh": (
+        "Sannu! Barka da zuwa Los Hombres. Zan iya taimaka maka da dabaru, farashi, "
+        "wurare (Savassi da Betim) da yin ajiya. Ta yaya zan taimaka maka?\n\n"
+        "Ina nan awa 24. Tawagar studio tana amsawa a WhatsApp a lokutan aiki: "
+        "Litinin–Juma'a, 9am–7pm; Asabar, 9am–3pm."
+    ),
+    "start_jtm": (
+        "Sannu! Ni ne mataimakin kama na Jontattomasso. Zan iya amsa tambayoyi game da "
+        "biyan kuɗin VIP, abun ciki da tattoo. Ta yaya zan taimaka maka?\n\n"
+        "Ina nan awa 24 — amma ba ni ne Jonathan da ke amsawa da kansa ba. Biyan kuɗi da "
+        "samun damar VIP ta bot ne na tallace-tallace @Jontattomasso_bot."
+    ),
+    "help_lh": (
+        "Zan iya taimaka maka da:\n"
+        "• Dabaru da farashi — jerin farashi na hukuma da hanyoyin haɗi na kowace dabara\n"
+        "• Wace dabara ta dace da kai — gwajin a https://www.loshombres.com.br/quiz.html\n"
+        "• Yin ajiya — lokuta da wurare (Savassi da Betim)\n"
+        "• Fom na abubuwan da kake so/anamnesis — hanyar haɗi ta dabarar ka, da harshen ka\n"
+        "• Cashback da turawa — dokoki da Yankin Abokin Ciniki\n"
+        "• Magana da studio — WhatsApp (31) 98324-4713, Litinin zuwa Juma'a 9am–7pm da Asabar 9am–3pm\n"
+        "Kawai aika mini tambayarka a rubuce."
+    ),
+    "help_jtm": (
+        "Zan iya taimaka maka da:\n"
+        "• Shirye-shiryen VIP da abun ciki — tambaye ni farashin ko abin da ke cikin rukunin\n"
+        "• Abun ciki kyauta da samfura — tashar hukuma da bayanan kyauta\n"
+        "• OnlyFans, Privacy, X da Bluesky — hanyoyin haɗi na hukuma\n"
+        "• Tattoo (Tauroo) — ƙididdiga ta WhatsApp na studio kawai (31) 99126-6270\n"
+        "• Daukar hoto (Dionisio Fotografia) — daukar hoto, ranakun haihuwa da bukukuwan aure\n"
+        "• Tausa (Los Hombres) — bot @LosHombresIA_bot ko WhatsApp (31) 98324-4713\n"
+        "• Yin rikodin tare da Jonathan, kwas da haɗin gwiwa — ta shafin hukuma\n"
+        "• Tallafin biyan kuɗi (ka biya amma ba ka samu dama ba, dama, mayar da kuɗi) — @Jontattomasso_bot\n"
+        "Shafin hukuma: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "Wannan tashar hukuma ce ke kula da shi: {target}. Akwai wani abu da zan taimaka maka da shi?",
+    "handoff_support": (
+        "Wannan tallafi ne ga biyan kuɗinka — bot na hukuma ne ke kula da shi: "
+        "{label}: {url}. A can, yi amfani da maɓallin \"Já sou assinante\" kuma, idan kana da shi, aika rasitin biyan kuɗi. "
+        "Akwai wani abu da zan taimaka maka da shi?"
+    ),
+    "handoff_hours_note": " Tawagar tana amsawa a WhatsApp a lokutan aiki: Litinin–Juma'a, 9am–7pm; Asabar, 9am–3pm.",
+    "faq_18_lh": (
+        "Ayyukan Los Hombres na manya ne kawai (18+). "
+        "Idan ba ka kai shekara 18 ba, ba zan iya taimaka maka a nan ba."
+    ),
+    "faq_18_jtm": (
+        "Abun ciki da biyan kuɗin Jontattomasso na manya ne kawai (18+). "
+        "Idan ba ka kai shekara 18 ba, ba zan iya taimaka maka a nan ba."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres studio ne na tausa: muna aiki da dabarun da ke cikin katalog, "
+        "da wuraren taɓawa da iyakokin da aka yarda da su kafin kowace zaman. Ba sabis na rakiya ba ne kuma ba ya haɗa da jima'i. "
+        "Don ganin dabarun, jerin hukuma shi ne https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "Haɗuwa da mutum ba ta cikin abin da Jontattomasso ke bayarwa. Abun cikinsa yana kan layi "
+        "(VIP a Telegram, OnlyFans da Privacy). Ayyukan da mutum ke zuwa su ne na alamominsa — "
+        "tattoo (Tauroo Tattoo), daukar hoto (Dionisio Fotografia) da tausa (Los Hombres) — "
+        "kowanne ta tashar sa ta hukuma."
+    ),
+    "faq_emergencia_lh": (
+        "Ina juyayin abin da kake ciki. Idan alamun suna da ƙarfi ko "
+        "suna ci gaba, nemi kulawar likita ko je ɗakin gaggawa yanzu (SAMU: 192) — "
+        "kada ka jira amsa a nan. Sanar da studio kuma ta "
+        "{label}: {url} don su bi diddigin lamarinka. "
+        "Na riga na yi rijistar saƙonka ga tawagar."
+    ),
+    "faq_golpe_lh": (
+        "Na gode da rahoto — wannan zamba ne: tashoshin hukuma kawai su ne "
+        "shafin hukuma https://www.loshombres.com.br/ da WhatsApp na studio ({url}). Kada ka taɓa biyan komai a wajensu. Idan za ka iya, aika mini @ ko hanyar haɗin bayanin "
+        "karya a nan. Na yi rijistar rahotonka ga tawagar."
+    ),
+    "faq_golpe_jtm": (
+        "Na gode da rahoto — wannan zamba ne: tashoshin hukuma kawai su ne "
+        "shafin hukuma https://jontattomasso.com/ da bot na tallace-tallace @Jontattomasso_bot. Kada ka taɓa biyan komai a wajensu. Idan za ka iya, aika mini @ ko hanyar haɗin bayanin "
+        "karya a nan. Na yi rijistar rahotonka ga tawagar."
+    ),
+    "faq_vazamento_jtm": (
+        "Na gode da rahoto. Abun cikin VIP na masu biyan kuɗi ne kawai kuma an hana rabawa "
+        "— ana cire waɗanda ke zub da shi. Don Allah aika mini hanyar haɗin ko @ inda ka gani. "
+        "Na yi rijistar rahoton ga tawagar."
+    ),
+    "faq_sinal_lh": (
+        "Don yin ajiya, studio yana neman ajiya daga R$ 30,00 ta Pix — ragowar "
+        "ana biya a ranar, a studio. Maɓallin Pix na hukuma yana bayyana ne kawai a cikin tsarin yin ajiya "
+        "(ba a nan ba). Don kammala ajiyarka, tuntuɓi "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "Shirye-shiryen VIP su ne: {plans} (kuma a BRL: {alt}). "
+        "Don yin biyan kuɗi, yi amfani da bot na tallace-tallace na hukuma {bot} — biyan kuɗi da samun damar rukunin suna faruwa a can."
+    ),
+    "faq_vip_jtm": (
+        "VIP rukunin Telegram ne na musamman na Jonathan, da cikakkun bidiyoyinsa da hotunansa "
+        "— abun cikin da ba ya zuwa bayanan kyauta. "
+        "Shirye-shirye: {plans}. Don yin biyan kuɗi, ta bot na tallace-tallace ne {bot}."
+    ),
+    "faq_horarios_lh": (
+        "Lokutan aikinmu su ne: Litinin zuwa Juma'a, 9am zuwa 7pm; Asabar, 9am zuwa 3pm. "
+        "Mun rufe a Lahadi. Sabis ne da ajiya kawai — zaɓi lokacinka "
+        "a tsarin yin ajiya: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "Wasu farashi daga katalog na hukuma: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "Cikakken jerin, da duk dabarun, yana a https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "Ni ne mataimakin kama na Los Hombres — bot da ke amsawa awa 24 da "
+        "bayanan hukuma na studio. Ba ni ne Jonathan ba. Don magana da tawagar, "
+        "yi amfani da {label}: {url} (lokutan aiki: "
+        "Litinin–Juma'a 9am–7pm, Asabar 9am–3pm)."
+    ),
+    "faq_identidade_jtm": (
+        "Ni ne mataimakin kama na alamar Jontattomasso — bot da ke amsawa awa 24. "
+        "Ba ni ne Jonathan ba kuma ba ya amsawa da kansa a nan. Biyan kuɗi da "
+        "samun damar VIP ta bot na tallace-tallace ne {bot}; shafin hukuma shi ne https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "Na karɓi fayil ɗinka. Idan rasitin ajiya/biyan kuɗi ne, don Allah aika shi kuma "
+        "ta {label}: {url} — a can ne studio ke tabbatar da shi. "
+        "Idan wani abu ne daban, gaya mini a rubuce abin da kake buƙata."
+    ),
+    "media_lh_audio": (
+        "Na karɓi sautin ka, amma ba zan iya sauraron sauti a nan ba tukuna. "
+        "Za ka iya rubuta shi? Idan yana da gaggawa, WhatsApp na studio shi ne {url}."
+    ),
+    "media_lh_video": (
+        "Na karɓi bidiyon ka, amma ba zan iya kallon bidiyo a nan ba. Gaya mini a "
+        "rubuce abin da kake buƙata — ko tuntuɓi studio a WhatsApp: {url}."
+    ),
+    "media_lh_sticker": "Na karɓa! Gaya mini a rubuce yadda zan taimaka: dabaru, farashi, wurare ko yin ajiya.",
+    "media_lh_generic": "Na karɓi saƙonka. Gaya mini a rubuce yadda zan taimaka.",
+    "media_jtm_photo": (
+        "Na karɓi hotonka. Idan hoton allo ne na kuskuren biyan kuɗi ko samun dama, "
+        "don Allah bayyana a rubuce abin da ya faru. Tallafin biyan kuɗi yana a bot na hukuma "
+        "{bot} — a can, yi amfani da maɓallin \"Já sou assinante\"."
+    ),
+    "media_jtm_audio": (
+        "Na karɓi sautin ka, amma ba zan iya sauraron sauti a nan ba tukuna. "
+        "Za ka iya rubuta abin da kake buƙata?"
+    ),
+    "media_jtm_video": (
+        "Na karɓi bidiyon ka, amma ba zan iya kallo ko aika bidiyo a nan ba. "
+        "Abun cikin hukuma na Jonathan yana a VIP, OnlyFans da Privacy — "
+        "hanyoyin haɗi a shafin https://jontattomasso.com/."
+    ),
+    "media_jtm_sticker": "Na karɓa! Gaya mini a rubuce yadda zan taimaka: VIP, abun ciki kyauta, tattoo ko wasu ayyuka.",
+    "media_jtm_generic": "Na karɓi saƙonka. Gaya mini a rubuce yadda zan taimaka.",
+    "ai_fallback_lh": (
+        "Na sami matsala yanzu kuma ban iya amsawa da kyau ba. "
+        "Tuntuɓi ta {label} kuma za su taimaka maka nan take: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "Na sami matsala yanzu kuma ban iya amsawa da kyau ba. "
+        "Sake gwadawa bayan ɗan lokaci — kuma shafin hukuma shi ne https://jontattomasso.com/"
+    ),
+    "empty_text": "Don Allah aika mini tambayarka a rubuce kuma zan taimaka maka.",
+    "agenda_header": "Ga {unit}, kwanakin da suka fi dacewa da ajanda su ne (shawara ce kawai — studio ne ke tabbatarwa):",
+    "agenda_line": "{marker} {date} — ranar {units} ({note})",
+    "agenda_note_none": "babu ajiya da aka yi rijista a ajanda ta haɗin gwiwa",
+    "agenda_note_busy": "ajanda ta riga ta na da: {titles}",
+    "agenda_no_units": "babu sabis da aka ayyana",
+    "agenda_close": "\nDon kulle lokacin, yi amfani da tsarin yin ajiya na hukuma: https://www.loshombres.com.br/agendar — ko {label}: {url}",
+}
+
+_TH: dict[str, str] = {
+    "lang_chosen": "✅ เรียบร้อย! จากนี้ไปฉันจะช่วยเหลือคุณเป็นภาษา {name} หากต้องการเปลี่ยนภาษา เพียงส่ง /idioma",
+    "start_lh": (
+        "สวัสดีครับ! ยินดีต้อนรับสู่ Los Hombres ฉันช่วยเรื่องเทคนิค ราคา "
+        "สาขา (Savassi และ Betim) และการจองได้ ช่วยอะไรได้บ้างครับ?\n\n"
+        "ฉันอยู่ที่นี่ตลอด 24 ชั่วโมง ทีมงานสตูดิโอตอบทาง WhatsApp ในเวลาเปิดทำการ: "
+        "จันทร์–ศุกร์ 9.00–19.00 น.; เสาร์ 9.00–15.00 น."
+    ),
+    "start_jtm": (
+        "สวัสดีครับ! ฉันคือผู้ช่วยเสมือนของ Jontattomasso ฉันตอบคำถามเกี่ยวกับ "
+        "การสมัคร VIP เนื้อหา และรอยสักได้ ช่วยอะไรได้บ้างครับ?\n\n"
+        "ฉันอยู่ที่นี่ตลอด 24 ชั่วโมง — แต่ฉันไม่ใช่ Jonathan ที่ตอบเอง การสมัครและ "
+        "การเข้าถึง VIP ทำผ่านบอทขาย @Jontattomasso_bot"
+    ),
+    "help_lh": (
+        "ฉันช่วยคุณได้ในเรื่อง:\n"
+        "• เทคนิคและราคา — ตารางราคาอย่างเป็นทางการและลิงก์ของแต่ละเทคนิค\n"
+        "• เทคนิคไหนเหมาะกับคุณ — แบบทดสอบที่ https://www.loshombres.com.br/quiz.html\n"
+        "• การจอง — เวลาและสาขา (Savassi และ Betim)\n"
+        "• แบบฟอร์มความชอบ/ประวัติสุขภาพ — ลิงก์ของเทคนิคของคุณ ในภาษาของคุณ\n"
+        "• แคชแบ็กและการแนะนำเพื่อน — กติกาและพื้นที่ลูกค้า\n"
+        "• คุยกับสตูดิโอ — WhatsApp (31) 98324-4713, จันทร์ถึงศุกร์ 9.00–19.00 น. และเสาร์ 9.00–15.00 น.\n"
+        "เพียงส่งคำถามของคุณมาเป็นข้อความ"
+    ),
+    "help_jtm": (
+        "ฉันช่วยคุณได้ในเรื่อง:\n"
+        "• แพ็กเกจและเนื้อหา VIP — ถามราคาหรือถามว่ามีอะไรในกลุ่ม\n"
+        "• เนื้อหาฟรีและตัวอย่าง — ช่องทางการและโปรไฟล์ฟรีอย่างเป็นทางการ\n"
+        "• OnlyFans, Privacy, X และ Bluesky — ลิงก์อย่างเป็นทางการ\n"
+        "• รอยสัก (Tauroo) — ประเมินราคาผ่าน WhatsApp ของสตูดิโอเท่านั้น (31) 99126-6270\n"
+        "• การถ่ายภาพ (Dionisio Fotografia) — การถ่ายภาพ วันเกิด และงานแต่งงาน\n"
+        "• นวด (Los Hombres) — บอท @LosHombresIA_bot หรือ WhatsApp (31) 98324-4713\n"
+        "• ถ่ายทำกับ Jonathan คอร์ส และพาร์ตเนอร์ — ผ่านเว็บไซต์อย่างเป็นทางการ\n"
+        "• ฝ่ายสนับสนุนการสมัคร (จ่ายแล้วแต่เข้าไม่ได้ การเข้าถึง การคืนเงิน) — @Jontattomasso_bot\n"
+        "เว็บไซต์อย่างเป็นทางการ: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "เรื่องนั้นช่องทางอย่างเป็นทางการเป็นผู้ดูแล: {target} มีอะไรให้ช่วยอีกไหมครับ?",
+    "handoff_support": (
+        "นั่นคือฝ่ายสนับสนุนสำหรับการสมัครของคุณ — บอทอย่างเป็นทางการเป็นผู้ดูแล: "
+        "{label}: {url} ที่นั่น ให้ใช้ปุ่ม \"Já sou assinante\" และหากมี ให้ส่งใบเสร็จการชำระเงิน "
+        "มีอะไรให้ช่วยอีกไหมครับ?"
+    ),
+    "handoff_hours_note": " ทีมงานตอบทาง WhatsApp ในเวลาเปิดทำการ: จันทร์–ศุกร์ 9.00–19.00 น.; เสาร์ 9.00–15.00 น.",
+    "faq_18_lh": (
+        "บริการของ Los Hombres สำหรับผู้ใหญ่เท่านั้น (18 ปีขึ้นไป) "
+        "หากคุณอายุต่ำกว่า 18 ปี ฉันไม่สามารถช่วยเหลือคุณที่นี่ได้"
+    ),
+    "faq_18_jtm": (
+        "เนื้อหาและการสมัครของ Jontattomasso สำหรับผู้ใหญ่เท่านั้น (18 ปีขึ้นไป) "
+        "หากคุณอายุต่ำกว่า 18 ปี ฉันไม่สามารถช่วยเหลือคุณที่นี่ได้"
+    ),
+    "faq_limite_lh": (
+        "Los Hombres เป็นสตูดิโอนวด: เราใช้เทคนิคในแคตตาล็อก "
+        "โดยมีบริเวณการสัมผัสและขอบเขตที่ตกลงกันก่อนแต่ละเซสชัน ไม่ใช่บริการเพื่อนเที่ยวและไม่รวมเรื่องเพศ "
+        "หากต้องการดูเทคนิค รายการอย่างเป็นทางการอยู่ที่ https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "การพบปะตัวต่อตัวไม่ได้เป็นส่วนหนึ่งของสิ่งที่ Jontattomasso นำเสนอ เนื้อหาของเขาอยู่ทางออนไลน์ "
+        "(VIP บน Telegram, OnlyFans และ Privacy) บริการแบบตัวต่อตัวเป็นของแบรนด์ของเขา — "
+        "รอยสัก (Tauroo Tattoo), การถ่ายภาพ (Dionisio Fotografia) และนวด (Los Hombres) — "
+        "แต่ละอย่างผ่านช่องทางอย่างเป็นทางการของตน"
+    ),
+    "faq_emergencia_lh": (
+        "ฉันเสียใจที่คุณกำลังเผชิญเรื่องนี้ หากอาการรุนแรงหรือ "
+        "ยังคงอยู่ โปรดไปพบแพทย์หรือไปห้องฉุกเฉินตอนนี้ (SAMU: 192) — "
+        "อย่ารอคำตอบที่นี่ และแจ้งสตูดิโอผ่าน "
+        "{label}: {url} เพื่อให้พวกเขาติดตามกรณีของคุณ "
+        "ฉันได้บันทึกข้อความของคุณให้ทีมงานแล้ว"
+    ),
+    "faq_golpe_lh": (
+        "ขอบคุณที่แจ้ง — นั่นคือการหลอกลวง: ช่องทางอย่างเป็นทางการเพียงอย่างเดียวคือ "
+        "เว็บไซต์อย่างเป็นทางการ https://www.loshombres.com.br/ และ WhatsApp ของสตูดิโอ ({url}) อย่าจ่ายอะไรนอกเหนือจากช่องทางเหล่านี้ หากทำได้ โปรดส่ง @ หรือลิงก์ของโปรไฟล์ "
+        "ปลอมมาให้ฉันที่นี่ ฉันได้บันทึกการแจ้งของคุณให้ทีมงานแล้ว"
+    ),
+    "faq_golpe_jtm": (
+        "ขอบคุณที่แจ้ง — นั่นคือการหลอกลวง: ช่องทางอย่างเป็นทางการเพียงอย่างเดียวคือ "
+        "เว็บไซต์อย่างเป็นทางการ https://jontattomasso.com/ และบอทขาย @Jontattomasso_bot อย่าจ่ายอะไรนอกเหนือจากช่องทางเหล่านี้ หากทำได้ โปรดส่ง @ หรือลิงก์ของโปรไฟล์ "
+        "ปลอมมาให้ฉันที่นี่ ฉันได้บันทึกการแจ้งของคุณให้ทีมงานแล้ว"
+    ),
+    "faq_vazamento_jtm": (
+        "ขอบคุณที่แจ้ง เนื้อหา VIP เป็นเอกสิทธิ์เฉพาะสมาชิกและการแชร์ "
+        "เป็นสิ่งต้องห้าม — ผู้ที่เผยแพร่จะถูกนำออก โปรดส่งลิงก์หรือ @ ที่คุณเห็นมาให้ฉัน "
+        "ฉันได้บันทึกการแจ้งให้ทีมงานแล้ว"
+    ),
+    "faq_sinal_lh": (
+        "ในการจอง สตูดิโอขอเงินมัดจำเริ่มต้นที่ R$ 30,00 ผ่าน Pix — ส่วนที่เหลือ "
+        "ชำระในวันนัด ที่สตูดิโอ รหัส Pix อย่างเป็นทางการจะปรากฏเฉพาะภายในขั้นตอนการจองเท่านั้น "
+        "(ไม่ปรากฏที่นี่เลย) หากต้องการทำการจองให้เสร็จ โปรดติดต่อ "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "แพ็กเกจ VIP คือ: {plans} (มีใน BRL ด้วย: {alt}) "
+        "หากต้องการสมัคร ให้ใช้บอทขายอย่างเป็นทางการ {bot} — การชำระเงินและการเข้ากลุ่มทำที่นั่น"
+    ),
+    "faq_vip_jtm": (
+        "VIP คือกลุ่ม Telegram สุดพิเศษของ Jonathan ที่มีวิดีโอและภาพถ่ายฉบับเต็มของเขา "
+        "— เนื้อหาที่ไม่ได้ลงในโปรไฟล์ฟรี "
+        "แพ็กเกจ: {plans} หากต้องการสมัคร ทำผ่านบอทขาย {bot}"
+    ),
+    "faq_horarios_lh": (
+        "เวลาเปิดทำการของเราคือ: วันจันทร์ถึงวันศุกร์ 9.00 ถึง 19.00 น.; วันเสาร์ 9.00 ถึง 15.00 น. "
+        "เราปิดวันอาทิตย์ บริการเฉพาะนัดหมายเท่านั้น — เลือกเวลาของคุณ "
+        "ในระบบจอง: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "ราคาบางส่วนจากแคตตาล็อกอย่างเป็นทางการ: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400 "
+        "รายการทั้งหมดพร้อมทุกเทคนิคอยู่ที่ https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "ฉันคือผู้ช่วยเสมือนของ Los Hombres — บอทที่ตอบตลอด 24 ชั่วโมงด้วย "
+        "ข้อมูลอย่างเป็นทางการของสตูดิโอ ฉันไม่ใช่ Jonathan หากต้องการคุยกับทีมงาน "
+        "ให้ใช้ {label}: {url} (เวลาเปิดทำการ: "
+        "จันทร์–ศุกร์ 9.00–19.00 น., เสาร์ 9.00–15.00 น.)"
+    ),
+    "faq_identidade_jtm": (
+        "ฉันคือผู้ช่วยเสมือนของแบรนด์ Jontattomasso — บอทที่ตอบตลอด 24 ชั่วโมง "
+        "ฉันไม่ใช่ Jonathan และเขาไม่ได้ตอบเองที่นี่ การสมัครและ "
+        "การเข้าถึง VIP ทำผ่านบอทขาย {bot}; เว็บไซต์อย่างเป็นทางการคือ https://jontattomasso.com/"
+    ),
+    "media_lh_photo": (
+        "ฉันได้รับไฟล์ของคุณแล้ว หากเป็นใบเสร็จเงินมัดจำ/การชำระเงิน โปรดส่งมาทาง "
+        "{label}: {url} ด้วย — สตูดิโอจะยืนยันที่นั่น "
+        "หากเป็นเรื่องอื่น โปรดบอกฉันเป็นข้อความว่าคุณต้องการอะไร"
+    ),
+    "media_lh_audio": (
+        "ฉันได้รับเสียงของคุณแล้ว แต่ฉันยังฟังข้อความเสียงที่นี่ไม่ได้ "
+        "คุณช่วยพิมพ์แทนได้ไหม? หากเร่งด่วน WhatsApp ของสตูดิโอคือ {url}"
+    ),
+    "media_lh_video": (
+        "ฉันได้รับวิดีโอของคุณแล้ว แต่ฉันดูวิดีโอที่นี่ไม่ได้ โปรดบอกฉันเป็น "
+        "ข้อความว่าคุณต้องการอะไร — หรือติดต่อสตูดิโอทาง WhatsApp: {url}"
+    ),
+    "media_lh_sticker": "ได้รับแล้ว! บอกฉันเป็นข้อความว่าช่วยอะไรได้บ้าง: เทคนิค ราคา สาขา หรือการจอง",
+    "media_lh_generic": "ฉันได้รับข้อความของคุณแล้ว บอกฉันเป็นข้อความว่าช่วยอะไรได้บ้าง",
+    "media_jtm_photo": (
+        "ฉันได้รับภาพของคุณแล้ว หากเป็นภาพหน้าจอของข้อผิดพลาดในการชำระเงินหรือการเข้าถึง "
+        "โปรดอธิบายเป็นข้อความว่าเกิดอะไรขึ้น ฝ่ายสนับสนุนการสมัครอยู่ที่บอทอย่างเป็นทางการ "
+        "{bot} — ที่นั่น ให้ใช้ปุ่ม \"Já sou assinante\""
+    ),
+    "media_jtm_audio": (
+        "ฉันได้รับเสียงของคุณแล้ว แต่ฉันยังฟังข้อความเสียงที่นี่ไม่ได้ "
+        "คุณช่วยพิมพ์สิ่งที่คุณต้องการได้ไหม?"
+    ),
+    "media_jtm_video": (
+        "ฉันได้รับวิดีโอของคุณแล้ว แต่ฉันดูหรือส่งวิดีโอที่นี่ไม่ได้ "
+        "เนื้อหาอย่างเป็นทางการของ Jonathan อยู่ที่ VIP, OnlyFans และ Privacy — "
+        "ลิงก์อยู่ที่เว็บไซต์ https://jontattomasso.com/"
+    ),
+    "media_jtm_sticker": "ได้รับแล้ว! บอกฉันเป็นข้อความว่าช่วยอะไรได้บ้าง: VIP เนื้อหาฟรี รอยสัก หรือโครงการอื่น ๆ",
+    "media_jtm_generic": "ฉันได้รับข้อความของคุณแล้ว บอกฉันเป็นข้อความว่าช่วยอะไรได้บ้าง",
+    "ai_fallback_lh": (
+        "ฉันพบปัญหาเมื่อสักครู่และตอบได้ไม่ดีนัก "
+        "ติดต่อผ่าน {label} แล้วพวกเขาจะช่วยเหลือคุณทันที: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "ฉันพบปัญหาเมื่อสักครู่และตอบได้ไม่ดีนัก "
+        "ลองอีกครั้งในอีกสักครู่ — และเว็บไซต์อย่างเป็นทางการคือ https://jontattomasso.com/"
+    ),
+    "empty_text": "โปรดส่งคำถามของคุณมาเป็นข้อความ แล้วฉันจะช่วยเหลือคุณ",
+    "agenda_header": "สำหรับ {unit} วันที่เข้ากับตารางมากที่สุดคือ (เป็นเพียงข้อเสนอแนะ — สตูดิโอเป็นผู้ยืนยัน):",
+    "agenda_line": "{marker} {date} — วันของ {units} ({note})",
+    "agenda_note_none": "ไม่มีนัดหมายที่บันทึกไว้ในปฏิทินร่วม",
+    "agenda_note_busy": "ปฏิทินมีอยู่แล้ว: {titles}",
+    "agenda_no_units": "ไม่มีบริการที่กำหนด",
+    "agenda_close": "\nหากต้องการล็อกเวลา ให้ใช้ระบบจองอย่างเป็นทางการ: https://www.loshombres.com.br/agendar — หรือ {label}: {url}",
+}
+
+_HI: dict[str, str] = {
+    "lang_chosen": "✅ बढ़िया! अब से मैं आपकी सहायता {name} में करूँगा। भाषा बदलने के लिए बस /idioma भेजें।",
+    "start_lh": (
+        "नमस्ते! Los Hombres में आपका स्वागत है। मैं तकनीकों, कीमतों, "
+        "स्थानों (Savassi और Betim) और बुकिंग में मदद कर सकता हूँ। मैं आपकी क्या मदद कर सकता हूँ?\n\n"
+        "मैं यहाँ 24 घंटे उपलब्ध हूँ। स्टूडियो की टीम WhatsApp पर कार्य समय में जवाब देती है: "
+        "सोम–शुक्र, सुबह 9–शाम 7; शनि, सुबह 9–दोपहर 3।"
+    ),
+    "start_jtm": (
+        "नमस्ते! मैं Jontattomasso का वर्चुअल असिस्टेंट हूँ। मैं "
+        "VIP सदस्यता, कंटेंट और टैटू के बारे में सवालों के जवाब दे सकता हूँ। मैं आपकी क्या मदद कर सकता हूँ?\n\n"
+        "मैं यहाँ 24 घंटे उपलब्ध हूँ — लेकिन मैं Jonathan नहीं हूँ जो व्यक्तिगत रूप से जवाब दे। सदस्यता और "
+        "VIP एक्सेस बिक्री बॉट @Jontattomasso_bot के माध्यम से होता है।"
+    ),
+    "help_lh": (
+        "मैं आपकी इनमें मदद कर सकता हूँ:\n"
+        "• तकनीकें और कीमतें — आधिकारिक मूल्य सूची और प्रत्येक तकनीक के लिंक\n"
+        "• कौन सी तकनीक आपके लिए उपयुक्त है — https://www.loshombres.com.br/quiz.html पर क्विज़\n"
+        "• बुकिंग — समय और स्थान (Savassi और Betim)\n"
+        "• पसंद/anamnesis फ़ॉर्म — आपकी तकनीक का लिंक, आपकी भाषा में\n"
+        "• कैशबैक और रेफ़रल — नियम और क्लाइंट एरिया\n"
+        "• स्टूडियो से बात करें — WhatsApp (31) 98324-4713, सोम से शुक्र सुबह 9–शाम 7 और शनि सुबह 9–दोपहर 3\n"
+        "बस अपना सवाल टेक्स्ट में भेजें।"
+    ),
+    "help_jtm": (
+        "मैं आपकी इनमें मदद कर सकता हूँ:\n"
+        "• VIP प्लान और कंटेंट — मुझसे कीमत पूछें या समूह में क्या है\n"
+        "• मुफ़्त कंटेंट और पूर्वावलोकन — आधिकारिक चैनल और मुफ़्त प्रोफ़ाइल\n"
+        "• OnlyFans, Privacy, X और Bluesky — आधिकारिक लिंक\n"
+        "• टैटू (Tauroo) — कोट केवल स्टूडियो WhatsApp (31) 99126-6270 के माध्यम से\n"
+        "• फ़ोटोग्राफ़ी (Dionisio Fotografia) — शूट, जन्मदिन और शादियाँ\n"
+        "• मालिश (Los Hombres) — बॉट @LosHombresIA_bot या WhatsApp (31) 98324-4713\n"
+        "• Jonathan के साथ रिकॉर्डिंग, कोर्स और साझेदारी — आधिकारिक वेबसाइट के माध्यम से\n"
+        "• सदस्यता सहायता (भुगतान किया लेकिन एक्सेस नहीं, एक्सेस, रिफ़ंड) — @Jontattomasso_bot\n"
+        "आधिकारिक वेबसाइट: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "इसे आधिकारिक चैनल संभालता है: {target}। क्या मैं आपकी किसी और चीज़ में मदद कर सकता हूँ?",
+    "handoff_support": (
+        "यह आपकी सदस्यता के लिए सहायता है — आधिकारिक बॉट इसे संभालता है: "
+        "{label}: {url}। वहाँ, \"Já sou assinante\" बटन का उपयोग करें और, यदि आपके पास है, तो भुगतान रसीद भेजें। "
+        "क्या मैं आपकी किसी और चीज़ में मदद कर सकता हूँ?"
+    ),
+    "handoff_hours_note": " टीम WhatsApp पर कार्य समय में जवाब देती है: सोम–शुक्र, सुबह 9–शाम 7; शनि, सुबह 9–दोपहर 3।",
+    "faq_18_lh": (
+        "Los Hombres की सेवाएँ केवल वयस्कों (18+) के लिए हैं। "
+        "यदि आपकी आयु 18 से कम है, तो मैं यहाँ आपकी मदद नहीं कर सकता।"
+    ),
+    "faq_18_jtm": (
+        "Jontattomasso का कंटेंट और सदस्यताएँ केवल वयस्कों (18+) के लिए हैं। "
+        "यदि आपकी आयु 18 से कम है, तो मैं यहाँ आपकी मदद नहीं कर सकता।"
+    ),
+    "faq_limite_lh": (
+        "Los Hombres एक मसाज स्टूडियो है: हम कैटलॉग की तकनीकों के साथ काम करते हैं, "
+        "प्रत्येक सत्र से पहले सहमत स्पर्श क्षेत्रों और सीमाओं के साथ। यह एस्कॉर्ट सेवा नहीं है और इसमें सेक्स शामिल नहीं है। "
+        "तकनीकें देखने के लिए, आधिकारिक सूची है https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "व्यक्तिगत मुलाकातें Jontattomasso की पेशकश का हिस्सा नहीं हैं। उनका कंटेंट ऑनलाइन है "
+        "(Telegram पर VIP, OnlyFans और Privacy)। व्यक्तिगत सेवाएँ उनके ब्रांडों की हैं — "
+        "टैटू (Tauroo Tattoo), फ़ोटोग्राफ़ी (Dionisio Fotografia) और मालिश (Los Hombres) — "
+        "प्रत्येक अपने आधिकारिक चैनल के माध्यम से।"
+    ),
+    "faq_emergencia_lh": (
+        "मुझे खेद है कि आप इससे गुज़र रहे हैं। यदि लक्षण तेज़ हैं या "
+        "बने रहते हैं, तो अभी चिकित्सा सहायता लें या आपातकालीन कक्ष में जाएँ (SAMU: 192) — "
+        "यहाँ जवाब का इंतज़ार न करें। स्टूडियो को भी सूचित करें "
+        "{label}: {url} ताकि वे आपके मामले पर नज़र रख सकें। "
+        "मैंने आपका संदेश पहले ही टीम के पास दर्ज कर दिया है।"
+    ),
+    "faq_golpe_lh": (
+        "रिपोर्ट करने के लिए धन्यवाद — यह एक धोखा है: एकमात्र आधिकारिक चैनल हैं "
+        "आधिकारिक वेबसाइट https://www.loshombres.com.br/ और स्टूडियो WhatsApp ({url})। इनके बाहर कभी कुछ भुगतान न करें। यदि हो सके, तो मुझे यहाँ नकली प्रोफ़ाइल का @ या लिंक भेजें। "
+        "मैंने आपकी रिपोर्ट टीम के पास दर्ज कर दी है।"
+    ),
+    "faq_golpe_jtm": (
+        "रिपोर्ट करने के लिए धन्यवाद — यह एक धोखा है: एकमात्र आधिकारिक चैनल हैं "
+        "आधिकारिक वेबसाइट https://jontattomasso.com/ और बिक्री बॉट @Jontattomasso_bot। इनके बाहर कभी कुछ भुगतान न करें। यदि हो सके, तो मुझे यहाँ नकली प्रोफ़ाइल का @ या लिंक भेजें। "
+        "मैंने आपकी रिपोर्ट टीम के पास दर्ज कर दी है।"
+    ),
+    "faq_vazamento_jtm": (
+        "रिपोर्ट करने के लिए धन्यवाद। VIP कंटेंट केवल सदस्यों के लिए है और साझा करना "
+        "वर्जित है — लीक करने वालों को हटा दिया जाता है। कृपया मुझे वह लिंक या @ भेजें जहाँ आपने इसे देखा। "
+        "मैंने रिपोर्ट टीम के पास दर्ज कर दी है।"
+    ),
+    "faq_sinal_lh": (
+        "बुक करने के लिए, स्टूडियो Pix के माध्यम से R$ 30,00 से शुरू होने वाला जमा माँगता है — बाकी "
+        "उसी दिन, स्टूडियो में भुगतान किया जाता है। आधिकारिक Pix कुंजी केवल बुकिंग प्रवाह के अंदर दिखाई देती है "
+        "(यहाँ कभी नहीं)। अपनी बुकिंग पूरी करने के लिए, संपर्क करें "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "VIP प्लान हैं: {plans} (BRL में भी: {alt})। "
+        "सदस्यता लेने के लिए, आधिकारिक बिक्री बॉट {bot} का उपयोग करें — भुगतान और समूह एक्सेस वहाँ होता है।"
+    ),
+    "faq_vip_jtm": (
+        "VIP Jonathan का विशेष Telegram समूह है, जिसमें उनके पूर्ण वीडियो और फ़ोटो हैं "
+        "— वह कंटेंट जो मुफ़्त प्रोफ़ाइलों पर नहीं जाता। "
+        "प्लान: {plans}। सदस्यता लेने के लिए, बिक्री बॉट {bot} के माध्यम से।"
+    ),
+    "faq_horarios_lh": (
+        "हमारे कार्य समय हैं: सोमवार से शुक्रवार, सुबह 9 से शाम 7; शनिवार, सुबह 9 से दोपहर 3। "
+        "हम रविवार को बंद रहते हैं। सेवा केवल अपॉइंटमेंट द्वारा है — अपना समय चुनें "
+        "बुकिंग प्रणाली में: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "आधिकारिक कैटलॉग से कुछ कीमतें: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400। "
+        "सभी तकनीकों के साथ पूरी सूची https://www.loshombres.com.br/tabela.html पर है"
+    ),
+    "faq_identidade_lh": (
+        "मैं Los Hombres का वर्चुअल असिस्टेंट हूँ — एक बॉट जो स्टूडियो की "
+        "आधिकारिक जानकारी के साथ 24 घंटे जवाब देता है। मैं Jonathan नहीं हूँ। टीम से बात करने के लिए, "
+        "{label}: {url} का उपयोग करें (कार्य समय: "
+        "सोम–शुक्र सुबह 9–शाम 7, शनि सुबह 9–दोपहर 3)।"
+    ),
+    "faq_identidade_jtm": (
+        "मैं Jontattomasso ब्रांड का वर्चुअल असिस्टेंट हूँ — एक बॉट जो 24 घंटे जवाब देता है। "
+        "मैं Jonathan नहीं हूँ और वह यहाँ व्यक्तिगत रूप से जवाब नहीं देता। सदस्यताएँ और "
+        "VIP एक्सेस बिक्री बॉट {bot} के माध्यम से हैं; आधिकारिक वेबसाइट https://jontattomasso.com/ है।"
+    ),
+    "media_lh_photo": (
+        "मुझे आपकी फ़ाइल मिल गई है। यदि यह जमा/भुगतान रसीद है, तो कृपया इसे "
+        "{label}: {url} के माध्यम से भी भेजें — वहीं स्टूडियो इसकी पुष्टि करता है। "
+        "यदि यह कुछ और है, तो मुझे टेक्स्ट में बताएँ कि आपको क्या चाहिए।"
+    ),
+    "media_lh_audio": (
+        "मुझे आपका ऑडियो मिल गया है, लेकिन मैं यहाँ अभी ऑडियो नहीं सुन सकता। "
+        "क्या आप इसे टाइप कर सकते हैं? यदि ज़रूरी है, तो स्टूडियो WhatsApp है {url}।"
+    ),
+    "media_lh_video": (
+        "मुझे आपका वीडियो मिल गया है, लेकिन मैं यहाँ वीडियो नहीं देख सकता। मुझे "
+        "टेक्स्ट में बताएँ कि आपको क्या चाहिए — या WhatsApp पर स्टूडियो से संपर्क करें: {url}।"
+    ),
+    "media_lh_sticker": "मिल गया! मुझे टेक्स्ट में बताएँ कि मैं कैसे मदद कर सकता हूँ: तकनीकें, कीमतें, स्थान या बुकिंग।",
+    "media_lh_generic": "मुझे आपका संदेश मिल गया है। मुझे टेक्स्ट में बताएँ कि मैं कैसे मदद कर सकता हूँ।",
+    "media_jtm_photo": (
+        "मुझे आपकी छवि मिल गई है। यदि यह भुगतान या एक्सेस त्रुटि का स्क्रीनशॉट है, तो "
+        "कृपया टेक्स्ट में बताएँ कि क्या हुआ। सदस्यता सहायता आधिकारिक बॉट पर है "
+        "{bot} — वहाँ, \"Já sou assinante\" बटन का उपयोग करें।"
+    ),
+    "media_jtm_audio": (
+        "मुझे आपका ऑडियो मिल गया है, लेकिन मैं यहाँ अभी ऑडियो नहीं सुन सकता। "
+        "क्या आप टाइप कर सकते हैं कि आपको क्या चाहिए?"
+    ),
+    "media_jtm_video": (
+        "मुझे आपका वीडियो मिल गया है, लेकिन मैं यहाँ वीडियो न देख सकता हूँ न भेज सकता हूँ। "
+        "Jonathan का आधिकारिक कंटेंट VIP, OnlyFans और Privacy पर है — "
+        "वेबसाइट https://jontattomasso.com/ पर लिंक हैं।"
+    ),
+    "media_jtm_sticker": "मिल गया! मुझे टेक्स्ट में बताएँ कि मैं कैसे मदद कर सकता हूँ: VIP, मुफ़्त कंटेंट, टैटू या अन्य प्रोजेक्ट।",
+    "media_jtm_generic": "मुझे आपका संदेश मिल गया है। मुझे टेक्स्ट में बताएँ कि मैं कैसे मदद कर सकता हूँ।",
+    "ai_fallback_lh": (
+        "मुझे अभी एक गड़बड़ी हुई और मैं ठीक से जवाब नहीं दे सका। "
+        "{label} के माध्यम से संपर्क करें और वे तुरंत आपकी मदद करेंगे: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "मुझे अभी एक गड़बड़ी हुई और मैं ठीक से जवाब नहीं दे सका। "
+        "कुछ क्षणों में फिर से प्रयास करें — और आधिकारिक वेबसाइट है https://jontattomasso.com/"
+    ),
+    "empty_text": "कृपया अपना सवाल टेक्स्ट में भेजें और मैं आपकी मदद करूँगा।",
+    "agenda_header": "{unit} के लिए, एजेंडा से सबसे अच्छी तरह मेल खाने वाली तारीखें हैं (केवल सुझाव — स्टूडियो पुष्टि करता है):",
+    "agenda_line": "{marker} {date} — {units} का दिन ({note})",
+    "agenda_note_none": "साझा एजेंडा में कोई अपॉइंटमेंट दर्ज नहीं",
+    "agenda_note_busy": "एजेंडा में पहले से है: {titles}",
+    "agenda_no_units": "कोई सेवा निर्धारित नहीं",
+    "agenda_close": "\nसमय लॉक करने के लिए, आधिकारिक बुकिंग प्रणाली का उपयोग करें: https://www.loshombres.com.br/agendar — या {label}: {url}",
+}
+
+_AR: dict[str, str] = {
+    "lang_chosen": "✅ ممتاز! من الآن فصاعدًا سأساعدك بـ{name}. لتغيير اللغة، ما عليك سوى إرسال /idioma.",
+    "start_lh": (
+        "مرحباً! أهلاً بك في Los Hombres. يمكنني مساعدتك في التقنيات والأسعار "
+        "والمواقع (Savassi وBetim) والحجز. كيف يمكنني مساعدتك؟\n\n"
+        "أنا هنا على مدار 24 ساعة. يرد فريق الاستوديو على WhatsApp خلال ساعات العمل: "
+        "الاثنين–الجمعة، 9 صباحًا–7 مساءً؛ السبت، 9 صباحًا–3 عصرًا."
+    ),
+    "start_jtm": (
+        "مرحباً! أنا المساعد الافتراضي لـ Jontattomasso. يمكنني الإجابة عن أسئلة حول "
+        "اشتراك VIP والمحتوى والوشم. كيف يمكنني مساعدتك؟\n\n"
+        "أنا هنا على مدار 24 ساعة — لكنني لست Jonathan الذي يرد شخصيًا. الاشتراك "
+        "والوصول إلى VIP يتم عبر بوت المبيعات @Jontattomasso_bot."
+    ),
+    "help_lh": (
+        "يمكنني مساعدتك في:\n"
+        "• التقنيات والأسعار — قائمة الأسعار الرسمية وروابط كل تقنية\n"
+        "• أي تقنية تناسبك — الاختبار على https://www.loshombres.com.br/quiz.html\n"
+        "• الحجز — الأوقات والمواقع (Savassi وBetim)\n"
+        "• نموذج التفضيلات/السجل الصحي — رابط تقنيتك، بلغتك\n"
+        "• الاسترداد النقدي والإحالات — القواعد ومنطقة العميل\n"
+        "• التحدث إلى الاستوديو — WhatsApp (31) 98324-4713، الاثنين إلى الجمعة 9 صباحًا–7 مساءً والسبت 9 صباحًا–3 عصرًا\n"
+        "ما عليك سوى إرسال سؤالك نصيًا."
+    ),
+    "help_jtm": (
+        "يمكنني مساعدتك في:\n"
+        "• خطط ومحتوى VIP — اسألني عن السعر أو ما يوجد في المجموعة\n"
+        "• محتوى مجاني ومعاينات — القناة الرسمية والملفات المجانية\n"
+        "• OnlyFans وPrivacy وX وBluesky — روابط رسمية\n"
+        "• الوشم (Tauroo) — الأسعار فقط عبر WhatsApp الاستوديو (31) 99126-6270\n"
+        "• التصوير (Dionisio Fotografia) — جلسات تصوير وأعياد ميلاد وحفلات زفاف\n"
+        "• التدليك (Los Hombres) — البوت @LosHombresIA_bot أو WhatsApp (31) 98324-4713\n"
+        "• التسجيل مع Jonathan والدورة والشراكات — عبر الموقع الرسمي\n"
+        "• دعم الاشتراك (دفعت لكن لا وصول، الوصول، الاسترداد) — @Jontattomasso_bot\n"
+        "الموقع الرسمي: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "يتولى ذلك القناة الرسمية: {target}. هل يمكنني مساعدتك في أي شيء آخر؟",
+    "handoff_support": (
+        "هذا دعم لاشتراكك — البوت الرسمي يتولى ذلك: "
+        "{label}: {url}. هناك، استخدم زر \"Já sou assinante\" و، إن وجد، أرسل إيصال الدفع. "
+        "هل يمكنني مساعدتك في أي شيء آخر؟"
+    ),
+    "handoff_hours_note": " يرد الفريق على WhatsApp خلال ساعات العمل: الاثنين–الجمعة، 9 صباحًا–7 مساءً؛ السبت، 9 صباحًا–3 عصرًا.",
+    "faq_18_lh": (
+        "خدمات Los Hombres مخصصة للبالغين فقط (18+). "
+        "إذا كنت دون 18 عامًا، فلا يمكنني مساعدتك هنا."
+    ),
+    "faq_18_jtm": (
+        "محتوى واشتراكات Jontattomasso مخصصة للبالغين فقط (18+). "
+        "إذا كنت دون 18 عامًا، فلا يمكنني مساعدتك هنا."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres هو استوديو تدليك: نعمل بالتقنيات الموجودة في الكتالوج، "
+        "مع مناطق لمس وحدود متفق عليها قبل كل جلسة. إنه ليس خدمة مرافقة ولا يشمل الجنس. "
+        "لمشاهدة التقنيات، القائمة الرسمية هي https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "اللقاءات الشخصية ليست جزءًا مما يقدمه Jontattomasso. محتواه عبر الإنترنت "
+        "(VIP على Telegram وOnlyFans وPrivacy). الخدمات الشخصية هي خدمات علاماته التجارية — "
+        "الوشم (Tauroo Tattoo) والتصوير (Dionisio Fotografia) والتدليك (Los Hombres) — "
+        "كل منها عبر قناتها الرسمية."
+    ),
+    "faq_emergencia_lh": (
+        "أنا آسف لما تمر به. إذا كانت الأعراض قوية أو "
+        "مستمرة، فاطلب الرعاية الطبية أو اذهب إلى غرفة الطوارئ الآن (SAMU: 192) — "
+        "لا تنتظر ردًا هنا. أبلغ الاستوديو أيضًا عبر "
+        "{label}: {url} حتى يتمكنوا من متابعة حالتك. "
+        "لقد سجلت رسالتك لدى الفريق بالفعل."
+    ),
+    "faq_golpe_lh": (
+        "شكرًا على الإبلاغ — هذه عملية احتيال: القنوات الرسمية الوحيدة هي "
+        "الموقع الرسمي https://www.loshombres.com.br/ وWhatsApp الاستوديو ({url}). لا تدفع أبدًا أي شيء خارجها. إن أمكن، أرسل لي @ أو رابط الملف "
+        "المزيف هنا. لقد سجلت بلاغك لدى الفريق."
+    ),
+    "faq_golpe_jtm": (
+        "شكرًا على الإبلاغ — هذه عملية احتيال: القنوات الرسمية الوحيدة هي "
+        "الموقع الرسمي https://jontattomasso.com/ وبوت المبيعات @Jontattomasso_bot. لا تدفع أبدًا أي شيء خارجها. إن أمكن، أرسل لي @ أو رابط الملف "
+        "المزيف هنا. لقد سجلت بلاغك لدى الفريق."
+    ),
+    "faq_vazamento_jtm": (
+        "شكرًا على الإبلاغ. محتوى VIP حصري للمشتركين والمشاركة "
+        "محظورة — من يسرب يُزال. يرجى إرسال الرابط أو @ حيث رأيته. "
+        "لقد سجلت البلاغ لدى الفريق."
+    ),
+    "faq_sinal_lh": (
+        "للحجز، يطلب الاستوديو وديعة تبدأ من R$ 30,00 عبر Pix — الباقي "
+        "يُدفع في اليوم نفسه، في الاستوديو. مفتاح Pix الرسمي يظهر فقط داخل عملية الحجز "
+        "(أبدًا هنا). لإتمام حجزك، تواصل مع "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "خطط VIP هي: {plans} (متوفرة أيضًا بالريال البرازيلي: {alt}). "
+        "للاشتراك، استخدم بوت المبيعات الرسمي {bot} — الدفع والوصول إلى المجموعة يتم هناك."
+    ),
+    "faq_vip_jtm": (
+        "VIP هي مجموعة Telegram الحصرية الخاصة بـ Jonathan، مع مقاطع الفيديو والصور الكاملة الخاصة به "
+        "— المحتوى الذي لا يذهب إلى الملفات المجانية. "
+        "الخطط: {plans}. للاشتراك، عبر بوت المبيعات {bot}."
+    ),
+    "faq_horarios_lh": (
+        "ساعات عملنا هي: الاثنين إلى الجمعة، من 9 صباحًا إلى 7 مساءً؛ السبت، من 9 صباحًا إلى 3 عصرًا. "
+        "نحن مغلقون أيام الأحد. الخدمة بالحجز فقط — اختر وقتك "
+        "في نظام الحجز: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "بعض الأسعار من الكتالوج الرسمي: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "القائمة الكاملة، مع جميع التقنيات، موجودة على https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "أنا المساعد الافتراضي لـ Los Hombres — بوت يرد على مدار 24 ساعة بمعلومات "
+        "الاستوديو الرسمية. أنا لست Jonathan. للتحدث إلى الفريق، "
+        "استخدم {label}: {url} (ساعات العمل: "
+        "الاثنين–الجمعة 9 صباحًا–7 مساءً، السبت 9 صباحًا–3 عصرًا)."
+    ),
+    "faq_identidade_jtm": (
+        "أنا المساعد الافتراضي لعلامة Jontattomasso — بوت يرد على مدار 24 ساعة. "
+        "أنا لست Jonathan وهو لا يرد شخصيًا هنا. الاشتراكات "
+        "والوصول إلى VIP عبر بوت المبيعات {bot}؛ الموقع الرسمي هو https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "لقد استلمت ملفك. إذا كان إيصال الوديعة/الدفع، يرجى إرساله أيضًا "
+        "عبر {label}: {url} — هناك يؤكده الاستوديو. "
+        "إذا كان شيئًا آخر، أخبرني نصيًا بما تحتاجه."
+    ),
+    "media_lh_audio": (
+        "لقد استلمت الصوت الخاص بك، لكن لا يمكنني الاستماع إلى الرسائل الصوتية هنا بعد. "
+        "هل يمكنك كتابته؟ إذا كان الأمر عاجلاً، فإن WhatsApp الاستوديو هو {url}."
+    ),
+    "media_lh_video": (
+        "لقد استلمت الفيديو الخاص بك، لكن لا يمكنني مشاهدة مقاطع الفيديو هنا. أخبرني "
+        "نصيًا بما تحتاجه — أو تواصل مع الاستوديو على WhatsApp: {url}."
+    ),
+    "media_lh_sticker": "تم الاستلام! أخبرني نصيًا كيف يمكنني المساعدة: التقنيات أو الأسعار أو المواقع أو الحجز.",
+    "media_lh_generic": "لقد استلمت رسالتك. أخبرني نصيًا كيف يمكنني المساعدة.",
+    "media_jtm_photo": (
+        "لقد استلمت صورتك. إذا كانت لقطة شاشة لخطأ في الدفع أو الوصول، "
+        "يرجى وصف ما حدث نصيًا. دعم الاشتراك موجود في البوت الرسمي "
+        "{bot} — هناك، استخدم زر \"Já sou assinante\"."
+    ),
+    "media_jtm_audio": (
+        "لقد استلمت الصوت الخاص بك، لكن لا يمكنني الاستماع إلى الرسائل الصوتية هنا بعد. "
+        "هل يمكنك كتابة ما تحتاجه؟"
+    ),
+    "media_jtm_video": (
+        "لقد استلمت الفيديو الخاص بك، لكن لا يمكنني مشاهدة أو إرسال مقاطع الفيديو هنا. "
+        "محتوى Jonathan الرسمي موجود على VIP وOnlyFans وPrivacy — "
+        "الروابط على الموقع https://jontattomasso.com/."
+    ),
+    "media_jtm_sticker": "تم الاستلام! أخبرني نصيًا كيف يمكنني المساعدة: VIP أو محتوى مجاني أو وشم أو مشاريع أخرى.",
+    "media_jtm_generic": "لقد استلمت رسالتك. أخبرني نصيًا كيف يمكنني المساعدة.",
+    "ai_fallback_lh": (
+        "واجهت خللًا الآن ولم أتمكن من الرد بشكل صحيح. "
+        "تواصل عبر {label} وسيساعدونك على الفور: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "واجهت خللًا الآن ولم أتمكن من الرد بشكل صحيح. "
+        "حاول مرة أخرى بعد لحظات — والموقع الرسمي هو https://jontattomasso.com/"
+    ),
+    "empty_text": "يرجى إرسال سؤالك نصيًا وسأساعدك.",
+    "agenda_header": "بالنسبة إلى {unit}، التواريخ التي تناسب الأجندة بشكل أفضل هي (اقتراح فقط — الاستوديو يؤكد):",
+    "agenda_line": "{marker} {date} — يوم {units} ({note})",
+    "agenda_note_none": "لا توجد مواعيد مسجلة في الأجندة المشتركة",
+    "agenda_note_busy": "الأجندة تحتوي بالفعل على: {titles}",
+    "agenda_no_units": "لا توجد خدمة محددة",
+    "agenda_close": "\nلتثبيت الوقت، استخدم نظام الحجز الرسمي: https://www.loshombres.com.br/agendar — أو {label}: {url}",
+}
+
+_RU: dict[str, str] = {
+    "lang_chosen": "✅ Отлично! С этого момента я буду помогать вам на языке: {name}. Чтобы сменить язык, просто отправьте /idioma.",
+    "start_lh": (
+        "Здравствуйте! Добро пожаловать в Los Hombres. Я могу помочь с техниками, ценами, "
+        "адресами (Savassi и Betim) и бронированием. Чем могу помочь?\n\n"
+        "Я на связи круглосуточно. Команда студии отвечает в WhatsApp в рабочее время: "
+        "пн–пт, 9:00–19:00; сб, 9:00–15:00."
+    ),
+    "start_jtm": (
+        "Здравствуйте! Я виртуальный ассистент Jontattomasso. Я могу ответить на вопросы о "
+        "подписке VIP, контенте и татуировках. Чем могу помочь?\n\n"
+        "Я на связи круглосуточно — но я не Jonathan, отвечающий лично. Подписка и "
+        "доступ к VIP оформляются через бота продаж @Jontattomasso_bot."
+    ),
+    "help_lh": (
+        "Я могу помочь вам с:\n"
+        "• Техники и цены — официальный прайс-лист и ссылки на каждую технику\n"
+        "• Какая техника вам подходит — тест на https://www.loshombres.com.br/quiz.html\n"
+        "• Бронирование — время и адреса (Savassi и Betim)\n"
+        "• Форма предпочтений/анамнеза — ссылка на вашу технику, на вашем языке\n"
+        "• Кэшбэк и рекомендации — правила и Личный кабинет\n"
+        "• Связаться со студией — WhatsApp (31) 98324-4713, пн–пт 9:00–19:00 и сб 9:00–15:00\n"
+        "Просто отправьте свой вопрос текстом."
+    ),
+    "help_jtm": (
+        "Я могу помочь вам с:\n"
+        "• Планы и контент VIP — спросите меня о цене или о том, что в группе\n"
+        "• Бесплатный контент и превью — официальный канал и бесплатные профили\n"
+        "• OnlyFans, Privacy, X и Bluesky — официальные ссылки\n"
+        "• Татуировки (Tauroo) — расчёт только через WhatsApp студии (31) 99126-6270\n"
+        "• Фотография (Dionisio Fotografia) — съёмки, дни рождения и свадьбы\n"
+        "• Массаж (Los Hombres) — бот @LosHombresIA_bot или WhatsApp (31) 98324-4713\n"
+        "• Запись с Jonathan, курс и партнёрство — через официальный сайт\n"
+        "• Поддержка подписки (оплатил, но нет доступа, доступ, возврат) — @Jontattomasso_bot\n"
+        "Официальный сайт: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "Этим занимается официальный канал: {target}. Могу ли я помочь вам чем-то ещё?",
+    "handoff_support": (
+        "Это поддержка по вашей подписке — этим занимается официальный бот: "
+        "{label}: {url}. Там используйте кнопку \"Já sou assinante\" и, если есть, отправьте чек об оплате. "
+        "Могу ли я помочь вам чем-то ещё?"
+    ),
+    "handoff_hours_note": " Команда отвечает в WhatsApp в рабочее время: пн–пт, 9:00–19:00; сб, 9:00–15:00.",
+    "faq_18_lh": (
+        "Услуги Los Hombres предназначены только для взрослых (18+). "
+        "Если вам меньше 18 лет, я не могу помочь вам здесь."
+    ),
+    "faq_18_jtm": (
+        "Контент и подписки Jontattomasso предназначены только для взрослых (18+). "
+        "Если вам меньше 18 лет, я не могу помочь вам здесь."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres — это массажная студия: мы работаем с техниками из каталога, "
+        "с зонами прикосновений и границами, согласованными перед каждым сеансом. Это не эскорт-услуги и не включает секс. "
+        "Чтобы посмотреть техники, официальный список: https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "Личные встречи не входят в предложение Jontattomasso. Его контент онлайн "
+        "(VIP в Telegram, OnlyFans и Privacy). Личные услуги — это услуги его брендов: "
+        "татуировки (Tauroo Tattoo), фотография (Dionisio Fotografia) и массаж (Los Hombres) — "
+        "каждая через свой официальный канал."
+    ),
+    "faq_emergencia_lh": (
+        "Мне жаль, что вы через это проходите. Если симптомы сильные или "
+        "сохраняются, обратитесь за медицинской помощью или в отделение неотложной помощи сейчас (SAMU: 192) — "
+        "не ждите ответа здесь. Также сообщите студии через "
+        "{label}: {url}, чтобы они могли следить за вашим случаем. "
+        "Я уже зарегистрировал ваше сообщение в команде."
+    ),
+    "faq_golpe_lh": (
+        "Спасибо за сообщение — это мошенничество: единственные официальные каналы — "
+        "официальный сайт https://www.loshombres.com.br/ и WhatsApp студии ({url}). Никогда не платите ничего вне их. Если можете, пришлите мне сюда @ или ссылку на поддельный "
+        "профиль. Я зарегистрировал ваше сообщение в команде."
+    ),
+    "faq_golpe_jtm": (
+        "Спасибо за сообщение — это мошенничество: единственные официальные каналы — "
+        "официальный сайт https://jontattomasso.com/ и бот продаж @Jontattomasso_bot. Никогда не платите ничего вне их. Если можете, пришлите мне сюда @ или ссылку на поддельный "
+        "профиль. Я зарегистрировал ваше сообщение в команде."
+    ),
+    "faq_vazamento_jtm": (
+        "Спасибо за сообщение. Контент VIP предназначен исключительно для подписчиков, и делиться им "
+        "запрещено — тех, кто сливает, удаляют. Пожалуйста, пришлите мне ссылку или @, где вы это видели. "
+        "Я зарегистрировал сообщение в команде."
+    ),
+    "faq_sinal_lh": (
+        "Для бронирования студия просит предоплату от R$ 30,00 через Pix — остаток "
+        "оплачивается в день сеанса, в студии. Официальный ключ Pix появляется только внутри процесса бронирования "
+        "(никогда здесь). Чтобы завершить бронирование, свяжитесь с "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "Планы VIP: {plans} (также в BRL: {alt}). "
+        "Чтобы подписаться, используйте официальный бот продаж {bot} — оплата и доступ к группе происходят там."
+    ),
+    "faq_vip_jtm": (
+        "VIP — это эксклюзивная группа Jonathan в Telegram с его полными видео и фото "
+        "— контент, который не попадает в бесплатные профили. "
+        "Планы: {plans}. Чтобы подписаться, через бота продаж {bot}."
+    ),
+    "faq_horarios_lh": (
+        "Наши часы работы: с понедельника по пятницу, с 9:00 до 19:00; в субботу, с 9:00 до 15:00. "
+        "В воскресенье мы закрыты. Обслуживание только по записи — выберите своё время "
+        "в системе бронирования: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "Некоторые цены из официального каталога: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "Полный список со всеми техниками находится на https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "Я виртуальный ассистент Los Hombres — бот, который отвечает круглосуточно "
+        "официальной информацией студии. Я не Jonathan. Чтобы поговорить с командой, "
+        "используйте {label}: {url} (рабочее время: "
+        "пн–пт 9:00–19:00, сб 9:00–15:00)."
+    ),
+    "faq_identidade_jtm": (
+        "Я виртуальный ассистент бренда Jontattomasso — бот, который отвечает круглосуточно. "
+        "Я не Jonathan, и он не отвечает здесь лично. Подписки и "
+        "доступ к VIP — через бота продаж {bot}; официальный сайт — https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "Я получил ваш файл. Если это чек предоплаты/оплаты, пожалуйста, отправьте его также "
+        "через {label}: {url} — там студия его подтверждает. "
+        "Если это что-то другое, напишите текстом, что вам нужно."
+    ),
+    "media_lh_audio": (
+        "Я получил ваше аудио, но пока не могу прослушивать аудиосообщения здесь. "
+        "Не могли бы вы написать текстом? Если это срочно, WhatsApp студии: {url}."
+    ),
+    "media_lh_video": (
+        "Я получил ваше видео, но не могу смотреть видео здесь. Напишите "
+        "текстом, что вам нужно — или свяжитесь со студией в WhatsApp: {url}."
+    ),
+    "media_lh_sticker": "Получил! Напишите текстом, чем я могу помочь: техники, цены, адреса или бронирование.",
+    "media_lh_generic": "Я получил ваше сообщение. Напишите текстом, чем я могу помочь.",
+    "media_jtm_photo": (
+        "Я получил ваше изображение. Если это скриншот ошибки оплаты или доступа, "
+        "пожалуйста, опишите текстом, что произошло. Поддержка подписки — в официальном боте "
+        "{bot} — там используйте кнопку \"Já sou assinante\"."
+    ),
+    "media_jtm_audio": (
+        "Я получил ваше аудио, но пока не могу прослушивать аудиосообщения здесь. "
+        "Не могли бы вы написать текстом, что вам нужно?"
+    ),
+    "media_jtm_video": (
+        "Я получил ваше видео, но не могу смотреть или отправлять видео здесь. "
+        "Официальный контент Jonathan — в VIP, OnlyFans и Privacy — "
+        "ссылки на сайте https://jontattomasso.com/."
+    ),
+    "media_jtm_sticker": "Получил! Напишите текстом, чем я могу помочь: VIP, бесплатный контент, татуировки или другие проекты.",
+    "media_jtm_generic": "Я получил ваше сообщение. Напишите текстом, чем я могу помочь.",
+    "ai_fallback_lh": (
+        "У меня только что произошёл сбой, и я не смог ответить должным образом. "
+        "Свяжитесь через {label}, и вам сразу помогут: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "У меня только что произошёл сбой, и я не смог ответить должным образом. "
+        "Попробуйте снова через несколько мгновений — а официальный сайт: https://jontattomasso.com/"
+    ),
+    "empty_text": "Пожалуйста, отправьте свой вопрос текстом, и я вам помогу.",
+    "agenda_header": "Для {unit} даты, которые лучше всего подходят под расписание (только предложение — студия подтверждает):",
+    "agenda_line": "{marker} {date} — день {units} ({note})",
+    "agenda_note_none": "в общем календаре нет зарегистрированных записей",
+    "agenda_note_busy": "в календаре уже есть: {titles}",
+    "agenda_no_units": "услуга не определена",
+    "agenda_close": "\nЧтобы зафиксировать время, используйте официальную систему бронирования: https://www.loshombres.com.br/agendar — или {label}: {url}",
+}
+
+_JA: dict[str, str] = {
+    "lang_chosen": "✅ 完璧です！これからは{name}でお手伝いします。言語を変更するには、/idioma と送信するだけです。",
+    "start_lh": (
+        "こんにちは！Los Hombresへようこそ。テクニック、料金、"
+        "店舗（SavassiとBetim）、ご予約についてお手伝いできます。どのようなご用件でしょうか？\n\n"
+        "私は24時間対応しています。スタジオチームは営業時間内にWhatsAppで返信します："
+        "月～金 9:00～19:00、土 9:00～15:00。"
+    ),
+    "start_jtm": (
+        "こんにちは！私はJontattomassoのバーチャルアシスタントです。"
+        "VIPサブスクリプション、コンテンツ、タトゥーについてのご質問にお答えできます。どのようなご用件でしょうか？\n\n"
+        "私は24時間対応していますが、Jonathan本人が個人的に返信しているわけではありません。サブスクリプションと"
+        "VIPアクセスは販売ボット @Jontattomasso_bot を通じて行われます。"
+    ),
+    "help_lh": (
+        "以下のことでお手伝いできます：\n"
+        "• テクニックと料金 — 公式料金表と各テクニックのリンク\n"
+        "• あなたに合うテクニックは — https://www.loshombres.com.br/quiz.html のクイズ\n"
+        "• ご予約 — 時間と店舗（SavassiとBetim）\n"
+        "• 希望・アナムネーゼフォーム — あなたのテクニックのリンク、あなたの言語で\n"
+        "• キャッシュバックと紹介 — ルールとクライアントエリア\n"
+        "• スタジオと話す — WhatsApp (31) 98324-4713、月～金 9:00～19:00、土 9:00～15:00\n"
+        "ご質問をテキストでお送りください。"
+    ),
+    "help_jtm": (
+        "以下のことでお手伝いできます：\n"
+        "• VIPプランとコンテンツ — 料金やグループの中身を聞いてください\n"
+        "• 無料コンテンツとプレビュー — 公式チャンネルと無料プロフィール\n"
+        "• OnlyFans、Privacy、X、Bluesky — 公式リンク\n"
+        "• タトゥー（Tauroo） — 見積もりはスタジオのWhatsApp (31) 99126-6270 のみ\n"
+        "• 写真（Dionisio Fotografia） — 撮影、誕生日、結婚式\n"
+        "• マッサージ（Los Hombres） — ボット @LosHombresIA_bot またはWhatsApp (31) 98324-4713\n"
+        "• Jonathanとの撮影、コース、パートナーシップ — 公式ウェブサイトから\n"
+        "• サブスクリプションサポート（支払ったのにアクセスできない、アクセス、返金） — @Jontattomasso_bot\n"
+        "公式ウェブサイト：https://jontattomasso.com/"
+    ),
+    "handoff_generic": "それは公式チャンネルが対応します：{target}。他にお手伝いできることはありますか？",
+    "handoff_support": (
+        "それはあなたのサブスクリプションのサポートです — 公式ボットが対応します："
+        "{label}: {url}。そこで「Já sou assinante」ボタンを使い、お持ちの場合は支払い領収書をお送りください。"
+        "他にお手伝いできることはありますか？"
+    ),
+    "handoff_hours_note": " チームは営業時間内にWhatsAppで返信します：月～金 9:00～19:00、土 9:00～15:00。",
+    "faq_18_lh": (
+        "Los Hombresのサービスは成人（18歳以上）限定です。"
+        "18歳未満の方は、こちらではお手伝いできません。"
+    ),
+    "faq_18_jtm": (
+        "Jontattomassoのコンテンツとサブスクリプションは成人（18歳以上）限定です。"
+        "18歳未満の方は、こちらではお手伝いできません。"
+    ),
+    "faq_limite_lh": (
+        "Los Hombresはマッサージスタジオです：カタログのテクニックを使用し、"
+        "各セッション前に合意した接触部位と制限のもとで行います。エスコートサービスではなく、性行為は含まれません。"
+        "テクニックを見るには、公式リストはこちらです https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "対面での面会はJontattomassoの提供内容には含まれていません。彼のコンテンツはオンラインです"
+        "（TelegramのVIP、OnlyFans、Privacy）。対面サービスは彼のブランドのものです — "
+        "タトゥー（Tauroo Tattoo）、写真（Dionisio Fotografia）、マッサージ（Los Hombres） — "
+        "それぞれ公式チャンネルを通じて行われます。"
+    ),
+    "faq_emergencia_lh": (
+        "そのような状況で大変な思いをされていること、お見舞い申し上げます。症状が強い場合や"
+        "続く場合は、今すぐ医療機関を受診するか救急外来に行ってください（SAMU：192） — "
+        "ここでの返信を待たないでください。また、スタジオにも"
+        "{label}: {url} 経由でお知らせください。彼らがあなたのケースをフォローできます。"
+        "あなたのメッセージはすでにチームに登録しました。"
+    ),
+    "faq_golpe_lh": (
+        "ご報告ありがとうございます — それは詐欺です：公式チャンネルは"
+        "公式ウェブサイト https://www.loshombres.com.br/ とスタジオのWhatsApp（{url}）のみです。それ以外には決して支払わないでください。可能であれば、偽"
+        "プロフィールの @ またはリンクをこちらにお送りください。ご報告はチームに登録しました。"
+    ),
+    "faq_golpe_jtm": (
+        "ご報告ありがとうございます — それは詐欺です：公式チャンネルは"
+        "公式ウェブサイト https://jontattomasso.com/ と販売ボット @Jontattomasso_bot のみです。それ以外には決して支払わないでください。可能であれば、偽"
+        "プロフィールの @ またはリンクをこちらにお送りください。ご報告はチームに登録しました。"
+    ),
+    "faq_vazamento_jtm": (
+        "ご報告ありがとうございます。VIPコンテンツは会員限定であり、共有は"
+        "禁止されています — 流出させた者は削除されます。見かけたリンクまたは @ をお送りください。"
+        "報告はチームに登録しました。"
+    ),
+    "faq_sinal_lh": (
+        "ご予約には、スタジオがPixで R$ 30,00 からのデポジットをお願いしています — 残額は"
+        "当日、スタジオでお支払いいただきます。公式Pixキーは予約フローの中でのみ表示されます"
+        "（ここでは決して表示されません）。ご予約を完了するには、"
+        "{label}: {url} までご連絡ください。"
+    ),
+    "faq_preco_jtm": (
+        "VIPプランはこちらです：{plans}（BRLでも利用可能：{alt}）。"
+        "ご登録には、公式販売ボット {bot} をご利用ください — 支払いとグループアクセスはそこで行われます。"
+    ),
+    "faq_vip_jtm": (
+        "VIPはJonathanの限定Telegramグループで、彼の完全な動画と写真があります"
+        " — 無料プロフィールには載らないコンテンツです。"
+        "プラン：{plans}。ご登録は販売ボット {bot} から。"
+    ),
+    "faq_horarios_lh": (
+        "営業時間は：月曜日から金曜日 9:00～19:00、土曜日 9:00～15:00です。"
+        "日曜日は休業です。サービスは完全予約制です — ご希望の時間を"
+        "予約システムでお選びください：https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "公式カタログの料金の一部：Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400。"
+        "すべてのテクニックを含む完全なリストは https://www.loshombres.com.br/tabela.html にあります"
+    ),
+    "faq_identidade_lh": (
+        "私はLos Hombresのバーチャルアシスタントです — スタジオの"
+        "公式情報で24時間返信するボットです。私はJonathanではありません。チームと話すには、"
+        "{label}: {url} をご利用ください（営業時間："
+        "月～金 9:00～19:00、土 9:00～15:00）。"
+    ),
+    "faq_identidade_jtm": (
+        "私はJontattomassoブランドのバーチャルアシスタントです — 24時間返信するボットです。"
+        "私はJonathanではなく、彼が個人的にここで返信することはありません。サブスクリプションと"
+        "VIPアクセスは販売ボット {bot} 経由です。公式ウェブサイトは https://jontattomasso.com/ です。"
+    ),
+    "media_lh_photo": (
+        "ファイルを受け取りました。デポジット／支払いの領収書の場合は、"
+        "{label}: {url} 経由でもお送りください — スタジオはそこで確認します。"
+        "別の内容の場合は、必要なことをテキストで教えてください。"
+    ),
+    "media_lh_audio": (
+        "音声を受け取りましたが、ここではまだ音声メッセージを聞くことができません。"
+        "テキストで入力していただけますか？お急ぎの場合は、スタジオのWhatsAppは {url} です。"
+    ),
+    "media_lh_video": (
+        "動画を受け取りましたが、ここでは動画を見ることができません。必要なことを"
+        "テキストで教えてください — またはWhatsAppでスタジオにご連絡ください：{url}。"
+    ),
+    "media_lh_sticker": "受け取りました！どのようにお手伝いできるかテキストで教えてください：テクニック、料金、店舗、ご予約。",
+    "media_lh_generic": "メッセージを受け取りました。どのようにお手伝いできるかテキストで教えてください。",
+    "media_jtm_photo": (
+        "画像を受け取りました。支払いやアクセスのエラーのスクリーンショットの場合は、"
+        "何が起きたかをテキストで説明してください。サブスクリプションサポートは公式ボット"
+        "{bot} にあります — そこで「Já sou assinante」ボタンをお使いください。"
+    ),
+    "media_jtm_audio": (
+        "音声を受け取りましたが、ここではまだ音声メッセージを聞くことができません。"
+        "必要なことをテキストで入力していただけますか？"
+    ),
+    "media_jtm_video": (
+        "動画を受け取りましたが、ここでは動画を見たり送ったりできません。"
+        "Jonathanの公式コンテンツはVIP、OnlyFans、Privacyにあります — "
+        "リンクはウェブサイト https://jontattomasso.com/ にあります。"
+    ),
+    "media_jtm_sticker": "受け取りました！どのようにお手伝いできるかテキストで教えてください：VIP、無料コンテンツ、タトゥー、その他のプロジェクト。",
+    "media_jtm_generic": "メッセージを受け取りました。どのようにお手伝いできるかテキストで教えてください。",
+    "ai_fallback_lh": (
+        "先ほど不具合が発生し、うまくお答えできませんでした。"
+        "{label} 経由でご連絡いただければ、すぐに対応いたします：{url}"
+    ),
+    "ai_fallback_jtm": (
+        "先ほど不具合が発生し、うまくお答えできませんでした。"
+        "しばらくしてからもう一度お試しください — 公式ウェブサイトは https://jontattomasso.com/ です"
+    ),
+    "empty_text": "ご質問をテキストでお送りください。お手伝いします。",
+    "agenda_header": "{unit}については、カレンダーに最も合う日付はこちらです（提案のみ — スタジオが確認します）：",
+    "agenda_line": "{marker} {date} — {units}の日（{note}）",
+    "agenda_note_none": "共有カレンダーに登録された予約はありません",
+    "agenda_note_busy": "カレンダーにはすでにあります：{titles}",
+    "agenda_no_units": "定義されたサービスはありません",
+    "agenda_close": "\n時間を確定するには、公式予約システムをご利用ください：https://www.loshombres.com.br/agendar — または {label}: {url}",
+}
+
+_KO: dict[str, str] = {
+    "lang_chosen": "✅ 완벽해요! 이제부터 {name}로 도와드리겠습니다. 언어를 바꾸려면 /idioma만 보내세요.",
+    "start_lh": (
+        "안녕하세요! Los Hombres에 오신 것을 환영합니다. 테크닉, 가격, "
+        "지점(Savassi 및 Betim) 및 예약에 대해 도와드릴 수 있습니다. 무엇을 도와드릴까요?\n\n"
+        "저는 24시간 대기 중입니다. 스튜디오 팀은 영업시간에 WhatsApp으로 답변합니다: "
+        "월–금 9:00–19:00, 토 9:00–15:00."
+    ),
+    "start_jtm": (
+        "안녕하세요! 저는 Jontattomasso의 가상 비서입니다. "
+        "VIP 구독, 콘텐츠 및 타투에 관한 질문에 답변할 수 있습니다. 무엇을 도와드릴까요?\n\n"
+        "저는 24시간 대기 중입니다 — 하지만 Jonathan이 직접 답변하는 것은 아닙니다. 구독 및 "
+        "VIP 접근은 판매 봇 @Jontattomasso_bot을 통해 이루어집니다."
+    ),
+    "help_lh": (
+        "다음 사항에 대해 도와드릴 수 있습니다:\n"
+        "• 테크닉 및 가격 — 공식 가격표와 각 테크닉의 링크\n"
+        "• 어떤 테크닉이 맞는지 — https://www.loshombres.com.br/quiz.html의 퀴즈\n"
+        "• 예약 — 시간 및 지점(Savassi 및 Betim)\n"
+        "• 선호도/문진 양식 — 귀하의 테크닉 링크, 귀하의 언어로\n"
+        "• 캐시백 및 추천 — 규칙 및 고객 영역\n"
+        "• 스튜디오와 상담 — WhatsApp (31) 98324-4713, 월요일부터 금요일 9:00–19:00, 토요일 9:00–15:00\n"
+        "질문을 텍스트로 보내 주세요."
+    ),
+    "help_jtm": (
+        "다음 사항에 대해 도와드릴 수 있습니다:\n"
+        "• VIP 요금제 및 콘텐츠 — 가격이나 그룹에 무엇이 있는지 물어보세요\n"
+        "• 무료 콘텐츠 및 미리보기 — 공식 채널 및 무료 프로필\n"
+        "• OnlyFans, Privacy, X 및 Bluesky — 공식 링크\n"
+        "• 타투(Tauroo) — 견적은 스튜디오 WhatsApp (31) 99126-6270으로만\n"
+        "• 사진(Dionisio Fotografia) — 촬영, 생일 및 결혼식\n"
+        "• 마사지(Los Hombres) — 봇 @LosHombresIA_bot 또는 WhatsApp (31) 98324-4713\n"
+        "• Jonathan과 촬영, 강좌 및 파트너십 — 공식 웹사이트를 통해\n"
+        "• 구독 지원(결제했지만 접근 불가, 접근, 환불) — @Jontattomasso_bot\n"
+        "공식 웹사이트: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "그것은 공식 채널에서 처리합니다: {target}. 다른 도움이 필요하신가요?",
+    "handoff_support": (
+        "그것은 구독 지원입니다 — 공식 봇이 처리합니다: "
+        "{label}: {url}. 거기서 \"Já sou assinante\" 버튼을 사용하고, 있으시다면 결제 영수증을 보내 주세요. "
+        "다른 도움이 필요하신가요?"
+    ),
+    "handoff_hours_note": " 팀은 영업시간에 WhatsApp으로 답변합니다: 월–금 9:00–19:00, 토 9:00–15:00.",
+    "faq_18_lh": (
+        "Los Hombres의 서비스는 성인(18세 이상) 전용입니다. "
+        "18세 미만이시면 여기서 도와드릴 수 없습니다."
+    ),
+    "faq_18_jtm": (
+        "Jontattomasso의 콘텐츠와 구독은 성인(18세 이상) 전용입니다. "
+        "18세 미만이시면 여기서 도와드릴 수 없습니다."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres는 마사지 스튜디오입니다: 카탈로그의 테크닉을 사용하며, "
+        "각 세션 전에 합의된 접촉 부위와 한계를 따릅니다. 에스코트 서비스가 아니며 성행위는 포함되지 않습니다. "
+        "테크닉을 보려면 공식 목록은 https://www.loshombres.com.br/tabela.html입니다"
+    ),
+    "faq_limite_jtm": (
+        "대면 만남은 Jontattomasso가 제공하는 것이 아닙니다. 그의 콘텐츠는 온라인에 있습니다"
+        "(Telegram의 VIP, OnlyFans 및 Privacy). 대면 서비스는 그의 브랜드의 것입니다 — "
+        "타투(Tauroo Tattoo), 사진(Dionisio Fotografia), 마사지(Los Hombres) — "
+        "각각 공식 채널을 통해 제공됩니다."
+    ),
+    "faq_emergencia_lh": (
+        "그런 일을 겪고 계시다니 안타깝습니다. 증상이 심하거나 "
+        "지속되면 지금 바로 의료 도움을 받거나 응급실로 가세요(SAMU: 192) — "
+        "여기서 답변을 기다리지 마세요. 또한 스튜디오에 "
+        "{label}: {url}을(를) 통해 알려 주시면 사례를 추적할 수 있습니다. "
+        "이미 팀에 메시지를 등록했습니다."
+    ),
+    "faq_golpe_lh": (
+        "신고해 주셔서 감사합니다 — 그것은 사기입니다: 유일한 공식 채널은 "
+        "공식 웹사이트 https://www.loshombres.com.br/와 스튜디오 WhatsApp({url})입니다. 그 외에는 절대 결제하지 마세요. 가능하시면 가짜 "
+        "프로필의 @ 또는 링크를 여기로 보내 주세요. 신고를 팀에 등록했습니다."
+    ),
+    "faq_golpe_jtm": (
+        "신고해 주셔서 감사합니다 — 그것은 사기입니다: 유일한 공식 채널은 "
+        "공식 웹사이트 https://jontattomasso.com/와 판매 봇 @Jontattomasso_bot입니다. 그 외에는 절대 결제하지 마세요. 가능하시면 가짜 "
+        "프로필의 @ 또는 링크를 여기로 보내 주세요. 신고를 팀에 등록했습니다."
+    ),
+    "faq_vazamento_jtm": (
+        "신고해 주셔서 감사합니다. VIP 콘텐츠는 구독자 전용이며 공유는 "
+        "금지되어 있습니다 — 유출한 사람은 제거됩니다. 보신 링크나 @를 보내 주세요. "
+        "신고를 팀에 등록했습니다."
+    ),
+    "faq_sinal_lh": (
+        "예약을 위해 스튜디오는 Pix로 R$ 30,00부터 시작하는 보증금을 요청합니다 — 나머지는 "
+        "당일 스튜디오에서 결제합니다. 공식 Pix 키는 예약 절차 안에서만 표시됩니다"
+        "(여기서는 절대 표시되지 않습니다). 예약을 완료하려면 "
+        "{label}: {url}로 연락하세요"
+    ),
+    "faq_preco_jtm": (
+        "VIP 요금제는 다음과 같습니다: {plans} (BRL도 가능: {alt}). "
+        "구독하려면 공식 판매 봇 {bot}을 사용하세요 — 결제와 그룹 접근이 거기서 이루어집니다."
+    ),
+    "faq_vip_jtm": (
+        "VIP는 Jonathan의 전용 Telegram 그룹으로, 그의 전체 동영상과 사진이 있습니다"
+        " — 무료 프로필에는 올라가지 않는 콘텐츠입니다. "
+        "요금제: {plans}. 구독은 판매 봇 {bot}을 통해 하세요."
+    ),
+    "faq_horarios_lh": (
+        "영업시간은 다음과 같습니다: 월요일부터 금요일 9:00부터 19:00까지, 토요일 9:00부터 15:00까지. "
+        "일요일은 휴무입니다. 서비스는 예약제로만 운영됩니다 — 시간을 선택하세요 "
+        "예약 시스템에서: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "공식 카탈로그의 일부 가격: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "모든 테크닉이 포함된 전체 목록은 https://www.loshombres.com.br/tabela.html에 있습니다"
+    ),
+    "faq_identidade_lh": (
+        "저는 Los Hombres의 가상 비서입니다 — 스튜디오의 "
+        "공식 정보로 24시간 답변하는 봇입니다. 저는 Jonathan이 아닙니다. 팀과 이야기하려면 "
+        "{label}: {url}을(를) 사용하세요 (영업시간: "
+        "월–금 9:00–19:00, 토 9:00–15:00)."
+    ),
+    "faq_identidade_jtm": (
+        "저는 Jontattomasso 브랜드의 가상 비서입니다 — 24시간 답변하는 봇입니다. "
+        "저는 Jonathan이 아니며 그는 여기서 직접 답변하지 않습니다. 구독 및 "
+        "VIP 접근은 판매 봇 {bot}을 통해 이루어지며, 공식 웹사이트는 https://jontattomasso.com/입니다."
+    ),
+    "media_lh_photo": (
+        "파일을 받았습니다. 보증금/결제 영수증이라면 "
+        "{label}: {url}을(를) 통해서도 보내 주세요 — 스튜디오가 거기서 확인합니다. "
+        "다른 것이라면 필요한 것을 텍스트로 알려 주세요."
+    ),
+    "media_lh_audio": (
+        "오디오를 받았지만, 여기서 아직 음성 메시지를 들을 수 없습니다. "
+        "텍스트로 입력해 주시겠어요? 급하시면 스튜디오 WhatsApp은 {url}입니다."
+    ),
+    "media_lh_video": (
+        "동영상을 받았지만, 여기서 동영상을 볼 수 없습니다. 필요한 것을 "
+        "텍스트로 알려 주세요 — 또는 WhatsApp으로 스튜디오에 연락하세요: {url}."
+    ),
+    "media_lh_sticker": "받았습니다! 어떻게 도와드릴지 텍스트로 알려 주세요: 테크닉, 가격, 지점 또는 예약.",
+    "media_lh_generic": "메시지를 받았습니다. 어떻게 도와드릴지 텍스트로 알려 주세요.",
+    "media_jtm_photo": (
+        "이미지를 받았습니다. 결제 또는 접근 오류의 스크린샷이라면 "
+        "무슨 일이 있었는지 텍스트로 설명해 주세요. 구독 지원은 공식 봇 "
+        "{bot}에 있습니다 — 거기서 \"Já sou assinante\" 버튼을 사용하세요."
+    ),
+    "media_jtm_audio": (
+        "오디오를 받았지만, 여기서 아직 음성 메시지를 들을 수 없습니다. "
+        "필요한 것을 텍스트로 입력해 주시겠어요?"
+    ),
+    "media_jtm_video": (
+        "동영상을 받았지만, 여기서 동영상을 보거나 보낼 수 없습니다. "
+        "Jonathan의 공식 콘텐츠는 VIP, OnlyFans 및 Privacy에 있습니다 — "
+        "링크는 웹사이트 https://jontattomasso.com/에 있습니다."
+    ),
+    "media_jtm_sticker": "받았습니다! 어떻게 도와드릴지 텍스트로 알려 주세요: VIP, 무료 콘텐츠, 타투 또는 기타 프로젝트.",
+    "media_jtm_generic": "메시지를 받았습니다. 어떻게 도와드릴지 텍스트로 알려 주세요.",
+    "ai_fallback_lh": (
+        "방금 오류가 발생해서 제대로 답변하지 못했습니다. "
+        "{label}을(를) 통해 연락하시면 바로 도와드립니다: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "방금 오류가 발생해서 제대로 답변하지 못했습니다. "
+        "잠시 후 다시 시도해 주세요 — 공식 웹사이트는 https://jontattomasso.com/입니다"
+    ),
+    "empty_text": "질문을 텍스트로 보내 주시면 도와드리겠습니다.",
+    "agenda_header": "{unit}의 경우, 일정에 가장 잘 맞는 날짜는 다음과 같습니다 (제안일 뿐입니다 — 스튜디오가 확정합니다):",
+    "agenda_line": "{marker} {date} — {units}의 날 ({note})",
+    "agenda_note_none": "공유 일정에 등록된 예약이 없습니다",
+    "agenda_note_busy": "일정에 이미 있습니다: {titles}",
+    "agenda_no_units": "정의된 서비스가 없습니다",
+    "agenda_close": "\n시간을 확정하려면 공식 예약 시스템을 사용하세요: https://www.loshombres.com.br/agendar — 또는 {label}: {url}",
+}
+
+_ZH: dict[str, str] = {
+    "lang_chosen": "✅ 好的！从现在起，我将用{name}为您服务。如需更改语言，只需发送 /idioma。",
+    "start_lh": (
+        "您好！欢迎来到 Los Hombres。我可以为您提供技术、价格、"
+        "门店（Savassi 和 Betim）以及预约方面的帮助。有什么可以帮您的？\n\n"
+        "我全天 24 小时在线。工作室团队在营业时间内通过 WhatsApp 回复："
+        "周一至周五 9:00–19:00；周六 9:00–15:00。"
+    ),
+    "start_jtm": (
+        "您好！我是 Jontattomasso 的虚拟助手。我可以回答有关"
+        "VIP 订阅、内容和纹身的问题。有什么可以帮您的？\n\n"
+        "我全天 24 小时在线——但我不是 Jonathan 本人在回复。订阅和"
+        "VIP 访问通过销售机器人 @Jontattomasso_bot 办理。"
+    ),
+    "help_lh": (
+        "我可以在以下方面为您提供帮助：\n"
+        "• 技术和价格 — 官方价目表和每种技术的链接\n"
+        "• 哪种技术适合您 — https://www.loshombres.com.br/quiz.html 上的测试\n"
+        "• 预约 — 时间和门店（Savassi 和 Betim）\n"
+        "• 偏好/病史表 — 您所选技术的链接，使用您的语言\n"
+        "• 现金返还和推荐 — 规则和客户区\n"
+        "• 与工作室联系 — WhatsApp (31) 98324-4713，周一至周五 9:00–19:00，周六 9:00–15:00\n"
+        "只需将您的问题以文字形式发送给我。"
+    ),
+    "help_jtm": (
+        "我可以在以下方面为您提供帮助：\n"
+        "• VIP 套餐和内容 — 询问我价格或群组里有什么\n"
+        "• 免费内容和预览 — 官方频道和免费个人资料\n"
+        "• OnlyFans、Privacy、X 和 Bluesky — 官方链接\n"
+        "• 纹身 (Tauroo) — 报价仅通过工作室 WhatsApp (31) 99126-6270\n"
+        "• 摄影 (Dionisio Fotografia) — 拍摄、生日和婚礼\n"
+        "• 按摩 (Los Hombres) — 机器人 @LosHombresIA_bot 或 WhatsApp (31) 98324-4713\n"
+        "• 与 Jonathan 拍摄、课程和合作 — 通过官方网站\n"
+        "• 订阅支持（已付款但无法访问、访问问题、退款） — @Jontattomasso_bot\n"
+        "官方网站：https://jontattomasso.com/"
+    ),
+    "handoff_generic": "这由官方渠道处理：{target}。还有什么可以帮您的吗？",
+    "handoff_support": (
+        "这是您的订阅支持 — 官方机器人负责处理："
+        "{label}: {url}。在那里，请使用 \"Já sou assinante\" 按钮，如果有的话，请发送付款收据。"
+        "还有什么可以帮您的吗？"
+    ),
+    "handoff_hours_note": " 团队在营业时间内通过 WhatsApp 回复：周一至周五 9:00–19:00；周六 9:00–15:00。",
+    "faq_18_lh": (
+        "Los Hombres 的服务仅限成年人（18 岁以上）。"
+        "如果您未满 18 岁，我无法在此为您提供帮助。"
+    ),
+    "faq_18_jtm": (
+        "Jontattomasso 的内容和订阅仅限成年人（18 岁以上）。"
+        "如果您未满 18 岁，我无法在此为您提供帮助。"
+    ),
+    "faq_limite_lh": (
+        "Los Hombres 是一家按摩工作室：我们使用目录中的技术，"
+        "并在每次服务前约定接触区域和界限。这不是陪护服务，也不包括性服务。"
+        "如需查看技术，官方列表为 https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "线下见面不属于 Jontattomasso 提供的服务。他的内容在线上"
+        "（Telegram 上的 VIP、OnlyFans 和 Privacy）。线下服务来自他的品牌——"
+        "纹身 (Tauroo Tattoo)、摄影 (Dionisio Fotografia) 和按摩 (Los Hombres)——"
+        "每个都通过其官方渠道提供。"
+    ),
+    "faq_emergencia_lh": (
+        "很抱歉您正在经历这些。如果症状严重或"
+        "持续存在，请立即就医或前往急诊室 (SAMU: 192)——"
+        "不要在这里等待回复。同时请通过 "
+        "{label}: {url} 通知工作室，以便他们跟进您的情况。"
+        "我已将您的消息登记给团队。"
+    ),
+    "faq_golpe_lh": (
+        "感谢您的举报——这是诈骗：唯一的官方渠道是"
+        "官方网站 https://www.loshombres.com.br/ 和工作室 WhatsApp ({url})。切勿在这些渠道之外付款。如果可以，请将假冒"
+        "资料的 @ 或链接发送给我。我已将您的举报登记给团队。"
+    ),
+    "faq_golpe_jtm": (
+        "感谢您的举报——这是诈骗：唯一的官方渠道是"
+        "官方网站 https://jontattomasso.com/ 和销售机器人 @Jontattomasso_bot。切勿在这些渠道之外付款。如果可以，请将假冒"
+        "资料的 @ 或链接发送给我。我已将您的举报登记给团队。"
+    ),
+    "faq_vazamento_jtm": (
+        "感谢您的举报。VIP 内容仅供订阅者专享，禁止分享"
+        "——泄露者将被移除。请将您看到的链接或 @ 发送给我。"
+        "我已将举报登记给团队。"
+    ),
+    "faq_sinal_lh": (
+        "预订时，工作室要求通过 Pix 支付 R$ 30,00 起的定金——其余款项"
+        "在当天于工作室支付。官方 Pix 密钥仅在预订流程内显示"
+        "（绝不会在这里显示）。如需完成预订，请联系 "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "VIP 套餐为：{plans}（也可用 BRL：{alt}）。"
+        "如需订阅，请使用官方销售机器人 {bot}——付款和群组访问都在那里完成。"
+    ),
+    "faq_vip_jtm": (
+        "VIP 是 Jonathan 的专属 Telegram 群组，包含他的完整视频和照片"
+        "——这些内容不会发布到免费个人资料上。"
+        "套餐：{plans}。订阅请通过销售机器人 {bot}。"
+    ),
+    "faq_horarios_lh": (
+        "我们的营业时间是：周一至周五 9:00 至 19:00；周六 9:00 至 15:00。"
+        "周日休息。服务仅限预约——请选择您的时间"
+        "在预订系统中：https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "官方目录中的部分价格：Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400。"
+        "包含所有技术的完整列表位于 https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "我是 Los Hombres 的虚拟助手——一个全天 24 小时用"
+        "工作室官方信息回复的机器人。我不是 Jonathan。如需与团队联系，"
+        "请使用 {label}: {url}（营业时间："
+        "周一至周五 9:00–19:00，周六 9:00–15:00）。"
+    ),
+    "faq_identidade_jtm": (
+        "我是 Jontattomasso 品牌的虚拟助手——一个全天 24 小时回复的机器人。"
+        "我不是 Jonathan，他不会在这里亲自回复。订阅和"
+        "VIP 访问通过销售机器人 {bot}；官方网站是 https://jontattomasso.com/。"
+    ),
+    "media_lh_photo": (
+        "我已收到您的文件。如果这是定金/付款收据，也请通过 "
+        "{label}: {url} 发送——工作室会在那里确认。"
+        "如果是其他内容，请以文字告诉我您需要什么。"
+    ),
+    "media_lh_audio": (
+        "我已收到您的语音，但我在这里还无法收听语音消息。"
+        "您可以打字吗？如果紧急，工作室的 WhatsApp 是 {url}。"
+    ),
+    "media_lh_video": (
+        "我已收到您的视频，但我在这里无法观看视频。请以"
+        "文字告诉我您需要什么——或通过 WhatsApp 联系工作室：{url}。"
+    ),
+    "media_lh_sticker": "收到了！请以文字告诉我如何帮助您：技术、价格、门店或预约。",
+    "media_lh_generic": "我已收到您的消息。请以文字告诉我如何帮助您。",
+    "media_jtm_photo": (
+        "我已收到您的图片。如果这是付款或访问错误的截图，"
+        "请以文字描述发生了什么。订阅支持在官方机器人 "
+        "{bot}——在那里，请使用 \"Já sou assinante\" 按钮。"
+    ),
+    "media_jtm_audio": (
+        "我已收到您的语音，但我在这里还无法收听语音消息。"
+        "您可以打字说明您需要什么吗？"
+    ),
+    "media_jtm_video": (
+        "我已收到您的视频，但我在这里无法观看或发送视频。"
+        "Jonathan 的官方内容在 VIP、OnlyFans 和 Privacy 上——"
+        "链接在网站 https://jontattomasso.com/ 上。"
+    ),
+    "media_jtm_sticker": "收到了！请以文字告诉我如何帮助您：VIP、免费内容、纹身或其他项目。",
+    "media_jtm_generic": "我已收到您的消息。请以文字告诉我如何帮助您。",
+    "ai_fallback_lh": (
+        "我刚刚遇到故障，无法正确回复。"
+        "请通过 {label} 联系，他们会立即帮助您：{url}"
+    ),
+    "ai_fallback_jtm": (
+        "我刚刚遇到故障，无法正确回复。"
+        "请稍后再试——官方网站是 https://jontattomasso.com/"
+    ),
+    "empty_text": "请将您的问题以文字形式发送给我，我会帮助您。",
+    "agenda_header": "对于 {unit}，与日程最匹配的日期是（仅为建议——由工作室确认）：",
+    "agenda_line": "{marker} {date} — {units} 的日子（{note}）",
+    "agenda_note_none": "共享日历中没有登记的预约",
+    "agenda_note_busy": "日历中已有：{titles}",
+    "agenda_no_units": "未定义服务",
+    "agenda_close": "\n如需锁定时间，请使用官方预订系统：https://www.loshombres.com.br/agendar — 或 {label}: {url}",
+}
+
+_BN: dict[str, str] = {
+    "lang_chosen": "✅ চমৎকার! এখন থেকে আমি আপনাকে {name} ভাষায় সাহায্য করব। ভাষা পরিবর্তন করতে শুধু /idioma পাঠান।",
+    "start_lh": (
+        "হ্যালো! Los Hombres-এ স্বাগতম। আমি কৌশল, মূল্য, "
+        "অবস্থান (Savassi এবং Betim) এবং বুকিংয়ে সাহায্য করতে পারি। কীভাবে সাহায্য করতে পারি?\n\n"
+        "আমি এখানে 24 ঘণ্টা আছি। স্টুডিও টিম খোলার সময়ে WhatsApp-এ উত্তর দেয়: "
+        "সোম–শুক্র, সকাল 9টা–সন্ধ্যা 7টা; শনি, সকাল 9টা–বিকেল 3টে।"
+    ),
+    "start_jtm": (
+        "হ্যালো! আমি Jontattomasso-এর ভার্চুয়াল সহকারী। আমি "
+        "VIP সাবস্ক্রিপশন, কন্টেন্ট এবং ট্যাটু সম্পর্কে প্রশ্নের উত্তর দিতে পারি। কীভাবে সাহায্য করতে পারি?\n\n"
+        "আমি এখানে 24 ঘণ্টা আছি — কিন্তু আমি Jonathan নই যিনি ব্যক্তিগতভাবে উত্তর দেন। সাবস্ক্রিপশন এবং "
+        "VIP অ্যাক্সেস বিক্রয় বট @Jontattomasso_bot-এর মাধ্যমে হয়।"
+    ),
+    "help_lh": (
+        "আমি আপনাকে সাহায্য করতে পারি:\n"
+        "• কৌশল এবং মূল্য — অফিসিয়াল মূল্য তালিকা এবং প্রতিটি কৌশলের লিঙ্ক\n"
+        "• কোন কৌশলটি আপনার জন্য উপযুক্ত — https://www.loshombres.com.br/quiz.html-এ কুইজ\n"
+        "• বুকিং — সময় এবং অবস্থান (Savassi এবং Betim)\n"
+        "• পছন্দ/অ্যানামনেসিস ফর্ম — আপনার কৌশলের লিঙ্ক, আপনার ভাষায়\n"
+        "• ক্যাশব্যাক এবং রেফারেল — নিয়ম এবং ক্লায়েন্ট এরিয়া\n"
+        "• স্টুডিওর সাথে কথা বলুন — WhatsApp (31) 98324-4713, সোম থেকে শুক্র সকাল 9টা–সন্ধ্যা 7টা এবং শনি সকাল 9টা–বিকেল 3টে\n"
+        "শুধু আপনার প্রশ্নটি টেক্সটে পাঠান।"
+    ),
+    "help_jtm": (
+        "আমি আপনাকে সাহায্য করতে পারি:\n"
+        "• VIP প্ল্যান এবং কন্টেন্ট — আমাকে মূল্য জিজ্ঞাসা করুন বা গ্রুপে কী আছে\n"
+        "• বিনামূল্যে কন্টেন্ট এবং প্রিভিউ — অফিসিয়াল চ্যানেল এবং বিনামূল্যে প্রোফাইল\n"
+        "• OnlyFans, Privacy, X এবং Bluesky — অফিসিয়াল লিঙ্ক\n"
+        "• ট্যাটু (Tauroo) — কোট শুধুমাত্র স্টুডিও WhatsApp (31) 99126-6270 এর মাধ্যমে\n"
+        "• ফটোগ্রাফি (Dionisio Fotografia) — শুট, জন্মদিন এবং বিবাহ\n"
+        "• ম্যাসাজ (Los Hombres) — বট @LosHombresIA_bot অথবা WhatsApp (31) 98324-4713\n"
+        "• Jonathan-এর সাথে রেকর্ডিং, কোর্স এবং পার্টনারশিপ — অফিসিয়াল ওয়েবসাইটের মাধ্যমে\n"
+        "• সাবস্ক্রিপশন সাপোর্ট (পেমেন্ট করেছি কিন্তু অ্যাক্সেস নেই, অ্যাক্সেস, রিফান্ড) — @Jontattomasso_bot\n"
+        "অফিসিয়াল ওয়েবসাইট: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "এটি অফিসিয়াল চ্যানেল পরিচালনা করে: {target}। আমি কি আপনাকে অন্য কিছুতে সাহায্য করতে পারি?",
+    "handoff_support": (
+        "এটি আপনার সাবস্ক্রিপশনের জন্য সাপোর্ট — অফিসিয়াল বট এটি পরিচালনা করে: "
+        "{label}: {url}। সেখানে, \"Já sou assinante\" বোতামটি ব্যবহার করুন এবং, যদি থাকে, পেমেন্টের রসিদ পাঠান। "
+        "আমি কি আপনাকে অন্য কিছুতে সাহায্য করতে পারি?"
+    ),
+    "handoff_hours_note": " টিম খোলার সময়ে WhatsApp-এ উত্তর দেয়: সোম–শুক্র, সকাল 9টা–সন্ধ্যা 7টা; শনি, সকাল 9টা–বিকেল 3টে।",
+    "faq_18_lh": (
+        "Los Hombres-এর সেবা শুধুমাত্র প্রাপ্তবয়স্কদের জন্য (18+)। "
+        "আপনার বয়স 18 বছরের কম হলে, আমি এখানে আপনাকে সাহায্য করতে পারব না।"
+    ),
+    "faq_18_jtm": (
+        "Jontattomasso-এর কন্টেন্ট এবং সাবস্ক্রিপশন শুধুমাত্র প্রাপ্তবয়স্কদের জন্য (18+)। "
+        "আপনার বয়স 18 বছরের কম হলে, আমি এখানে আপনাকে সাহায্য করতে পারব না।"
+    ),
+    "faq_limite_lh": (
+        "Los Hombres একটি ম্যাসাজ স্টুডিও: আমরা ক্যাটালগের কৌশলগুলি নিয়ে কাজ করি, "
+        "প্রতিটি সেশনের আগে সম্মত স্পর্শের ক্ষেত্র এবং সীমা সহ। এটি কোনো এসকর্ট সেবা নয় এবং এতে যৌনতা অন্তর্ভুক্ত নয়। "
+        "কৌশলগুলি দেখতে, অফিসিয়াল তালিকা হল https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "ব্যক্তিগত সাক্ষাৎ Jontattomasso যা অফার করেন তার অংশ নয়। তার কন্টেন্ট অনলাইনে রয়েছে "
+        "(Telegram-এ VIP, OnlyFans এবং Privacy)। ব্যক্তিগত সেবাগুলি তার ব্র্যান্ডগুলির — "
+        "ট্যাটু (Tauroo Tattoo), ফটোগ্রাফি (Dionisio Fotografia) এবং ম্যাসাজ (Los Hombres) — "
+        "প্রতিটি তার অফিসিয়াল চ্যানেলের মাধ্যমে।"
+    ),
+    "faq_emergencia_lh": (
+        "আপনি যা অতিক্রম করছেন তার জন্য আমি দুঃখিত। যদি লক্ষণগুলি শক্তিশালী হয় বা "
+        "অব্যাহত থাকে, এখনই চিকিৎসা সহায়তা নিন বা জরুরি বিভাগে যান (SAMU: 192) — "
+        "এখানে উত্তরের জন্য অপেক্ষা করবেন না। স্টুডিওকেও জানান "
+        "{label}: {url} এর মাধ্যমে যাতে তারা আপনার কেসটি অনুসরণ করতে পারে। "
+        "আমি ইতিমধ্যে আপনার বার্তা টিমের কাছে নথিভুক্ত করেছি।"
+    ),
+    "faq_golpe_lh": (
+        "রিপোর্ট করার জন্য ধন্যবাদ — এটি একটি প্রতারণা: একমাত্র অফিসিয়াল চ্যানেল হল "
+        "অফিসিয়াল ওয়েবসাইট https://www.loshombres.com.br/ এবং স্টুডিও WhatsApp ({url})। এগুলির বাইরে কখনও কিছু পরিশোধ করবেন না। যদি পারেন, আমাকে এখানে ভুয়া "
+        "প্রোফাইলের @ বা লিঙ্ক পাঠান। আমি আপনার রিপোর্ট টিমের কাছে নথিভুক্ত করেছি।"
+    ),
+    "faq_golpe_jtm": (
+        "রিপোর্ট করার জন্য ধন্যবাদ — এটি একটি প্রতারণা: একমাত্র অফিসিয়াল চ্যানেল হল "
+        "অফিসিয়াল ওয়েবসাইট https://jontattomasso.com/ এবং বিক্রয় বট @Jontattomasso_bot। এগুলির বাইরে কখনও কিছু পরিশোধ করবেন না। যদি পারেন, আমাকে এখানে ভুয়া "
+        "প্রোফাইলের @ বা লিঙ্ক পাঠান। আমি আপনার রিপোর্ট টিমের কাছে নথিভুক্ত করেছি।"
+    ),
+    "faq_vazamento_jtm": (
+        "রিপোর্ট করার জন্য ধন্যবাদ। VIP কন্টেন্ট শুধুমাত্র সাবস্ক্রাইবারদের জন্য এবং শেয়ার করা "
+        "নিষিদ্ধ — যারা ফাঁস করে তাদের সরিয়ে দেওয়া হয়। অনুগ্রহ করে আমাকে লিঙ্ক বা @ পাঠান যেখানে আপনি এটি দেখেছেন। "
+        "আমি রিপোর্টটি টিমের কাছে নথিভুক্ত করেছি।"
+    ),
+    "faq_sinal_lh": (
+        "বুক করতে, স্টুডিও Pix-এর মাধ্যমে R$ 30,00 থেকে শুরু করে একটি আমানত চায় — বাকি অংশ "
+        "সেদিনই, স্টুডিওতে পরিশোধ করা হয়। অফিসিয়াল Pix কী শুধুমাত্র বুকিং প্রক্রিয়ার ভিতরে প্রদর্শিত হয় "
+        "(এখানে কখনও নয়)। আপনার বুকিং সম্পূর্ণ করতে, যোগাযোগ করুন "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "VIP প্ল্যানগুলি হল: {plans} (BRL-তেও উপলব্ধ: {alt})। "
+        "সাবস্ক্রাইব করতে, অফিসিয়াল বিক্রয় বট {bot} ব্যবহার করুন — পেমেন্ট এবং গ্রুপ অ্যাক্সেস সেখানে হয়।"
+    ),
+    "faq_vip_jtm": (
+        "VIP হল Jonathan-এর এক্সক্লুসিভ Telegram গ্রুপ, তার সম্পূর্ণ ভিডিও এবং ফটো সহ "
+        "— যে কন্টেন্ট বিনামূল্যে প্রোফাইলে যায় না। "
+        "প্ল্যান: {plans}। সাবস্ক্রাইব করতে, বিক্রয় বট {bot}-এর মাধ্যমে।"
+    ),
+    "faq_horarios_lh": (
+        "আমাদের খোলার সময় হল: সোমবার থেকে শুক্রবার, সকাল 9টা থেকে সন্ধ্যা 7টা; শনিবার, সকাল 9টা থেকে বিকেল 3টে। "
+        "রবিবার আমরা বন্ধ থাকি। সেবা শুধুমাত্র অ্যাপয়েন্টমেন্টের মাধ্যমে — আপনার সময় বেছে নিন "
+        "বুকিং সিস্টেমে: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "অফিসিয়াল ক্যাটালগ থেকে কিছু মূল্য: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400। "
+        "সমস্ত কৌশল সহ সম্পূর্ণ তালিকা https://www.loshombres.com.br/tabela.html-এ রয়েছে"
+    ),
+    "faq_identidade_lh": (
+        "আমি Los Hombres-এর ভার্চুয়াল সহকারী — একটি বট যা স্টুডিওর "
+        "অফিসিয়াল তথ্য দিয়ে 24 ঘণ্টা উত্তর দেয়। আমি Jonathan নই। টিমের সাথে কথা বলতে, "
+        "{label}: {url} ব্যবহার করুন (খোলার সময়: "
+        "সোম–শুক্র সকাল 9টা–সন্ধ্যা 7টা, শনি সকাল 9টা–বিকেল 3টে)।"
+    ),
+    "faq_identidade_jtm": (
+        "আমি Jontattomasso ব্র্যান্ডের ভার্চুয়াল সহকারী — একটি বট যা 24 ঘণ্টা উত্তর দেয়। "
+        "আমি Jonathan নই এবং তিনি এখানে ব্যক্তিগতভাবে উত্তর দেন না। সাবস্ক্রিপশন এবং "
+        "VIP অ্যাক্সেস বিক্রয় বট {bot}-এর মাধ্যমে; অফিসিয়াল ওয়েবসাইট হল https://jontattomasso.com/।"
+    ),
+    "media_lh_photo": (
+        "আমি আপনার ফাইল পেয়েছি। যদি এটি আমানত/পেমেন্টের রসিদ হয়, অনুগ্রহ করে এটিও পাঠান "
+        "{label}: {url} এর মাধ্যমে — সেখানে স্টুডিও এটি নিশ্চিত করে। "
+        "যদি এটি অন্য কিছু হয়, আমাকে টেক্সটে বলুন আপনার কী প্রয়োজন।"
+    ),
+    "media_lh_audio": (
+        "আমি আপনার অডিও পেয়েছি, কিন্তু আমি এখনও এখানে অডিও শুনতে পারি না। "
+        "আপনি কি এটি টাইপ করতে পারেন? যদি জরুরি হয়, স্টুডিও WhatsApp হল {url}।"
+    ),
+    "media_lh_video": (
+        "আমি আপনার ভিডিও পেয়েছি, কিন্তু আমি এখানে ভিডিও দেখতে পারি না। আমাকে "
+        "টেক্সটে বলুন আপনার কী প্রয়োজন — অথবা WhatsApp-এ স্টুডিওর সাথে যোগাযোগ করুন: {url}।"
+    ),
+    "media_lh_sticker": "পেয়েছি! আমাকে টেক্সটে বলুন কীভাবে সাহায্য করতে পারি: কৌশল, মূল্য, অবস্থান বা বুকিং।",
+    "media_lh_generic": "আমি আপনার বার্তা পেয়েছি। আমাকে টেক্সটে বলুন কীভাবে সাহায্য করতে পারি।",
+    "media_jtm_photo": (
+        "আমি আপনার ছবি পেয়েছি। যদি এটি পেমেন্ট বা অ্যাক্সেস ত্রুটির স্ক্রিনশট হয়, "
+        "অনুগ্রহ করে টেক্সটে বর্ণনা করুন কী ঘটেছে। সাবস্ক্রিপশন সাপোর্ট অফিসিয়াল বটে রয়েছে "
+        "{bot} — সেখানে, \"Já sou assinante\" বোতামটি ব্যবহার করুন।"
+    ),
+    "media_jtm_audio": (
+        "আমি আপনার অডিও পেয়েছি, কিন্তু আমি এখনও এখানে অডিও শুনতে পারি না। "
+        "আপনি কি টাইপ করতে পারেন আপনার কী প্রয়োজন?"
+    ),
+    "media_jtm_video": (
+        "আমি আপনার ভিডিও পেয়েছি, কিন্তু আমি এখানে ভিডিও দেখতে বা পাঠাতে পারি না। "
+        "Jonathan-এর অফিসিয়াল কন্টেন্ট VIP, OnlyFans এবং Privacy-তে রয়েছে — "
+        "ওয়েবসাইট https://jontattomasso.com/-এ লিঙ্ক রয়েছে।"
+    ),
+    "media_jtm_sticker": "পেয়েছি! আমাকে টেক্সটে বলুন কীভাবে সাহায্য করতে পারি: VIP, বিনামূল্যে কন্টেন্ট, ট্যাটু বা অন্যান্য প্রকল্প।",
+    "media_jtm_generic": "আমি আপনার বার্তা পেয়েছি। আমাকে টেক্সটে বলুন কীভাবে সাহায্য করতে পারি।",
+    "ai_fallback_lh": (
+        "আমার এইমাত্র একটি ত্রুটি হয়েছে এবং আমি সঠিকভাবে উত্তর দিতে পারিনি। "
+        "{label} এর মাধ্যমে যোগাযোগ করুন এবং তারা আপনাকে সঙ্গে সঙ্গে সাহায্য করবে: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "আমার এইমাত্র একটি ত্রুটি হয়েছে এবং আমি সঠিকভাবে উত্তর দিতে পারিনি। "
+        "কিছুক্ষণ পরে আবার চেষ্টা করুন — এবং অফিসিয়াল ওয়েবসাইট হল https://jontattomasso.com/"
+    ),
+    "empty_text": "অনুগ্রহ করে আপনার প্রশ্নটি টেক্সটে পাঠান এবং আমি আপনাকে সাহায্য করব।",
+    "agenda_header": "{unit}-এর জন্য, এজেন্ডার সাথে সবচেয়ে ভালো মেলে এমন তারিখগুলি হল (শুধুমাত্র পরামর্শ — স্টুডিও নিশ্চিত করে):",
+    "agenda_line": "{marker} {date} — {units}-এর দিন ({note})",
+    "agenda_note_none": "শেয়ার করা এজেন্ডায় কোনো অ্যাপয়েন্টমেন্ট নথিভুক্ত নেই",
+    "agenda_note_busy": "এজেন্ডায় ইতিমধ্যে আছে: {titles}",
+    "agenda_no_units": "কোনো সেবা নির্ধারিত নেই",
+    "agenda_close": "\nসময়টি লক করতে, অফিসিয়াল বুকিং সিস্টেম ব্যবহার করুন: https://www.loshombres.com.br/agendar — অথবা {label}: {url}",
+}
+
+_UR: dict[str, str] = {
+    "lang_chosen": "✅ بہترین! اب سے میں آپ کی مدد {name} میں کروں گا۔ زبان تبدیل کرنے کے لیے بس /idioma بھیجیں۔",
+    "start_lh": (
+        "السلام علیکم! Los Hombres میں خوش آمدید۔ میں تکنیکوں، قیمتوں، "
+        "مقامات (Savassi اور Betim) اور بکنگ میں مدد کر سکتا ہوں۔ میں آپ کی کیا مدد کر سکتا ہوں؟\n\n"
+        "میں یہاں 24 گھنٹے موجود ہوں۔ اسٹوڈیو کی ٹیم اوقات کار میں WhatsApp پر جواب دیتی ہے: "
+        "پیر–جمعہ، صبح 9–شام 7؛ ہفتہ، صبح 9–سہ پہر 3۔"
+    ),
+    "start_jtm": (
+        "السلام علیکم! میں Jontattomasso کا ورچوئل اسسٹنٹ ہوں۔ میں "
+        "VIP سبسکرپشن، مواد اور ٹیٹو کے بارے میں سوالات کے جوابات دے سکتا ہوں۔ میں آپ کی کیا مدد کر سکتا ہوں؟\n\n"
+        "میں یہاں 24 گھنٹے موجود ہوں — لیکن میں Jonathan نہیں ہوں جو ذاتی طور پر جواب دے۔ سبسکرپشن اور "
+        "VIP رسائی سیلز بوٹ @Jontattomasso_bot کے ذریعے ہوتی ہے۔"
+    ),
+    "help_lh": (
+        "میں آپ کی ان میں مدد کر سکتا ہوں:\n"
+        "• تکنیکیں اور قیمتیں — سرکاری قیمت کی فہرست اور ہر تکنیک کے لنکس\n"
+        "• کون سی تکنیک آپ کے لیے موزوں ہے — https://www.loshombres.com.br/quiz.html پر کوئز\n"
+        "• بکنگ — اوقات اور مقامات (Savassi اور Betim)\n"
+        "• ترجیحات/anamnesis فارم — آپ کی تکنیک کا لنک، آپ کی زبان میں\n"
+        "• کیش بیک اور ریفرلز — قواعد اور کلائنٹ ایریا\n"
+        "• اسٹوڈیو سے بات کریں — WhatsApp (31) 98324-4713، پیر تا جمعہ صبح 9–شام 7 اور ہفتہ صبح 9–سہ پہر 3\n"
+        "بس اپنا سوال متن میں بھیجیں۔"
+    ),
+    "help_jtm": (
+        "میں آپ کی ان میں مدد کر سکتا ہوں:\n"
+        "• VIP منصوبے اور مواد — مجھ سے قیمت پوچھیں یا گروپ میں کیا ہے\n"
+        "• مفت مواد اور جھلکیاں — سرکاری چینل اور مفت پروفائلز\n"
+        "• OnlyFans، Privacy، X اور Bluesky — سرکاری لنکس\n"
+        "• ٹیٹو (Tauroo) — قیمتیں صرف اسٹوڈیو WhatsApp (31) 99126-6270 کے ذریعے\n"
+        "• فوٹوگرافی (Dionisio Fotografia) — شوٹس، سالگرہ اور شادیاں\n"
+        "• مساج (Los Hombres) — بوٹ @LosHombresIA_bot یا WhatsApp (31) 98324-4713\n"
+        "• Jonathan کے ساتھ ریکارڈنگ، کورس اور شراکت داری — سرکاری ویب سائٹ کے ذریعے\n"
+        "• سبسکرپشن سپورٹ (ادائیگی کی لیکن رسائی نہیں، رسائی، رقم کی واپسی) — @Jontattomasso_bot\n"
+        "سرکاری ویب سائٹ: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "اسے سرکاری چینل سنبھالتا ہے: {target}۔ کیا میں آپ کی کسی اور چیز میں مدد کر سکتا ہوں؟",
+    "handoff_support": (
+        "یہ آپ کی سبسکرپشن کے لیے سپورٹ ہے — سرکاری بوٹ اسے سنبھالتا ہے: "
+        "{label}: {url}۔ وہاں، \"Já sou assinante\" بٹن استعمال کریں اور، اگر موجود ہو، ادائیگی کی رسید بھیجیں۔ "
+        "کیا میں آپ کی کسی اور چیز میں مدد کر سکتا ہوں؟"
+    ),
+    "handoff_hours_note": " ٹیم اوقات کار میں WhatsApp پر جواب دیتی ہے: پیر–جمعہ، صبح 9–شام 7؛ ہفتہ، صبح 9–سہ پہر 3۔",
+    "faq_18_lh": (
+        "Los Hombres کی خدمات صرف بالغوں (18+) کے لیے ہیں۔ "
+        "اگر آپ کی عمر 18 سال سے کم ہے، تو میں یہاں آپ کی مدد نہیں کر سکتا۔"
+    ),
+    "faq_18_jtm": (
+        "Jontattomasso کا مواد اور سبسکرپشن صرف بالغوں (18+) کے لیے ہیں۔ "
+        "اگر آپ کی عمر 18 سال سے کم ہے، تو میں یہاں آپ کی مدد نہیں کر سکتا۔"
+    ),
+    "faq_limite_lh": (
+        "Los Hombres ایک مساج اسٹوڈیو ہے: ہم کیٹلاگ کی تکنیکوں کے ساتھ کام کرتے ہیں، "
+        "ہر سیشن سے پہلے طے شدہ لمس کے علاقوں اور حدود کے ساتھ۔ یہ ایسکارٹ سروس نہیں ہے اور اس میں جنسی عمل شامل نہیں ہے۔ "
+        "تکنیکیں دیکھنے کے لیے، سرکاری فہرست ہے https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "ذاتی ملاقاتیں Jontattomasso کی پیشکش کا حصہ نہیں ہیں۔ اس کا مواد آن لائن ہے "
+        "(Telegram پر VIP، OnlyFans اور Privacy)۔ ذاتی خدمات اس کے برانڈز کی ہیں — "
+        "ٹیٹو (Tauroo Tattoo)، فوٹوگرافی (Dionisio Fotografia) اور مساج (Los Hombres) — "
+        "ہر ایک اپنے سرکاری چینل کے ذریعے۔"
+    ),
+    "faq_emergencia_lh": (
+        "مجھے افسوس ہے کہ آپ اس سے گزر رہے ہیں۔ اگر علامات شدید ہیں یا "
+        "برقرار رہتی ہیں، تو ابھی طبی مدد حاصل کریں یا ایمرجنسی روم جائیں (SAMU: 192) — "
+        "یہاں جواب کا انتظار نہ کریں۔ اسٹوڈیو کو بھی مطلع کریں "
+        "{label}: {url} کے ذریعے تاکہ وہ آپ کے کیس کی پیروی کر سکیں۔ "
+        "میں نے آپ کا پیغام پہلے ہی ٹیم کے پاس درج کر دیا ہے۔"
+    ),
+    "faq_golpe_lh": (
+        "رپورٹ کرنے کا شکریہ — یہ ایک فراڈ ہے: واحد سرکاری چینلز ہیں "
+        "سرکاری ویب سائٹ https://www.loshombres.com.br/ اور اسٹوڈیو WhatsApp ({url})۔ ان کے باہر کبھی کچھ ادا نہ کریں۔ اگر ہو سکے، مجھے یہاں جعلی "
+        "پروفائل کا @ یا لنک بھیجیں۔ میں نے آپ کی رپورٹ ٹیم کے پاس درج کر دی ہے۔"
+    ),
+    "faq_golpe_jtm": (
+        "رپورٹ کرنے کا شکریہ — یہ ایک فراڈ ہے: واحد سرکاری چینلز ہیں "
+        "سرکاری ویب سائٹ https://jontattomasso.com/ اور سیلز بوٹ @Jontattomasso_bot۔ ان کے باہر کبھی کچھ ادا نہ کریں۔ اگر ہو سکے، مجھے یہاں جعلی "
+        "پروفائل کا @ یا لنک بھیجیں۔ میں نے آپ کی رپورٹ ٹیم کے پاس درج کر دی ہے۔"
+    ),
+    "faq_vazamento_jtm": (
+        "رپورٹ کرنے کا شکریہ۔ VIP مواد صرف سبسکرائبرز کے لیے مخصوص ہے اور شیئر کرنا "
+        "ممنوع ہے — لیک کرنے والوں کو ہٹا دیا جاتا ہے۔ براہ کرم مجھے وہ لنک یا @ بھیجیں جہاں آپ نے اسے دیکھا۔ "
+        "میں نے رپورٹ ٹیم کے پاس درج کر دی ہے۔"
+    ),
+    "faq_sinal_lh": (
+        "بکنگ کے لیے، اسٹوڈیو Pix کے ذریعے R$ 30,00 سے شروع ہونے والا ڈپازٹ مانگتا ہے — باقی "
+        "اسی دن، اسٹوڈیو میں ادا کیا جاتا ہے۔ سرکاری Pix کلید صرف بکنگ کے عمل کے اندر ظاہر ہوتی ہے "
+        "(یہاں کبھی نہیں)۔ اپنی بکنگ مکمل کرنے کے لیے، رابطہ کریں "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "VIP منصوبے ہیں: {plans} (BRL میں بھی دستیاب: {alt})۔ "
+        "سبسکرائب کرنے کے لیے، سرکاری سیلز بوٹ {bot} استعمال کریں — ادائیگی اور گروپ رسائی وہیں ہوتی ہے۔"
+    ),
+    "faq_vip_jtm": (
+        "VIP Jonathan کا خصوصی Telegram گروپ ہے، اس کی مکمل ویڈیوز اور تصاویر کے ساتھ "
+        "— وہ مواد جو مفت پروفائلز پر نہیں جاتا۔ "
+        "منصوبے: {plans}۔ سبسکرائب کرنے کے لیے، سیلز بوٹ {bot} کے ذریعے۔"
+    ),
+    "faq_horarios_lh": (
+        "ہمارے اوقات کار ہیں: پیر سے جمعہ، صبح 9 سے شام 7؛ ہفتہ، صبح 9 سے سہ پہر 3۔ "
+        "ہم اتوار کو بند رہتے ہیں۔ سروس صرف اپائنٹمنٹ سے ہے — اپنا وقت منتخب کریں "
+        "بکنگ سسٹم میں: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "سرکاری کیٹلاگ سے کچھ قیمتیں: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400۔ "
+        "مکمل فہرست، تمام تکنیکوں کے ساتھ، https://www.loshombres.com.br/tabela.html پر ہے"
+    ),
+    "faq_identidade_lh": (
+        "میں Los Hombres کا ورچوئل اسسٹنٹ ہوں — ایک بوٹ جو اسٹوڈیو کی "
+        "سرکاری معلومات کے ساتھ 24 گھنٹے جواب دیتا ہے۔ میں Jonathan نہیں ہوں۔ ٹیم سے بات کرنے کے لیے، "
+        "{label}: {url} استعمال کریں (اوقات کار: "
+        "پیر–جمعہ صبح 9–شام 7، ہفتہ صبح 9–سہ پہر 3)۔"
+    ),
+    "faq_identidade_jtm": (
+        "میں Jontattomasso برانڈ کا ورچوئل اسسٹنٹ ہوں — ایک بوٹ جو 24 گھنٹے جواب دیتا ہے۔ "
+        "میں Jonathan نہیں ہوں اور وہ یہاں ذاتی طور پر جواب نہیں دیتا۔ سبسکرپشن اور "
+        "VIP رسائی سیلز بوٹ {bot} کے ذریعے ہے؛ سرکاری ویب سائٹ https://jontattomasso.com/ ہے۔"
+    ),
+    "media_lh_photo": (
+        "مجھے آپ کی فائل موصول ہو گئی ہے۔ اگر یہ ڈپازٹ/ادائیگی کی رسید ہے، براہ کرم اسے بھی بھیجیں "
+        "{label}: {url} کے ذریعے — وہیں اسٹوڈیو اس کی تصدیق کرتا ہے۔ "
+        "اگر یہ کچھ اور ہے، مجھے متن میں بتائیں کہ آپ کو کیا چاہیے۔"
+    ),
+    "media_lh_audio": (
+        "مجھے آپ کا آڈیو موصول ہو گیا ہے، لیکن میں یہاں ابھی آڈیو نہیں سن سکتا۔ "
+        "کیا آپ اسے ٹائپ کر سکتے ہیں؟ اگر فوری ہے، تو اسٹوڈیو WhatsApp ہے {url}۔"
+    ),
+    "media_lh_video": (
+        "مجھے آپ کی ویڈیو موصول ہو گئی ہے، لیکن میں یہاں ویڈیوز نہیں دیکھ سکتا۔ مجھے "
+        "متن میں بتائیں کہ آپ کو کیا چاہیے — یا WhatsApp پر اسٹوڈیو سے رابطہ کریں: {url}۔"
+    ),
+    "media_lh_sticker": "موصول ہو گیا! مجھے متن میں بتائیں کہ میں کیسے مدد کر سکتا ہوں: تکنیکیں، قیمتیں، مقامات یا بکنگ۔",
+    "media_lh_generic": "مجھے آپ کا پیغام موصول ہو گیا ہے۔ مجھے متن میں بتائیں کہ میں کیسے مدد کر سکتا ہوں۔",
+    "media_jtm_photo": (
+        "مجھے آپ کی تصویر موصول ہو گئی ہے۔ اگر یہ ادائیگی یا رسائی کی خرابی کا اسکرین شاٹ ہے، "
+        "براہ کرم متن میں بیان کریں کہ کیا ہوا۔ سبسکرپشن سپورٹ سرکاری بوٹ پر ہے "
+        "{bot} — وہاں، \"Já sou assinante\" بٹن استعمال کریں۔"
+    ),
+    "media_jtm_audio": (
+        "مجھے آپ کا آڈیو موصول ہو گیا ہے، لیکن میں یہاں ابھی آڈیو نہیں سن سکتا۔ "
+        "کیا آپ ٹائپ کر سکتے ہیں کہ آپ کو کیا چاہیے؟"
+    ),
+    "media_jtm_video": (
+        "مجھے آپ کی ویڈیو موصول ہو گئی ہے، لیکن میں یہاں ویڈیوز نہ دیکھ سکتا ہوں نہ بھیج سکتا ہوں۔ "
+        "Jonathan کا سرکاری مواد VIP، OnlyFans اور Privacy پر ہے — "
+        "ویب سائٹ https://jontattomasso.com/ پر لنکس ہیں۔"
+    ),
+    "media_jtm_sticker": "موصول ہو گیا! مجھے متن میں بتائیں کہ میں کیسے مدد کر سکتا ہوں: VIP، مفت مواد، ٹیٹو یا دیگر منصوبے۔",
+    "media_jtm_generic": "مجھے آپ کا پیغام موصول ہو گیا ہے۔ مجھے متن میں بتائیں کہ میں کیسے مدد کر سکتا ہوں۔",
+    "ai_fallback_lh": (
+        "مجھے ابھی ایک خرابی ہوئی اور میں صحیح جواب نہیں دے سکا۔ "
+        "{label} کے ذریعے رابطہ کریں اور وہ فوراً آپ کی مدد کریں گے: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "مجھے ابھی ایک خرابی ہوئی اور میں صحیح جواب نہیں دے سکا۔ "
+        "کچھ دیر بعد دوبارہ کوشش کریں — اور سرکاری ویب سائٹ ہے https://jontattomasso.com/"
+    ),
+    "empty_text": "براہ کرم اپنا سوال متن میں بھیجیں اور میں آپ کی مدد کروں گا۔",
+    "agenda_header": "{unit} کے لیے، ایجنڈے سے بہترین میل کھانے والی تاریخیں ہیں (صرف تجویز — اسٹوڈیو تصدیق کرتا ہے):",
+    "agenda_line": "{marker} {date} — {units} کا دن ({note})",
+    "agenda_note_none": "مشترکہ ایجنڈے میں کوئی اپائنٹمنٹ درج نہیں",
+    "agenda_note_busy": "ایجنڈے میں پہلے سے ہے: {titles}",
+    "agenda_no_units": "کوئی سروس متعین نہیں",
+    "agenda_close": "\nوقت لاک کرنے کے لیے، سرکاری بکنگ سسٹم استعمال کریں: https://www.loshombres.com.br/agendar — یا {label}: {url}",
+}
+
+_VI: dict[str, str] = {
+    "lang_chosen": "✅ Hoàn hảo! Từ bây giờ tôi sẽ hỗ trợ bạn bằng {name}. Để đổi ngôn ngữ, chỉ cần gửi /idioma.",
+    "start_lh": (
+        "Xin chào! Chào mừng đến với Los Hombres. Tôi có thể giúp bạn về kỹ thuật, giá cả, "
+        "địa điểm (Savassi và Betim) và đặt lịch. Tôi có thể giúp gì cho bạn?\n\n"
+        "Tôi ở đây 24 giờ. Đội ngũ studio trả lời qua WhatsApp trong giờ làm việc: "
+        "Thứ 2–Thứ 6, 9h–19h; Thứ 7, 9h–15h."
+    ),
+    "start_jtm": (
+        "Xin chào! Tôi là trợ lý ảo của Jontattomasso. Tôi có thể trả lời các câu hỏi về "
+        "đăng ký VIP, nội dung và hình xăm. Tôi có thể giúp gì cho bạn?\n\n"
+        "Tôi ở đây 24 giờ — nhưng tôi không phải Jonathan trả lời cá nhân. Đăng ký và "
+        "quyền truy cập VIP thông qua bot bán hàng @Jontattomasso_bot."
+    ),
+    "help_lh": (
+        "Tôi có thể giúp bạn về:\n"
+        "• Kỹ thuật và giá — bảng giá chính thức và liên kết của từng kỹ thuật\n"
+        "• Kỹ thuật nào phù hợp với bạn — bài kiểm tra tại https://www.loshombres.com.br/quiz.html\n"
+        "• Đặt lịch — thời gian và địa điểm (Savassi và Betim)\n"
+        "• Biểu mẫu sở thích/hồ sơ sức khỏe — liên kết kỹ thuật của bạn, bằng ngôn ngữ của bạn\n"
+        "• Cashback và giới thiệu — quy tắc và Khu vực Khách hàng\n"
+        "• Nói chuyện với studio — WhatsApp (31) 98324-4713, Thứ 2 đến Thứ 6 9h–19h và Thứ 7 9h–15h\n"
+        "Chỉ cần gửi câu hỏi của bạn bằng văn bản."
+    ),
+    "help_jtm": (
+        "Tôi có thể giúp bạn về:\n"
+        "• Gói VIP và nội dung — hỏi tôi giá hoặc có gì trong nhóm\n"
+        "• Nội dung miễn phí và xem trước — kênh chính thức và hồ sơ miễn phí\n"
+        "• OnlyFans, Privacy, X và Bluesky — liên kết chính thức\n"
+        "• Hình xăm (Tauroo) — báo giá chỉ qua WhatsApp của studio (31) 99126-6270\n"
+        "• Nhiếp ảnh (Dionisio Fotografia) — chụp ảnh, sinh nhật và đám cưới\n"
+        "• Massage (Los Hombres) — bot @LosHombresIA_bot hoặc WhatsApp (31) 98324-4713\n"
+        "• Quay phim với Jonathan, khóa học và hợp tác — qua trang web chính thức\n"
+        "• Hỗ trợ đăng ký (đã thanh toán nhưng không có quyền truy cập, truy cập, hoàn tiền) — @Jontattomasso_bot\n"
+        "Trang web chính thức: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "Việc đó do kênh chính thức xử lý: {target}. Tôi có thể giúp gì khác cho bạn không?",
+    "handoff_support": (
+        "Đó là hỗ trợ cho đăng ký của bạn — bot chính thức xử lý việc đó: "
+        "{label}: {url}. Tại đó, hãy dùng nút \"Já sou assinante\" và, nếu có, gửi biên lai thanh toán. "
+        "Tôi có thể giúp gì khác cho bạn không?"
+    ),
+    "handoff_hours_note": " Đội ngũ trả lời qua WhatsApp trong giờ làm việc: Thứ 2–Thứ 6, 9h–19h; Thứ 7, 9h–15h.",
+    "faq_18_lh": (
+        "Dịch vụ của Los Hombres chỉ dành cho người lớn (18+). "
+        "Nếu bạn dưới 18 tuổi, tôi không thể hỗ trợ bạn ở đây."
+    ),
+    "faq_18_jtm": (
+        "Nội dung và đăng ký của Jontattomasso chỉ dành cho người lớn (18+). "
+        "Nếu bạn dưới 18 tuổi, tôi không thể hỗ trợ bạn ở đây."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres là một studio massage: chúng tôi làm việc với các kỹ thuật trong danh mục, "
+        "với các vùng tiếp xúc và giới hạn đã thỏa thuận trước mỗi buổi. Đây không phải dịch vụ hộ tống và không bao gồm tình dục. "
+        "Để xem các kỹ thuật, danh sách chính thức là https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "Gặp mặt trực tiếp không thuộc những gì Jontattomasso cung cấp. Nội dung của anh ấy ở trên mạng "
+        "(VIP trên Telegram, OnlyFans và Privacy). Các dịch vụ trực tiếp thuộc về các thương hiệu của anh ấy — "
+        "hình xăm (Tauroo Tattoo), nhiếp ảnh (Dionisio Fotografia) và massage (Los Hombres) — "
+        "mỗi dịch vụ qua kênh chính thức của nó."
+    ),
+    "faq_emergencia_lh": (
+        "Tôi rất tiếc vì bạn đang trải qua điều này. Nếu các triệu chứng mạnh hoặc "
+        "kéo dài, hãy tìm kiếm chăm sóc y tế hoặc đến phòng cấp cứu ngay bây giờ (SAMU: 192) — "
+        "đừng chờ trả lời ở đây. Cũng hãy thông báo cho studio qua "
+        "{label}: {url} để họ có thể theo dõi trường hợp của bạn. "
+        "Tôi đã ghi lại tin nhắn của bạn cho đội ngũ."
+    ),
+    "faq_golpe_lh": (
+        "Cảm ơn bạn đã báo cáo — đó là lừa đảo: các kênh chính thức duy nhất là "
+        "trang web chính thức https://www.loshombres.com.br/ và WhatsApp của studio ({url}). Đừng bao giờ thanh toán bất cứ thứ gì ngoài chúng. Nếu có thể, hãy gửi cho tôi @ hoặc liên kết của hồ sơ "
+        "giả mạo ở đây. Tôi đã ghi lại báo cáo của bạn cho đội ngũ."
+    ),
+    "faq_golpe_jtm": (
+        "Cảm ơn bạn đã báo cáo — đó là lừa đảo: các kênh chính thức duy nhất là "
+        "trang web chính thức https://jontattomasso.com/ và bot bán hàng @Jontattomasso_bot. Đừng bao giờ thanh toán bất cứ thứ gì ngoài chúng. Nếu có thể, hãy gửi cho tôi @ hoặc liên kết của hồ sơ "
+        "giả mạo ở đây. Tôi đã ghi lại báo cáo của bạn cho đội ngũ."
+    ),
+    "faq_vazamento_jtm": (
+        "Cảm ơn bạn đã báo cáo. Nội dung VIP chỉ dành riêng cho người đăng ký và việc chia sẻ "
+        "bị cấm — người rò rỉ sẽ bị loại bỏ. Vui lòng gửi cho tôi liên kết hoặc @ nơi bạn đã thấy. "
+        "Tôi đã ghi lại báo cáo cho đội ngũ."
+    ),
+    "faq_sinal_lh": (
+        "Để đặt lịch, studio yêu cầu một khoản đặt cọc bắt đầu từ R$ 30,00 qua Pix — phần còn lại "
+        "được thanh toán vào ngày hẹn, tại studio. Khóa Pix chính thức chỉ xuất hiện bên trong quy trình đặt lịch "
+        "(không bao giờ ở đây). Để hoàn tất việc đặt lịch, hãy liên hệ "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "Các gói VIP là: {plans} (cũng có bằng BRL: {alt}). "
+        "Để đăng ký, hãy dùng bot bán hàng chính thức {bot} — thanh toán và quyền truy cập nhóm diễn ra ở đó."
+    ),
+    "faq_vip_jtm": (
+        "VIP là nhóm Telegram độc quyền của Jonathan, với các video và ảnh đầy đủ của anh ấy "
+        "— nội dung không xuất hiện trên các hồ sơ miễn phí. "
+        "Các gói: {plans}. Để đăng ký, qua bot bán hàng {bot}."
+    ),
+    "faq_horarios_lh": (
+        "Giờ mở cửa của chúng tôi là: Thứ Hai đến Thứ Sáu, 9h đến 19h; Thứ Bảy, 9h đến 15h. "
+        "Chúng tôi đóng cửa vào Chủ Nhật. Dịch vụ chỉ theo lịch hẹn — chọn thời gian của bạn "
+        "trong hệ thống đặt lịch: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "Một số giá từ danh mục chính thức: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "Danh sách đầy đủ, với tất cả các kỹ thuật, có tại https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "Tôi là trợ lý ảo của Los Hombres — một bot trả lời 24 giờ với "
+        "thông tin chính thức của studio. Tôi không phải Jonathan. Để nói chuyện với đội ngũ, "
+        "hãy dùng {label}: {url} (giờ làm việc: "
+        "Thứ 2–Thứ 6 9h–19h, Thứ 7 9h–15h)."
+    ),
+    "faq_identidade_jtm": (
+        "Tôi là trợ lý ảo của thương hiệu Jontattomasso — một bot trả lời 24 giờ. "
+        "Tôi không phải Jonathan và anh ấy không trả lời cá nhân ở đây. Đăng ký và "
+        "quyền truy cập VIP qua bot bán hàng {bot}; trang web chính thức là https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "Tôi đã nhận được tệp của bạn. Nếu đó là biên lai đặt cọc/thanh toán, vui lòng gửi nó qua "
+        "{label}: {url} nữa — studio xác nhận ở đó. "
+        "Nếu là thứ khác, hãy cho tôi biết bằng văn bản bạn cần gì."
+    ),
+    "media_lh_audio": (
+        "Tôi đã nhận được âm thanh của bạn, nhưng tôi chưa thể nghe tin nhắn thoại ở đây. "
+        "Bạn có thể gõ nó ra không? Nếu khẩn cấp, WhatsApp của studio là {url}."
+    ),
+    "media_lh_video": (
+        "Tôi đã nhận được video của bạn, nhưng tôi không thể xem video ở đây. Hãy cho tôi biết bằng "
+        "văn bản bạn cần gì — hoặc liên hệ studio qua WhatsApp: {url}."
+    ),
+    "media_lh_sticker": "Đã nhận! Hãy cho tôi biết bằng văn bản tôi có thể giúp gì: kỹ thuật, giá, địa điểm hoặc đặt lịch.",
+    "media_lh_generic": "Tôi đã nhận được tin nhắn của bạn. Hãy cho tôi biết bằng văn bản tôi có thể giúp gì.",
+    "media_jtm_photo": (
+        "Tôi đã nhận được hình ảnh của bạn. Nếu đó là ảnh chụp màn hình lỗi thanh toán hoặc truy cập, "
+        "vui lòng mô tả bằng văn bản điều gì đã xảy ra. Hỗ trợ đăng ký ở bot chính thức "
+        "{bot} — tại đó, hãy dùng nút \"Já sou assinante\"."
+    ),
+    "media_jtm_audio": (
+        "Tôi đã nhận được âm thanh của bạn, nhưng tôi chưa thể nghe tin nhắn thoại ở đây. "
+        "Bạn có thể gõ những gì bạn cần không?"
+    ),
+    "media_jtm_video": (
+        "Tôi đã nhận được video của bạn, nhưng tôi không thể xem hoặc gửi video ở đây. "
+        "Nội dung chính thức của Jonathan có trên VIP, OnlyFans và Privacy — "
+        "liên kết tại trang web https://jontattomasso.com/."
+    ),
+    "media_jtm_sticker": "Đã nhận! Hãy cho tôi biết bằng văn bản tôi có thể giúp gì: VIP, nội dung miễn phí, hình xăm hoặc các dự án khác.",
+    "media_jtm_generic": "Tôi đã nhận được tin nhắn của bạn. Hãy cho tôi biết bằng văn bản tôi có thể giúp gì.",
+    "ai_fallback_lh": (
+        "Tôi vừa gặp sự cố và không thể trả lời đúng cách. "
+        "Hãy liên hệ qua {label} và họ sẽ giúp bạn ngay lập tức: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "Tôi vừa gặp sự cố và không thể trả lời đúng cách. "
+        "Hãy thử lại sau ít phút — và trang web chính thức là https://jontattomasso.com/"
+    ),
+    "empty_text": "Vui lòng gửi câu hỏi của bạn bằng văn bản và tôi sẽ giúp bạn.",
+    "agenda_header": "Đối với {unit}, các ngày phù hợp nhất với lịch trình là (chỉ là gợi ý — studio xác nhận):",
+    "agenda_line": "{marker} {date} — ngày của {units} ({note})",
+    "agenda_note_none": "không có lịch hẹn nào được ghi trong lịch chung",
+    "agenda_note_busy": "lịch đã có: {titles}",
+    "agenda_no_units": "không có dịch vụ nào được xác định",
+    "agenda_close": "\nĐể chốt thời gian, hãy dùng hệ thống đặt lịch chính thức: https://www.loshombres.com.br/agendar — hoặc {label}: {url}",
+}
+
+_TR: dict[str, str] = {
+    "lang_chosen": "✅ Mükemmel! Bundan sonra size {name} dilinde yardımcı olacağım. Dili değiştirmek için /idioma göndermeniz yeterli.",
+    "start_lh": (
+        "Merhaba! Los Hombres'a hoş geldiniz. Teknikler, fiyatlar, "
+        "şubeler (Savassi ve Betim) ve randevu konusunda size yardımcı olabilirim. Nasıl yardımcı olabilirim?\n\n"
+        "Burada 24 saat hizmet veriyorum. Stüdyo ekibi çalışma saatlerinde WhatsApp üzerinden yanıt verir: "
+        "Pzt–Cum, 9.00–19.00; Cmt, 9.00–15.00."
+    ),
+    "start_jtm": (
+        "Merhaba! Ben Jontattomasso'nun sanal asistanıyım. "
+        "VIP aboneliği, içerik ve dövmeler hakkındaki soruları yanıtlayabilirim. Nasıl yardımcı olabilirim?\n\n"
+        "Burada 24 saat hizmet veriyorum — ancak kişisel olarak yanıt veren Jonathan değilim. Abonelik ve "
+        "VIP erişimi satış botu @Jontattomasso_bot üzerinden yapılır."
+    ),
+    "help_lh": (
+        "Size şu konularda yardımcı olabilirim:\n"
+        "• Teknikler ve fiyatlar — resmi fiyat listesi ve her tekniğin bağlantıları\n"
+        "• Hangi teknik size uygun — https://www.loshombres.com.br/quiz.html adresindeki test\n"
+        "• Randevu — saatler ve şubeler (Savassi ve Betim)\n"
+        "• Tercih/anamnez formu — tekniğinizin bağlantısı, kendi dilinizde\n"
+        "• Cashback ve tavsiye — kurallar ve Müşteri Alanı\n"
+        "• Stüdyo ile konuşun — WhatsApp (31) 98324-4713, Pzt'den Cum'a 9.00–19.00 ve Cmt 9.00–15.00\n"
+        "Sorunuzu metin olarak göndermeniz yeterli."
+    ),
+    "help_jtm": (
+        "Size şu konularda yardımcı olabilirim:\n"
+        "• VIP planları ve içeriği — bana fiyatı veya grupta ne olduğunu sorun\n"
+        "• Ücretsiz içerik ve önizlemeler — resmi kanal ve ücretsiz profiller\n"
+        "• OnlyFans, Privacy, X ve Bluesky — resmi bağlantılar\n"
+        "• Dövmeler (Tauroo) — fiyat teklifi yalnızca stüdyo WhatsApp'ı (31) 99126-6270 üzerinden\n"
+        "• Fotoğrafçılık (Dionisio Fotografia) — çekimler, doğum günleri ve düğünler\n"
+        "• Masaj (Los Hombres) — bot @LosHombresIA_bot veya WhatsApp (31) 98324-4713\n"
+        "• Jonathan ile çekim, kurs ve ortaklıklar — resmi web sitesi üzerinden\n"
+        "• Abonelik desteği (ödeme yaptım ama erişim yok, erişim, iade) — @Jontattomasso_bot\n"
+        "Resmi web sitesi: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "Bunu resmi kanal halleder: {target}. Başka bir konuda yardımcı olabilir miyim?",
+    "handoff_support": (
+        "Bu, aboneliğiniz için destektir — resmi bot bunu halleder: "
+        "{label}: {url}. Orada, \"Já sou assinante\" düğmesini kullanın ve varsa ödeme makbuzunu gönderin. "
+        "Başka bir konuda yardımcı olabilir miyim?"
+    ),
+    "handoff_hours_note": " Ekip, çalışma saatlerinde WhatsApp üzerinden yanıt verir: Pzt–Cum, 9.00–19.00; Cmt, 9.00–15.00.",
+    "faq_18_lh": (
+        "Los Hombres hizmetleri yalnızca yetişkinler (18+) içindir. "
+        "18 yaşın altındaysanız, burada size yardımcı olamam."
+    ),
+    "faq_18_jtm": (
+        "Jontattomasso içeriği ve abonelikleri yalnızca yetişkinler (18+) içindir. "
+        "18 yaşın altındaysanız, burada size yardımcı olamam."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres bir masaj stüdyosudur: katalogdaki tekniklerle çalışıyoruz, "
+        "her seanstan önce kararlaştırılan dokunma alanları ve sınırlarla. Bu bir eskort hizmeti değildir ve cinsellik içermez. "
+        "Teknikleri görmek için resmi liste https://www.loshombres.com.br/tabela.html adresindedir"
+    ),
+    "faq_limite_jtm": (
+        "Yüz yüze buluşmalar Jontattomasso'nun sunduklarının bir parçası değildir. İçeriği çevrimiçidir "
+        "(Telegram'da VIP, OnlyFans ve Privacy). Yüz yüze hizmetler markalarına aittir — "
+        "dövme (Tauroo Tattoo), fotoğrafçılık (Dionisio Fotografia) ve masaj (Los Hombres) — "
+        "her biri resmi kanalı üzerinden."
+    ),
+    "faq_emergencia_lh": (
+        "Bunu yaşadığınız için üzgünüm. Belirtiler güçlüyse veya "
+        "devam ediyorsa, şimdi tıbbi yardım alın veya acil servise gidin (SAMU: 192) — "
+        "burada yanıt beklemeyin. Ayrıca stüdyoyu "
+        "{label}: {url} üzerinden bilgilendirin ki durumunuzu takip edebilsinler. "
+        "Mesajınızı ekibe zaten kaydettim."
+    ),
+    "faq_golpe_lh": (
+        "Bildirdiğiniz için teşekkürler — bu bir dolandırıcılık: tek resmi kanallar "
+        "resmi web sitesi https://www.loshombres.com.br/ ve stüdyo WhatsApp'ıdır ({url}). Bunların dışında asla ödeme yapmayın. Mümkünse, bana sahte "
+        "profilin @ işaretini veya bağlantısını buradan gönderin. Bildiriminizi ekibe kaydettim."
+    ),
+    "faq_golpe_jtm": (
+        "Bildirdiğiniz için teşekkürler — bu bir dolandırıcılık: tek resmi kanallar "
+        "resmi web sitesi https://jontattomasso.com/ ve satış botu @Jontattomasso_bot'tur. Bunların dışında asla ödeme yapmayın. Mümkünse, bana sahte "
+        "profilin @ işaretini veya bağlantısını buradan gönderin. Bildiriminizi ekibe kaydettim."
+    ),
+    "faq_vazamento_jtm": (
+        "Bildirdiğiniz için teşekkürler. VIP içeriği yalnızca abonelere özeldir ve paylaşmak "
+        "yasaktır — sızdıranlar kaldırılır. Lütfen bana gördüğünüz bağlantıyı veya @ işaretini gönderin. "
+        "Bildirimi ekibe kaydettim."
+    ),
+    "faq_sinal_lh": (
+        "Rezervasyon için stüdyo, Pix ile R$ 30,00'dan başlayan bir depozito ister — geri kalanı "
+        "aynı gün, stüdyoda ödenir. Resmi Pix anahtarı yalnızca rezervasyon akışı içinde görünür "
+        "(asla burada değil). Rezervasyonunuzu tamamlamak için iletişime geçin "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "VIP planları şunlardır: {plans} (BRL olarak da mevcuttur: {alt}). "
+        "Abone olmak için resmi satış botu {bot}'u kullanın — ödeme ve grup erişimi orada gerçekleşir."
+    ),
+    "faq_vip_jtm": (
+        "VIP, Jonathan'ın tam videoları ve fotoğraflarıyla özel Telegram grubudur "
+        "— ücretsiz profillere gitmeyen içerik. "
+        "Planlar: {plans}. Abone olmak için satış botu {bot} üzerinden."
+    ),
+    "faq_horarios_lh": (
+        "Çalışma saatlerimiz: Pazartesi'den Cuma'ya, 9.00 ile 19.00 arası; Cumartesi, 9.00 ile 15.00 arası. "
+        "Pazar günleri kapalıyız. Hizmet yalnızca randevu ile verilir — saatinizi seçin "
+        "rezervasyon sisteminde: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "Resmi katalogdan bazı fiyatlar: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "Tüm tekniklerle tam liste https://www.loshombres.com.br/tabela.html adresindedir"
+    ),
+    "faq_identidade_lh": (
+        "Ben Los Hombres'ın sanal asistanıyım — stüdyonun "
+        "resmi bilgileriyle 24 saat yanıt veren bir botum. Ben Jonathan değilim. Ekiple konuşmak için "
+        "{label}: {url} adresini kullanın (çalışma saatleri: "
+        "Pzt–Cum 9.00–19.00, Cmt 9.00–15.00)."
+    ),
+    "faq_identidade_jtm": (
+        "Ben Jontattomasso markasının sanal asistanıyım — 24 saat yanıt veren bir botum. "
+        "Ben Jonathan değilim ve o burada kişisel olarak yanıt vermez. Abonelikler ve "
+        "VIP erişimi satış botu {bot} üzerinden yapılır; resmi web sitesi https://jontattomasso.com/ adresidir."
+    ),
+    "media_lh_photo": (
+        "Dosyanızı aldım. Depozito/ödeme makbuzu ise, lütfen onu ayrıca "
+        "{label}: {url} üzerinden gönderin — stüdyo orada onaylar. "
+        "Başka bir şeyse, neye ihtiyacınız olduğunu metin olarak söyleyin."
+    ),
+    "media_lh_audio": (
+        "Sesinizi aldım, ancak burada henüz sesli mesajları dinleyemiyorum. "
+        "Yazabilir misiniz? Acilse, stüdyo WhatsApp'ı {url} adresidir."
+    ),
+    "media_lh_video": (
+        "Videonuzu aldım, ancak burada video izleyemiyorum. Neye ihtiyacınız olduğunu "
+        "metin olarak söyleyin — veya WhatsApp üzerinden stüdyoya ulaşın: {url}."
+    ),
+    "media_lh_sticker": "Aldım! Nasıl yardımcı olabileceğimi metin olarak söyleyin: teknikler, fiyatlar, şubeler veya randevu.",
+    "media_lh_generic": "Mesajınızı aldım. Nasıl yardımcı olabileceğimi metin olarak söyleyin.",
+    "media_jtm_photo": (
+        "Görüntünüzü aldım. Ödeme veya erişim hatasının ekran görüntüsü ise, "
+        "lütfen ne olduğunu metin olarak açıklayın. Abonelik desteği resmi botta "
+        "{bot} — orada, \"Já sou assinante\" düğmesini kullanın."
+    ),
+    "media_jtm_audio": (
+        "Sesinizi aldım, ancak burada henüz sesli mesajları dinleyemiyorum. "
+        "Neye ihtiyacınız olduğunu yazabilir misiniz?"
+    ),
+    "media_jtm_video": (
+        "Videonuzu aldım, ancak burada video izleyemiyor veya gönderemiyorum. "
+        "Jonathan'ın resmi içeriği VIP, OnlyFans ve Privacy'dedir — "
+        "bağlantılar https://jontattomasso.com/ web sitesindedir."
+    ),
+    "media_jtm_sticker": "Aldım! Nasıl yardımcı olabileceğimi metin olarak söyleyin: VIP, ücretsiz içerik, dövmeler veya diğer projeler.",
+    "media_jtm_generic": "Mesajınızı aldım. Nasıl yardımcı olabileceğimi metin olarak söyleyin.",
+    "ai_fallback_lh": (
+        "Az önce bir aksaklık yaşadım ve düzgün yanıt veremedim. "
+        "{label} üzerinden iletişime geçin, size hemen yardımcı olurlar: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "Az önce bir aksaklık yaşadım ve düzgün yanıt veremedim. "
+        "Birkaç dakika sonra tekrar deneyin — ve resmi web sitesi https://jontattomasso.com/ adresidir"
+    ),
+    "empty_text": "Lütfen sorunuzu metin olarak gönderin, size yardımcı olayım.",
+    "agenda_header": "{unit} için, takvime en uygun tarihler şunlardır (yalnızca öneri — stüdyo onaylar):",
+    "agenda_line": "{marker} {date} — {units} günü ({note})",
+    "agenda_note_none": "paylaşılan takvimde kayıtlı randevu yok",
+    "agenda_note_busy": "takvimde zaten var: {titles}",
+    "agenda_no_units": "tanımlanmış hizmet yok",
+    "agenda_close": "\nSaati kilitlemek için resmi rezervasyon sistemini kullanın: https://www.loshombres.com.br/agendar — veya {label}: {url}",
+}
+
+_PA: dict[str, str] = {
+    "lang_chosen": "✅ ਬਹੁਤ ਵਧੀਆ! ਹੁਣ ਤੋਂ ਮੈਂ ਤੁਹਾਡੀ ਮਦਦ {name} ਵਿੱਚ ਕਰਾਂਗਾ। ਭਾਸ਼ਾ ਬਦਲਣ ਲਈ ਬਸ /idioma ਭੇਜੋ।",
+    "start_lh": (
+        "ਸਤ ਸ੍ਰੀ ਅਕਾਲ! Los Hombres ਵਿੱਚ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ। ਮੈਂ ਤਕਨੀਕਾਂ, ਕੀਮਤਾਂ, "
+        "ਸਥਾਨਾਂ (Savassi ਅਤੇ Betim) ਅਤੇ ਬੁਕਿੰਗ ਵਿੱਚ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ। ਮੈਂ ਤੁਹਾਡੀ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ?\n\n"
+        "ਮੈਂ ਇੱਥੇ 24 ਘੰਟੇ ਉਪਲਬਧ ਹਾਂ। ਸਟੂਡੀਓ ਟੀਮ ਖੁੱਲ੍ਹਣ ਦੇ ਸਮੇਂ ਦੌਰਾਨ WhatsApp 'ਤੇ ਜਵਾਬ ਦਿੰਦੀ ਹੈ: "
+        "ਸੋਮ–ਸ਼ੁੱਕਰ, ਸਵੇਰੇ 9–ਸ਼ਾਮ 7; ਸ਼ਨੀ, ਸਵੇਰੇ 9–ਦੁਪਹਿਰ 3।"
+    ),
+    "start_jtm": (
+        "ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ Jontattomasso ਦਾ ਵਰਚੁਅਲ ਸਹਾਇਕ ਹਾਂ। ਮੈਂ "
+        "VIP ਸਬਸਕ੍ਰਿਪਸ਼ਨ, ਸਮੱਗਰੀ ਅਤੇ ਟੈਟੂ ਬਾਰੇ ਸਵਾਲਾਂ ਦੇ ਜਵਾਬ ਦੇ ਸਕਦਾ ਹਾਂ। ਮੈਂ ਤੁਹਾਡੀ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ?\n\n"
+        "ਮੈਂ ਇੱਥੇ 24 ਘੰਟੇ ਉਪਲਬਧ ਹਾਂ — ਪਰ ਮੈਂ Jonathan ਨਹੀਂ ਹਾਂ ਜੋ ਨਿੱਜੀ ਤੌਰ 'ਤੇ ਜਵਾਬ ਦਿੰਦਾ ਹੈ। ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਅਤੇ "
+        "VIP ਪਹੁੰਚ ਵਿਕਰੀ ਬੋਟ @Jontattomasso_bot ਰਾਹੀਂ ਹੁੰਦੀ ਹੈ।"
+    ),
+    "help_lh": (
+        "ਮੈਂ ਤੁਹਾਡੀ ਇਹਨਾਂ ਵਿੱਚ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ:\n"
+        "• ਤਕਨੀਕਾਂ ਅਤੇ ਕੀਮਤਾਂ — ਅਧਿਕਾਰਤ ਕੀਮਤ ਸੂਚੀ ਅਤੇ ਹਰ ਤਕਨੀਕ ਦੇ ਲਿੰਕ\n"
+        "• ਕਿਹੜੀ ਤਕਨੀਕ ਤੁਹਾਡੇ ਲਈ ਢੁਕਵੀਂ ਹੈ — https://www.loshombres.com.br/quiz.html 'ਤੇ ਕਵਿਜ਼\n"
+        "• ਬੁਕਿੰਗ — ਸਮੇਂ ਅਤੇ ਸਥਾਨ (Savassi ਅਤੇ Betim)\n"
+        "• ਤਰਜੀਹਾਂ/anamnesis ਫਾਰਮ — ਤੁਹਾਡੀ ਤਕਨੀਕ ਦਾ ਲਿੰਕ, ਤੁਹਾਡੀ ਭਾਸ਼ਾ ਵਿੱਚ\n"
+        "• ਕੈਸ਼ਬੈਕ ਅਤੇ ਰੈਫਰਲ — ਨਿਯਮ ਅਤੇ ਕਲਾਇੰਟ ਏਰੀਆ\n"
+        "• ਸਟੂਡੀਓ ਨਾਲ ਗੱਲ ਕਰੋ — WhatsApp (31) 98324-4713, ਸੋਮ ਤੋਂ ਸ਼ੁੱਕਰ ਸਵੇਰੇ 9–ਸ਼ਾਮ 7 ਅਤੇ ਸ਼ਨੀ ਸਵੇਰੇ 9–ਦੁਪਹਿਰ 3\n"
+        "ਬਸ ਆਪਣਾ ਸਵਾਲ ਟੈਕਸਟ ਵਿੱਚ ਭੇਜੋ।"
+    ),
+    "help_jtm": (
+        "ਮੈਂ ਤੁਹਾਡੀ ਇਹਨਾਂ ਵਿੱਚ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ:\n"
+        "• VIP ਯੋਜਨਾਵਾਂ ਅਤੇ ਸਮੱਗਰੀ — ਮੈਨੂੰ ਕੀਮਤ ਪੁੱਛੋ ਜਾਂ ਸਮੂਹ ਵਿੱਚ ਕੀ ਹੈ\n"
+        "• ਮੁਫ਼ਤ ਸਮੱਗਰੀ ਅਤੇ ਝਲਕ — ਅਧਿਕਾਰਤ ਚੈਨਲ ਅਤੇ ਮੁਫ਼ਤ ਪ੍ਰੋਫਾਈਲ\n"
+        "• OnlyFans, Privacy, X ਅਤੇ Bluesky — ਅਧਿਕਾਰਤ ਲਿੰਕ\n"
+        "• ਟੈਟੂ (Tauroo) — ਹਵਾਲੇ ਸਿਰਫ਼ ਸਟੂਡੀਓ WhatsApp (31) 99126-6270 ਰਾਹੀਂ\n"
+        "• ਫੋਟੋਗ੍ਰਾਫੀ (Dionisio Fotografia) — ਸ਼ੂਟ, ਜਨਮਦਿਨ ਅਤੇ ਵਿਆਹ\n"
+        "• ਮਾਲਸ਼ (Los Hombres) — ਬੋਟ @LosHombresIA_bot ਜਾਂ WhatsApp (31) 98324-4713\n"
+        "• Jonathan ਨਾਲ ਰਿਕਾਰਡਿੰਗ, ਕੋਰਸ ਅਤੇ ਸਾਂਝੇਦਾਰੀ — ਅਧਿਕਾਰਤ ਵੈੱਬਸਾਈਟ ਰਾਹੀਂ\n"
+        "• ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਸਹਾਇਤਾ (ਭੁਗਤਾਨ ਕੀਤਾ ਪਰ ਪਹੁੰਚ ਨਹੀਂ, ਪਹੁੰਚ, ਰਿਫੰਡ) — @Jontattomasso_bot\n"
+        "ਅਧਿਕਾਰਤ ਵੈੱਬਸਾਈਟ: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "ਇਸ ਨੂੰ ਅਧਿਕਾਰਤ ਚੈਨਲ ਸੰਭਾਲਦਾ ਹੈ: {target}। ਕੀ ਮੈਂ ਤੁਹਾਡੀ ਕਿਸੇ ਹੋਰ ਚੀਜ਼ ਵਿੱਚ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ?",
+    "handoff_support": (
+        "ਇਹ ਤੁਹਾਡੀ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਲਈ ਸਹਾਇਤਾ ਹੈ — ਅਧਿਕਾਰਤ ਬੋਟ ਇਸ ਨੂੰ ਸੰਭਾਲਦਾ ਹੈ: "
+        "{label}: {url}। ਉੱਥੇ, \"Já sou assinante\" ਬਟਨ ਦੀ ਵਰਤੋਂ ਕਰੋ ਅਤੇ, ਜੇ ਹੈ, ਤਾਂ ਭੁਗਤਾਨ ਰਸੀਦ ਭੇਜੋ। "
+        "ਕੀ ਮੈਂ ਤੁਹਾਡੀ ਕਿਸੇ ਹੋਰ ਚੀਜ਼ ਵਿੱਚ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ?"
+    ),
+    "handoff_hours_note": " ਟੀਮ ਖੁੱਲ੍ਹਣ ਦੇ ਸਮੇਂ ਦੌਰਾਨ WhatsApp 'ਤੇ ਜਵਾਬ ਦਿੰਦੀ ਹੈ: ਸੋਮ–ਸ਼ੁੱਕਰ, ਸਵੇਰੇ 9–ਸ਼ਾਮ 7; ਸ਼ਨੀ, ਸਵੇਰੇ 9–ਦੁਪਹਿਰ 3।",
+    "faq_18_lh": (
+        "Los Hombres ਦੀਆਂ ਸੇਵਾਵਾਂ ਸਿਰਫ਼ ਬਾਲਗਾਂ (18+) ਲਈ ਹਨ। "
+        "ਜੇ ਤੁਹਾਡੀ ਉਮਰ 18 ਸਾਲ ਤੋਂ ਘੱਟ ਹੈ, ਤਾਂ ਮੈਂ ਇੱਥੇ ਤੁਹਾਡੀ ਮਦਦ ਨਹੀਂ ਕਰ ਸਕਦਾ।"
+    ),
+    "faq_18_jtm": (
+        "Jontattomasso ਦੀ ਸਮੱਗਰੀ ਅਤੇ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਸਿਰਫ਼ ਬਾਲਗਾਂ (18+) ਲਈ ਹਨ। "
+        "ਜੇ ਤੁਹਾਡੀ ਉਮਰ 18 ਸਾਲ ਤੋਂ ਘੱਟ ਹੈ, ਤਾਂ ਮੈਂ ਇੱਥੇ ਤੁਹਾਡੀ ਮਦਦ ਨਹੀਂ ਕਰ ਸਕਦਾ।"
+    ),
+    "faq_limite_lh": (
+        "Los Hombres ਇੱਕ ਮਾਲਸ਼ ਸਟੂਡੀਓ ਹੈ: ਅਸੀਂ ਕੈਟਾਲਾਗ ਦੀਆਂ ਤਕਨੀਕਾਂ ਨਾਲ ਕੰਮ ਕਰਦੇ ਹਾਂ, "
+        "ਹਰ ਸੈਸ਼ਨ ਤੋਂ ਪਹਿਲਾਂ ਸਹਿਮਤ ਛੂਹਣ ਵਾਲੇ ਖੇਤਰਾਂ ਅਤੇ ਸੀਮਾਵਾਂ ਨਾਲ। ਇਹ ਐਸਕਾਰਟ ਸੇਵਾ ਨਹੀਂ ਹੈ ਅਤੇ ਇਸ ਵਿੱਚ ਸੈਕਸ ਸ਼ਾਮਲ ਨਹੀਂ ਹੈ। "
+        "ਤਕਨੀਕਾਂ ਵੇਖਣ ਲਈ, ਅਧਿਕਾਰਤ ਸੂਚੀ ਹੈ https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "ਨਿੱਜੀ ਮੁਲਾਕਾਤਾਂ Jontattomasso ਜੋ ਪੇਸ਼ ਕਰਦਾ ਹੈ ਉਸ ਦਾ ਹਿੱਸਾ ਨਹੀਂ ਹਨ। ਉਸ ਦੀ ਸਮੱਗਰੀ ਔਨਲਾਈਨ ਹੈ "
+        "(Telegram 'ਤੇ VIP, OnlyFans ਅਤੇ Privacy)। ਨਿੱਜੀ ਸੇਵਾਵਾਂ ਉਸ ਦੇ ਬ੍ਰਾਂਡਾਂ ਦੀਆਂ ਹਨ — "
+        "ਟੈਟੂ (Tauroo Tattoo), ਫੋਟੋਗ੍ਰਾਫੀ (Dionisio Fotografia) ਅਤੇ ਮਾਲਸ਼ (Los Hombres) — "
+        "ਹਰ ਇੱਕ ਆਪਣੇ ਅਧਿਕਾਰਤ ਚੈਨਲ ਰਾਹੀਂ।"
+    ),
+    "faq_emergencia_lh": (
+        "ਮੈਨੂੰ ਅਫ਼ਸੋਸ ਹੈ ਕਿ ਤੁਸੀਂ ਇਸ ਵਿੱਚੋਂ ਲੰਘ ਰਹੇ ਹੋ। ਜੇ ਲੱਛਣ ਤੇਜ਼ ਹਨ ਜਾਂ "
+        "ਜਾਰੀ ਰਹਿੰਦੇ ਹਨ, ਤਾਂ ਹੁਣੇ ਡਾਕਟਰੀ ਸਹਾਇਤਾ ਲਓ ਜਾਂ ਐਮਰਜੈਂਸੀ ਰੂਮ ਵਿੱਚ ਜਾਓ (SAMU: 192) — "
+        "ਇੱਥੇ ਜਵਾਬ ਦੀ ਉਡੀਕ ਨਾ ਕਰੋ। ਸਟੂਡੀਓ ਨੂੰ ਵੀ ਸੂਚਿਤ ਕਰੋ "
+        "{label}: {url} ਰਾਹੀਂ ਤਾਂ ਜੋ ਉਹ ਤੁਹਾਡੇ ਕੇਸ ਦਾ ਪਿੱਛਾ ਕਰ ਸਕਣ। "
+        "ਮੈਂ ਪਹਿਲਾਂ ਹੀ ਤੁਹਾਡਾ ਸੁਨੇਹਾ ਟੀਮ ਕੋਲ ਦਰਜ ਕਰ ਦਿੱਤਾ ਹੈ।"
+    ),
+    "faq_golpe_lh": (
+        "ਰਿਪੋਰਟ ਕਰਨ ਲਈ ਧੰਨਵਾਦ — ਇਹ ਇੱਕ ਧੋਖਾ ਹੈ: ਇੱਕੋ-ਇੱਕ ਅਧਿਕਾਰਤ ਚੈਨਲ ਹਨ "
+        "ਅਧਿਕਾਰਤ ਵੈੱਬਸਾਈਟ https://www.loshombres.com.br/ ਅਤੇ ਸਟੂਡੀਓ WhatsApp ({url})। ਇਹਨਾਂ ਤੋਂ ਬਾਹਰ ਕਦੇ ਵੀ ਕੁਝ ਭੁਗਤਾਨ ਨਾ ਕਰੋ। ਜੇ ਹੋ ਸਕੇ, ਮੈਨੂੰ ਇੱਥੇ ਜਾਅਲੀ "
+        "ਪ੍ਰੋਫਾਈਲ ਦਾ @ ਜਾਂ ਲਿੰਕ ਭੇਜੋ। ਮੈਂ ਤੁਹਾਡੀ ਰਿਪੋਰਟ ਟੀਮ ਕੋਲ ਦਰਜ ਕਰ ਦਿੱਤੀ ਹੈ।"
+    ),
+    "faq_golpe_jtm": (
+        "ਰਿਪੋਰਟ ਕਰਨ ਲਈ ਧੰਨਵਾਦ — ਇਹ ਇੱਕ ਧੋਖਾ ਹੈ: ਇੱਕੋ-ਇੱਕ ਅਧਿਕਾਰਤ ਚੈਨਲ ਹਨ "
+        "ਅਧਿਕਾਰਤ ਵੈੱਬਸਾਈਟ https://jontattomasso.com/ ਅਤੇ ਵਿਕਰੀ ਬੋਟ @Jontattomasso_bot। ਇਹਨਾਂ ਤੋਂ ਬਾਹਰ ਕਦੇ ਵੀ ਕੁਝ ਭੁਗਤਾਨ ਨਾ ਕਰੋ। ਜੇ ਹੋ ਸਕੇ, ਮੈਨੂੰ ਇੱਥੇ ਜਾਅਲੀ "
+        "ਪ੍ਰੋਫਾਈਲ ਦਾ @ ਜਾਂ ਲਿੰਕ ਭੇਜੋ। ਮੈਂ ਤੁਹਾਡੀ ਰਿਪੋਰਟ ਟੀਮ ਕੋਲ ਦਰਜ ਕਰ ਦਿੱਤੀ ਹੈ।"
+    ),
+    "faq_vazamento_jtm": (
+        "ਰਿਪੋਰਟ ਕਰਨ ਲਈ ਧੰਨਵਾਦ। VIP ਸਮੱਗਰੀ ਸਿਰਫ਼ ਸਬਸਕ੍ਰਾਈਬਰਾਂ ਲਈ ਹੈ ਅਤੇ ਸਾਂਝਾ ਕਰਨਾ "
+        "ਮਨ੍ਹਾ ਹੈ — ਲੀਕ ਕਰਨ ਵਾਲਿਆਂ ਨੂੰ ਹਟਾ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਮੈਨੂੰ ਉਹ ਲਿੰਕ ਜਾਂ @ ਭੇਜੋ ਜਿੱਥੇ ਤੁਸੀਂ ਇਹ ਵੇਖਿਆ। "
+        "ਮੈਂ ਰਿਪੋਰਟ ਟੀਮ ਕੋਲ ਦਰਜ ਕਰ ਦਿੱਤੀ ਹੈ।"
+    ),
+    "faq_sinal_lh": (
+        "ਬੁੱਕ ਕਰਨ ਲਈ, ਸਟੂਡੀਓ Pix ਰਾਹੀਂ R$ 30,00 ਤੋਂ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲੀ ਜਮ੍ਹਾਂ ਰਕਮ ਮੰਗਦਾ ਹੈ — ਬਾਕੀ "
+        "ਉਸੇ ਦਿਨ, ਸਟੂਡੀਓ ਵਿੱਚ ਭੁਗਤਾਨ ਕੀਤਾ ਜਾਂਦਾ ਹੈ। ਅਧਿਕਾਰਤ Pix ਕੁੰਜੀ ਸਿਰਫ਼ ਬੁਕਿੰਗ ਪ੍ਰਕਿਰਿਆ ਦੇ ਅੰਦਰ ਦਿਖਾਈ ਦਿੰਦੀ ਹੈ "
+        "(ਇੱਥੇ ਕਦੇ ਨਹੀਂ)। ਆਪਣੀ ਬੁਕਿੰਗ ਪੂਰੀ ਕਰਨ ਲਈ, ਸੰਪਰਕ ਕਰੋ "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "VIP ਯੋਜਨਾਵਾਂ ਹਨ: {plans} (BRL ਵਿੱਚ ਵੀ: {alt})। "
+        "ਸਬਸਕ੍ਰਾਈਬ ਕਰਨ ਲਈ, ਅਧਿਕਾਰਤ ਵਿਕਰੀ ਬੋਟ {bot} ਦੀ ਵਰਤੋਂ ਕਰੋ — ਭੁਗਤਾਨ ਅਤੇ ਸਮੂਹ ਪਹੁੰਚ ਉੱਥੇ ਹੁੰਦੀ ਹੈ।"
+    ),
+    "faq_vip_jtm": (
+        "VIP Jonathan ਦਾ ਵਿਸ਼ੇਸ਼ Telegram ਸਮੂਹ ਹੈ, ਉਸ ਦੀਆਂ ਪੂਰੀਆਂ ਵੀਡੀਓ ਅਤੇ ਫੋਟੋਆਂ ਨਾਲ "
+        "— ਉਹ ਸਮੱਗਰੀ ਜੋ ਮੁਫ਼ਤ ਪ੍ਰੋਫਾਈਲਾਂ 'ਤੇ ਨਹੀਂ ਜਾਂਦੀ। "
+        "ਯੋਜਨਾਵਾਂ: {plans}। ਸਬਸਕ੍ਰਾਈਬ ਕਰਨ ਲਈ, ਵਿਕਰੀ ਬੋਟ {bot} ਰਾਹੀਂ।"
+    ),
+    "faq_horarios_lh": (
+        "ਸਾਡੇ ਖੁੱਲ੍ਹਣ ਦੇ ਸਮੇਂ ਹਨ: ਸੋਮਵਾਰ ਤੋਂ ਸ਼ੁੱਕਰਵਾਰ, ਸਵੇਰੇ 9 ਤੋਂ ਸ਼ਾਮ 7; ਸ਼ਨੀਵਾਰ, ਸਵੇਰੇ 9 ਤੋਂ ਦੁਪਹਿਰ 3। "
+        "ਅਸੀਂ ਐਤਵਾਰ ਨੂੰ ਬੰਦ ਰਹਿੰਦੇ ਹਾਂ। ਸੇਵਾ ਸਿਰਫ਼ ਮੁਲਾਕਾਤ ਦੁਆਰਾ ਹੈ — ਆਪਣਾ ਸਮਾਂ ਚੁਣੋ "
+        "ਬੁਕਿੰਗ ਸਿਸਟਮ ਵਿੱਚ: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "ਅਧਿਕਾਰਤ ਕੈਟਾਲਾਗ ਤੋਂ ਕੁਝ ਕੀਮਤਾਂ: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400। "
+        "ਸਾਰੀਆਂ ਤਕਨੀਕਾਂ ਨਾਲ ਪੂਰੀ ਸੂਚੀ https://www.loshombres.com.br/tabela.html 'ਤੇ ਹੈ"
+    ),
+    "faq_identidade_lh": (
+        "ਮੈਂ Los Hombres ਦਾ ਵਰਚੁਅਲ ਸਹਾਇਕ ਹਾਂ — ਇੱਕ ਬੋਟ ਜੋ ਸਟੂਡੀਓ ਦੀ "
+        "ਅਧਿਕਾਰਤ ਜਾਣਕਾਰੀ ਨਾਲ 24 ਘੰਟੇ ਜਵਾਬ ਦਿੰਦਾ ਹੈ। ਮੈਂ Jonathan ਨਹੀਂ ਹਾਂ। ਟੀਮ ਨਾਲ ਗੱਲ ਕਰਨ ਲਈ, "
+        "{label}: {url} ਦੀ ਵਰਤੋਂ ਕਰੋ (ਖੁੱਲ੍ਹਣ ਦੇ ਸਮੇਂ: "
+        "ਸੋਮ–ਸ਼ੁੱਕਰ ਸਵੇਰੇ 9–ਸ਼ਾਮ 7, ਸ਼ਨੀ ਸਵੇਰੇ 9–ਦੁਪਹਿਰ 3)।"
+    ),
+    "faq_identidade_jtm": (
+        "ਮੈਂ Jontattomasso ਬ੍ਰਾਂਡ ਦਾ ਵਰਚੁਅਲ ਸਹਾਇਕ ਹਾਂ — ਇੱਕ ਬੋਟ ਜੋ 24 ਘੰਟੇ ਜਵਾਬ ਦਿੰਦਾ ਹੈ। "
+        "ਮੈਂ Jonathan ਨਹੀਂ ਹਾਂ ਅਤੇ ਉਹ ਇੱਥੇ ਨਿੱਜੀ ਤੌਰ 'ਤੇ ਜਵਾਬ ਨਹੀਂ ਦਿੰਦਾ। ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਅਤੇ "
+        "VIP ਪਹੁੰਚ ਵਿਕਰੀ ਬੋਟ {bot} ਰਾਹੀਂ ਹੈ; ਅਧਿਕਾਰਤ ਵੈੱਬਸਾਈਟ https://jontattomasso.com/ ਹੈ।"
+    ),
+    "media_lh_photo": (
+        "ਮੈਨੂੰ ਤੁਹਾਡੀ ਫਾਈਲ ਮਿਲ ਗਈ ਹੈ। ਜੇ ਇਹ ਜਮ੍ਹਾਂ/ਭੁਗਤਾਨ ਰਸੀਦ ਹੈ, ਕਿਰਪਾ ਕਰਕੇ ਇਸ ਨੂੰ "
+        "{label}: {url} ਰਾਹੀਂ ਵੀ ਭੇਜੋ — ਉੱਥੇ ਸਟੂਡੀਓ ਇਸ ਦੀ ਪੁਸ਼ਟੀ ਕਰਦਾ ਹੈ। "
+        "ਜੇ ਇਹ ਕੁਝ ਹੋਰ ਹੈ, ਮੈਨੂੰ ਟੈਕਸਟ ਵਿੱਚ ਦੱਸੋ ਤੁਹਾਨੂੰ ਕੀ ਚਾਹੀਦਾ ਹੈ।"
+    ),
+    "media_lh_audio": (
+        "ਮੈਨੂੰ ਤੁਹਾਡਾ ਔਡੀਓ ਮਿਲ ਗਿਆ ਹੈ, ਪਰ ਮੈਂ ਇੱਥੇ ਅਜੇ ਔਡੀਓ ਨਹੀਂ ਸੁਣ ਸਕਦਾ। "
+        "ਕੀ ਤੁਸੀਂ ਇਸ ਨੂੰ ਟਾਈਪ ਕਰ ਸਕਦੇ ਹੋ? ਜੇ ਜ਼ਰੂਰੀ ਹੈ, ਸਟੂਡੀਓ WhatsApp ਹੈ {url}।"
+    ),
+    "media_lh_video": (
+        "ਮੈਨੂੰ ਤੁਹਾਡੀ ਵੀਡੀਓ ਮਿਲ ਗਈ ਹੈ, ਪਰ ਮੈਂ ਇੱਥੇ ਵੀਡੀਓ ਨਹੀਂ ਵੇਖ ਸਕਦਾ। ਮੈਨੂੰ "
+        "ਟੈਕਸਟ ਵਿੱਚ ਦੱਸੋ ਤੁਹਾਨੂੰ ਕੀ ਚਾਹੀਦਾ ਹੈ — ਜਾਂ WhatsApp 'ਤੇ ਸਟੂਡੀਓ ਨਾਲ ਸੰਪਰਕ ਕਰੋ: {url}।"
+    ),
+    "media_lh_sticker": "ਮਿਲ ਗਿਆ! ਮੈਨੂੰ ਟੈਕਸਟ ਵਿੱਚ ਦੱਸੋ ਮੈਂ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ: ਤਕਨੀਕਾਂ, ਕੀਮਤਾਂ, ਸਥਾਨ ਜਾਂ ਬੁਕਿੰਗ।",
+    "media_lh_generic": "ਮੈਨੂੰ ਤੁਹਾਡਾ ਸੁਨੇਹਾ ਮਿਲ ਗਿਆ ਹੈ। ਮੈਨੂੰ ਟੈਕਸਟ ਵਿੱਚ ਦੱਸੋ ਮੈਂ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ।",
+    "media_jtm_photo": (
+        "ਮੈਨੂੰ ਤੁਹਾਡੀ ਤਸਵੀਰ ਮਿਲ ਗਈ ਹੈ। ਜੇ ਇਹ ਭੁਗਤਾਨ ਜਾਂ ਪਹੁੰਚ ਗਲਤੀ ਦਾ ਸਕ੍ਰੀਨਸ਼ਾਟ ਹੈ, "
+        "ਕਿਰਪਾ ਕਰਕੇ ਟੈਕਸਟ ਵਿੱਚ ਵਰਣਨ ਕਰੋ ਕਿ ਕੀ ਹੋਇਆ। ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਸਹਾਇਤਾ ਅਧਿਕਾਰਤ ਬੋਟ 'ਤੇ ਹੈ "
+        "{bot} — ਉੱਥੇ, \"Já sou assinante\" ਬਟਨ ਦੀ ਵਰਤੋਂ ਕਰੋ।"
+    ),
+    "media_jtm_audio": (
+        "ਮੈਨੂੰ ਤੁਹਾਡਾ ਔਡੀਓ ਮਿਲ ਗਿਆ ਹੈ, ਪਰ ਮੈਂ ਇੱਥੇ ਅਜੇ ਔਡੀਓ ਨਹੀਂ ਸੁਣ ਸਕਦਾ। "
+        "ਕੀ ਤੁਸੀਂ ਟਾਈਪ ਕਰ ਸਕਦੇ ਹੋ ਕਿ ਤੁਹਾਨੂੰ ਕੀ ਚਾਹੀਦਾ ਹੈ?"
+    ),
+    "media_jtm_video": (
+        "ਮੈਨੂੰ ਤੁਹਾਡੀ ਵੀਡੀਓ ਮਿਲ ਗਈ ਹੈ, ਪਰ ਮੈਂ ਇੱਥੇ ਵੀਡੀਓ ਨਹੀਂ ਵੇਖ ਜਾਂ ਭੇਜ ਸਕਦਾ। "
+        "Jonathan ਦੀ ਅਧਿਕਾਰਤ ਸਮੱਗਰੀ VIP, OnlyFans ਅਤੇ Privacy 'ਤੇ ਹੈ — "
+        "ਵੈੱਬਸਾਈਟ https://jontattomasso.com/ 'ਤੇ ਲਿੰਕ ਹਨ।"
+    ),
+    "media_jtm_sticker": "ਮਿਲ ਗਿਆ! ਮੈਨੂੰ ਟੈਕਸਟ ਵਿੱਚ ਦੱਸੋ ਮੈਂ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ: VIP, ਮੁਫ਼ਤ ਸਮੱਗਰੀ, ਟੈਟੂ ਜਾਂ ਹੋਰ ਪ੍ਰੋਜੈਕਟ।",
+    "media_jtm_generic": "ਮੈਨੂੰ ਤੁਹਾਡਾ ਸੁਨੇਹਾ ਮਿਲ ਗਿਆ ਹੈ। ਮੈਨੂੰ ਟੈਕਸਟ ਵਿੱਚ ਦੱਸੋ ਮੈਂ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ।",
+    "ai_fallback_lh": (
+        "ਮੈਨੂੰ ਹੁਣੇ ਇੱਕ ਖਰਾਬੀ ਹੋਈ ਅਤੇ ਮੈਂ ਸਹੀ ਢੰਗ ਨਾਲ ਜਵਾਬ ਨਹੀਂ ਦੇ ਸਕਿਆ। "
+        "{label} ਰਾਹੀਂ ਸੰਪਰਕ ਕਰੋ ਅਤੇ ਉਹ ਤੁਹਾਡੀ ਤੁਰੰਤ ਮਦਦ ਕਰਨਗੇ: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "ਮੈਨੂੰ ਹੁਣੇ ਇੱਕ ਖਰਾਬੀ ਹੋਈ ਅਤੇ ਮੈਂ ਸਹੀ ਢੰਗ ਨਾਲ ਜਵਾਬ ਨਹੀਂ ਦੇ ਸਕਿਆ। "
+        "ਕੁਝ ਪਲਾਂ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ — ਅਤੇ ਅਧਿਕਾਰਤ ਵੈੱਬਸਾਈਟ ਹੈ https://jontattomasso.com/"
+    ),
+    "empty_text": "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਸਵਾਲ ਟੈਕਸਟ ਵਿੱਚ ਭੇਜੋ ਅਤੇ ਮੈਂ ਤੁਹਾਡੀ ਮਦਦ ਕਰਾਂਗਾ।",
+    "agenda_header": "{unit} ਲਈ, ਏਜੰਡੇ ਨਾਲ ਸਭ ਤੋਂ ਵਧੀਆ ਮੇਲ ਖਾਂਦੀਆਂ ਤਾਰੀਖਾਂ ਹਨ (ਸਿਰਫ਼ ਸੁਝਾਅ — ਸਟੂਡੀਓ ਪੁਸ਼ਟੀ ਕਰਦਾ ਹੈ):",
+    "agenda_line": "{marker} {date} — {units} ਦਾ ਦਿਨ ({note})",
+    "agenda_note_none": "ਸਾਂਝੇ ਏਜੰਡੇ ਵਿੱਚ ਕੋਈ ਮੁਲਾਕਾਤ ਦਰਜ ਨਹੀਂ",
+    "agenda_note_busy": "ਏਜੰਡੇ ਵਿੱਚ ਪਹਿਲਾਂ ਹੀ ਹੈ: {titles}",
+    "agenda_no_units": "ਕੋਈ ਸੇਵਾ ਪਰਿਭਾਸ਼ਿਤ ਨਹੀਂ",
+    "agenda_close": "\nਸਮਾਂ ਲੌਕ ਕਰਨ ਲਈ, ਅਧਿਕਾਰਤ ਬੁਕਿੰਗ ਸਿਸਟਮ ਦੀ ਵਰਤੋਂ ਕਰੋ: https://www.loshombres.com.br/agendar — ਜਾਂ {label}: {url}",
+}
+
+_TA: dict[str, str] = {
+    "lang_chosen": "✅ சரியானது! இனிமேல் நான் உங்களுக்கு {name} இல் உதவுவேன். மொழியை மாற்ற, /idioma என்று அனுப்பினால் போதும்.",
+    "start_lh": (
+        "வணக்கம்! Los Hombres க்கு வரவேற்கிறோம். நுட்பங்கள், விலைகள், "
+        "இடங்கள் (Savassi மற்றும் Betim) மற்றும் முன்பதிவு குறித்து நான் உதவ முடியும். நான் எப்படி உதவ முடியும்?\n\n"
+        "நான் இங்கே 24 மணி நேரமும் இருக்கிறேன். ஸ்டுடியோ குழு திறந்திருக்கும் நேரங்களில் WhatsApp இல் பதிலளிக்கிறது: "
+        "திங்கள்–வெள்ளி, காலை 9–மாலை 7; சனி, காலை 9–பிற்பகல் 3."
+    ),
+    "start_jtm": (
+        "வணக்கம்! நான் Jontattomasso இன் மெய்நிகர் உதவியாளர். நான் "
+        "VIP சந்தா, உள்ளடக்கம் மற்றும் பச்சை குத்துதல் பற்றிய கேள்விகளுக்கு பதிலளிக்க முடியும். நான் எப்படி உதவ முடியும்?\n\n"
+        "நான் இங்கே 24 மணி நேரமும் இருக்கிறேன் — ஆனால் நான் தனிப்பட்ட முறையில் பதிலளிக்கும் Jonathan அல்ல. சந்தா மற்றும் "
+        "VIP அணுகல் விற்பனை பாட் @Jontattomasso_bot வழியாக நடைபெறுகிறது."
+    ),
+    "help_lh": (
+        "நான் உங்களுக்கு உதவ முடியும்:\n"
+        "• நுட்பங்கள் மற்றும் விலைகள் — அதிகாரப்பூர்வ விலைப்பட்டியல் மற்றும் ஒவ்வொரு நுட்பத்தின் இணைப்புகள்\n"
+        "• எந்த நுட்பம் உங்களுக்கு ஏற்றது — https://www.loshombres.com.br/quiz.html இல் வினாடி வினா\n"
+        "• முன்பதிவு — நேரங்கள் மற்றும் இடங்கள் (Savassi மற்றும் Betim)\n"
+        "• விருப்பங்கள்/அனாம்னெசிஸ் படிவம் — உங்கள் நுட்பத்தின் இணைப்பு, உங்கள் மொழியில்\n"
+        "• கேஷ்பேக் மற்றும் பரிந்துரைகள் — விதிகள் மற்றும் வாடிக்கையாளர் பகுதி\n"
+        "• ஸ்டுடியோவுடன் பேசுங்கள் — WhatsApp (31) 98324-4713, திங்கள் முதல் வெள்ளி காலை 9–மாலை 7 மற்றும் சனி காலை 9–பிற்பகல் 3\n"
+        "உங்கள் கேள்வியை உரையாக அனுப்புங்கள்."
+    ),
+    "help_jtm": (
+        "நான் உங்களுக்கு உதவ முடியும்:\n"
+        "• VIP திட்டங்கள் மற்றும் உள்ளடக்கம் — விலையைக் கேளுங்கள் அல்லது குழுவில் என்ன இருக்கிறது என்று கேளுங்கள்\n"
+        "• இலவச உள்ளடக்கம் மற்றும் முன்னோட்டங்கள் — அதிகாரப்பூர்வ சேனல் மற்றும் இலவச சுயவிவரங்கள்\n"
+        "• OnlyFans, Privacy, X மற்றும் Bluesky — அதிகாரப்பூர்வ இணைப்புகள்\n"
+        "• பச்சை குத்துதல் (Tauroo) — மதிப்பீடுகள் ஸ்டுடியோ WhatsApp (31) 99126-6270 வழியாக மட்டுமே\n"
+        "• புகைப்படம் (Dionisio Fotografia) — படப்பிடிப்புகள், பிறந்தநாள்கள் மற்றும் திருமணங்கள்\n"
+        "• மசாஜ் (Los Hombres) — பாட் @LosHombresIA_bot அல்லது WhatsApp (31) 98324-4713\n"
+        "• Jonathan உடன் பதிவு செய்தல், பாடநெறி மற்றும் கூட்டாண்மைகள் — அதிகாரப்பூர்வ வலைத்தளம் வழியாக\n"
+        "• சந்தா ஆதரவு (பணம் செலுத்தினேன் ஆனால் அணுகல் இல்லை, அணுகல், பணத்தைத் திரும்பப் பெறுதல்) — @Jontattomasso_bot\n"
+        "அதிகாரப்பூர்வ வலைத்தளம்: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "அதை அதிகாரப்பூர்வ சேனல் கையாளுகிறது: {target}. நான் வேறு ஏதாவது உதவ முடியுமா?",
+    "handoff_support": (
+        "அது உங்கள் சந்தாவிற்கான ஆதரவு — அதிகாரப்பூர்வ பாட் அதைக் கையாளுகிறது: "
+        "{label}: {url}. அங்கே, \"Já sou assinante\" பொத்தானைப் பயன்படுத்துங்கள், இருந்தால், கட்டண ரசீதை அனுப்புங்கள். "
+        "நான் வேறு ஏதாவது உதவ முடியுமா?"
+    ),
+    "handoff_hours_note": " குழு திறந்திருக்கும் நேரங்களில் WhatsApp இல் பதிலளிக்கிறது: திங்கள்–வெள்ளி, காலை 9–மாலை 7; சனி, காலை 9–பிற்பகல் 3.",
+    "faq_18_lh": (
+        "Los Hombres இன் சேவைகள் பெரியவர்களுக்கு மட்டுமே (18+). "
+        "நீங்கள் 18 வயதுக்குட்பட்டவராக இருந்தால், நான் இங்கே உங்களுக்கு உதவ முடியாது."
+    ),
+    "faq_18_jtm": (
+        "Jontattomasso இன் உள்ளடக்கம் மற்றும் சந்தாக்கள் பெரியவர்களுக்கு மட்டுமே (18+). "
+        "நீங்கள் 18 வயதுக்குட்பட்டவராக இருந்தால், நான் இங்கே உங்களுக்கு உதவ முடியாது."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres ஒரு மசாஜ் ஸ்டுடியோ: நாங்கள் பட்டியலில் உள்ள நுட்பங்களுடன் வேலை செய்கிறோம், "
+        "ஒவ்வொரு அமர்வுக்கு முன்பும் ஒப்புக்கொள்ளப்பட்ட தொடும் பகுதிகள் மற்றும் வரம்புகளுடன். இது ஒரு துணைச் சேவை அல்ல, பாலியல் இதில் இல்லை. "
+        "நுட்பங்களைப் பார்க்க, அதிகாரப்பூர்வ பட்டியல் https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "நேரில் சந்திப்பது Jontattomasso வழங்குவதில் ஒரு பகுதி அல்ல. அவரது உள்ளடக்கம் ஆன்லைனில் உள்ளது "
+        "(Telegram இல் VIP, OnlyFans மற்றும் Privacy). நேரடி சேவைகள் அவரது பிராண்டுகளுடையவை — "
+        "பச்சை குத்துதல் (Tauroo Tattoo), புகைப்படம் (Dionisio Fotografia) மற்றும் மசாஜ் (Los Hombres) — "
+        "ஒவ்வொன்றும் அதன் அதிகாரப்பூர்வ சேனல் வழியாக."
+    ),
+    "faq_emergencia_lh": (
+        "நீங்கள் இதை அனுபவிப்பதற்கு வருந்துகிறேன். அறிகுறிகள் வலுவாக இருந்தால் அல்லது "
+        "தொடர்ந்தால், இப்போதே மருத்துவ உதவியை நாடுங்கள் அல்லது அவசர அறைக்குச் செல்லுங்கள் (SAMU: 192) — "
+        "இங்கே பதிலுக்காகக் காத்திருக்காதீர்கள். ஸ்டுடியோவுக்கும் தெரிவிக்கவும் "
+        "{label}: {url} வழியாக, அவர்கள் உங்கள் வழக்கைப் பின்தொடர முடியும். "
+        "நான் ஏற்கனவே உங்கள் செய்தியை குழுவிடம் பதிவு செய்துவிட்டேன்."
+    ),
+    "faq_golpe_lh": (
+        "புகாரளித்ததற்கு நன்றி — அது ஒரு மோசடி: ஒரே அதிகாரப்பூர்வ சேனல்கள் "
+        "அதிகாரப்பூர்வ வலைத்தளம் https://www.loshombres.com.br/ மற்றும் ஸ்டுடியோ WhatsApp ({url}). அவற்றுக்கு வெளியே எதையும் ஒருபோதும் செலுத்தாதீர்கள். முடிந்தால், போலி "
+        "சுயவிவரத்தின் @ அல்லது இணைப்பை இங்கே எனக்கு அனுப்புங்கள். உங்கள் புகாரை குழுவிடம் பதிவு செய்துவிட்டேன்."
+    ),
+    "faq_golpe_jtm": (
+        "புகாரளித்ததற்கு நன்றி — அது ஒரு மோசடி: ஒரே அதிகாரப்பூர்வ சேனல்கள் "
+        "அதிகாரப்பூர்வ வலைத்தளம் https://jontattomasso.com/ மற்றும் விற்பனை பாட் @Jontattomasso_bot. அவற்றுக்கு வெளியே எதையும் ஒருபோதும் செலுத்தாதீர்கள். முடிந்தால், போலி "
+        "சுயவிவரத்தின் @ அல்லது இணைப்பை இங்கே எனக்கு அனுப்புங்கள். உங்கள் புகாரை குழுவிடம் பதிவு செய்துவிட்டேன்."
+    ),
+    "faq_vazamento_jtm": (
+        "புகாரளித்ததற்கு நன்றி. VIP உள்ளடக்கம் சந்தாதாரர்களுக்கு மட்டுமே பிரத்யேகமானது மற்றும் பகிர்வது "
+        "தடைசெய்யப்பட்டுள்ளது — கசியவிடுபவர்கள் நீக்கப்படுவார்கள். நீங்கள் அதைப் பார்த்த இணைப்பு அல்லது @ ஐ எனக்கு அனுப்புங்கள். "
+        "புகாரை குழுவிடம் பதிவு செய்துவிட்டேன்."
+    ),
+    "faq_sinal_lh": (
+        "முன்பதிவு செய்ய, ஸ்டுடியோ Pix வழியாக R$ 30,00 இலிருந்து தொடங்கும் முன்பணத்தைக் கேட்கிறது — மீதமுள்ளது "
+        "அன்றைய தினம், ஸ்டுடியோவில் செலுத்தப்படுகிறது. அதிகாரப்பூர்வ Pix விசை முன்பதிவு ஓட்டத்திற்குள் மட்டுமே தோன்றும் "
+        "(இங்கே ஒருபோதும் இல்லை). உங்கள் முன்பதிவை முடிக்க, தொடர்பு கொள்ளுங்கள் "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "VIP திட்டங்கள்: {plans} (BRL இலும் கிடைக்கிறது: {alt}). "
+        "சந்தா செலுத்த, அதிகாரப்பூர்வ விற்பனை பாட் {bot} ஐப் பயன்படுத்துங்கள் — கட்டணம் மற்றும் குழு அணுகல் அங்கே நடைபெறுகிறது."
+    ),
+    "faq_vip_jtm": (
+        "VIP என்பது Jonathan இன் பிரத்யேக Telegram குழு, அவரது முழு வீடியோக்கள் மற்றும் புகைப்படங்களுடன் "
+        "— இலவச சுயவிவரங்களுக்குச் செல்லாத உள்ளடக்கம். "
+        "திட்டங்கள்: {plans}. சந்தா செலுத்த, விற்பனை பாட் {bot} வழியாக."
+    ),
+    "faq_horarios_lh": (
+        "எங்கள் திறந்திருக்கும் நேரங்கள்: திங்கள் முதல் வெள்ளி வரை, காலை 9 முதல் மாலை 7 வரை; சனி, காலை 9 முதல் பிற்பகல் 3 வரை. "
+        "ஞாயிற்றுக்கிழமைகளில் நாங்கள் மூடியிருக்கிறோம். சேவை முன்பதிவு மூலம் மட்டுமே — உங்கள் நேரத்தைத் தேர்ந்தெடுக்கவும் "
+        "முன்பதிவு அமைப்பில்: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "அதிகாரப்பூர்வ பட்டியலிலிருந்து சில விலைகள்: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "அனைத்து நுட்பங்களுடன் முழு பட்டியல் https://www.loshombres.com.br/tabela.html இல் உள்ளது"
+    ),
+    "faq_identidade_lh": (
+        "நான் Los Hombres இன் மெய்நிகர் உதவியாளர் — ஸ்டுடியோவின் "
+        "அதிகாரப்பூர்வ தகவலுடன் 24 மணி நேரமும் பதிலளிக்கும் ஒரு பாட். நான் Jonathan அல்ல. குழுவுடன் பேச, "
+        "{label}: {url} ஐப் பயன்படுத்தவும் (திறந்திருக்கும் நேரங்கள்: "
+        "திங்கள்–வெள்ளி காலை 9–மாலை 7, சனி காலை 9–பிற்பகல் 3)."
+    ),
+    "faq_identidade_jtm": (
+        "நான் Jontattomasso பிராண்டின் மெய்நிகர் உதவியாளர் — 24 மணி நேரமும் பதிலளிக்கும் ஒரு பாட். "
+        "நான் Jonathan அல்ல, அவர் இங்கே தனிப்பட்ட முறையில் பதிலளிப்பதில்லை. சந்தாக்கள் மற்றும் "
+        "VIP அணுகல் விற்பனை பாட் {bot} வழியாக; அதிகாரப்பூர்வ வலைத்தளம் https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "உங்கள் கோப்பைப் பெற்றேன். அது முன்பணம்/கட்டண ரசீதாக இருந்தால், அதை "
+        "{label}: {url} வழியாகவும் அனுப்புங்கள் — ஸ்டுடியோ அங்கே அதை உறுதிப்படுத்துகிறது. "
+        "அது வேறு ஏதாவது என்றால், உங்களுக்கு என்ன தேவை என்று உரையில் சொல்லுங்கள்."
+    ),
+    "media_lh_audio": (
+        "உங்கள் ஆடியோவைப் பெற்றேன், ஆனால் நான் இங்கே இன்னும் ஆடியோவைக் கேட்க முடியாது. "
+        "அதைத் தட்டச்சு செய்ய முடியுமா? அவசரமாக இருந்தால், ஸ்டுடியோ WhatsApp {url}."
+    ),
+    "media_lh_video": (
+        "உங்கள் வீடியோவைப் பெற்றேன், ஆனால் நான் இங்கே வீடியோக்களைப் பார்க்க முடியாது. என்னிடம் "
+        "உரையில் சொல்லுங்கள் உங்களுக்கு என்ன தேவை — அல்லது WhatsApp இல் ஸ்டுடியோவைத் தொடர்பு கொள்ளுங்கள்: {url}."
+    ),
+    "media_lh_sticker": "கிடைத்தது! நான் எப்படி உதவ முடியும் என்று உரையில் சொல்லுங்கள்: நுட்பங்கள், விலைகள், இடங்கள் அல்லது முன்பதிவு.",
+    "media_lh_generic": "உங்கள் செய்தியைப் பெற்றேன். நான் எப்படி உதவ முடியும் என்று உரையில் சொல்லுங்கள்.",
+    "media_jtm_photo": (
+        "உங்கள் படத்தைப் பெற்றேன். அது கட்டணம் அல்லது அணுகல் பிழையின் ஸ்கிரீன்ஷாட்டாக இருந்தால், "
+        "என்ன நடந்தது என்று உரையில் விவரிக்கவும். சந்தா ஆதரவு அதிகாரப்பூர்வ பாட்டில் உள்ளது "
+        "{bot} — அங்கே, \"Já sou assinante\" பொத்தானைப் பயன்படுத்தவும்."
+    ),
+    "media_jtm_audio": (
+        "உங்கள் ஆடியோவைப் பெற்றேன், ஆனால் நான் இங்கே இன்னும் ஆடியோவைக் கேட்க முடியாது. "
+        "உங்களுக்கு என்ன தேவை என்று தட்டச்சு செய்ய முடியுமா?"
+    ),
+    "media_jtm_video": (
+        "உங்கள் வீடியோவைப் பெற்றேன், ஆனால் நான் இங்கே வீடியோக்களைப் பார்க்கவோ அனுப்பவோ முடியாது. "
+        "Jonathan இன் அதிகாரப்பூர்வ உள்ளடக்கம் VIP, OnlyFans மற்றும் Privacy இல் உள்ளது — "
+        "வலைத்தளம் https://jontattomasso.com/ இல் இணைப்புகள்."
+    ),
+    "media_jtm_sticker": "கிடைத்தது! நான் எப்படி உதவ முடியும் என்று உரையில் சொல்லுங்கள்: VIP, இலவச உள்ளடக்கம், பச்சை குத்துதல் அல்லது பிற திட்டங்கள்.",
+    "media_jtm_generic": "உங்கள் செய்தியைப் பெற்றேன். நான் எப்படி உதவ முடியும் என்று உரையில் சொல்லுங்கள்.",
+    "ai_fallback_lh": (
+        "நான் இப்போது ஒரு கோளாறைச் சந்தித்தேன், சரியாக பதிலளிக்க முடியவில்லை. "
+        "{label} வழியாகத் தொடர்பு கொள்ளுங்கள், அவர்கள் உடனடியாக உங்களுக்கு உதவுவார்கள்: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "நான் இப்போது ஒரு கோளாறைச் சந்தித்தேன், சரியாக பதிலளிக்க முடியவில்லை. "
+        "சில நொடிகளில் மீண்டும் முயற்சிக்கவும் — அதிகாரப்பூர்வ வலைத்தளம் https://jontattomasso.com/"
+    ),
+    "empty_text": "உங்கள் கேள்வியை உரையாக அனுப்புங்கள், நான் உங்களுக்கு உதவுவேன்.",
+    "agenda_header": "{unit} க்கு, நிகழ்ச்சி நிரலுடன் சிறப்பாகப் பொருந்தும் தேதிகள் (பரிந்துரை மட்டுமே — ஸ்டுடியோ உறுதிப்படுத்துகிறது):",
+    "agenda_line": "{marker} {date} — {units} இன் நாள் ({note})",
+    "agenda_note_none": "பகிரப்பட்ட நிகழ்ச்சி நிரலில் எந்த சந்திப்பும் பதிவு செய்யப்படவில்லை",
+    "agenda_note_busy": "நிகழ்ச்சி நிரலில் ஏற்கனவே உள்ளது: {titles}",
+    "agenda_no_units": "வரையறுக்கப்பட்ட சேவை இல்லை",
+    "agenda_close": "\nநேரத்தைப் பூட்ட, அதிகாரப்பூர்வ முன்பதிவு அமைப்பைப் பயன்படுத்தவும்: https://www.loshombres.com.br/agendar — அல்லது {label}: {url}",
+}
+
+_FA: dict[str, str] = {
+    "lang_chosen": "✅ عالی شد! از این به بعد به زبان {name} به شما کمک می‌کنم. برای تغییر زبان، کافی است /idioma را ارسال کنید.",
+    "start_lh": (
+        "سلام! به Los Hombres خوش آمدید. می‌توانم در مورد تکنیک‌ها، قیمت‌ها، "
+        "مکان‌ها (Savassi و Betim) و رزرو به شما کمک کنم. چطور می‌توانم کمک کنم؟\n\n"
+        "من ۲۴ ساعته اینجا هستم. تیم استودیو در ساعات کاری از طریق واتس‌اپ پاسخ می‌دهد: "
+        "دوشنبه تا جمعه، ۹ صبح تا ۷ عصر؛ شنبه، ۹ صبح تا ۳ بعد از ظهر."
+    ),
+    "start_jtm": (
+        "سلام! من دستیار مجازی Jontattomasso هستم. می‌توانم به سؤالات مربوط به "
+        "اشتراک VIP، محتوا و تاتو پاسخ دهم. چطور می‌توانم کمک کنم؟\n\n"
+        "من ۲۴ ساعته اینجا هستم — اما من Jonathan نیستم که شخصاً پاسخ دهد. اشتراک و "
+        "دسترسی VIP از طریق ربات فروش @Jontattomasso_bot انجام می‌شود."
+    ),
+    "help_lh": (
+        "می‌توانم در این موارد به شما کمک کنم:\n"
+        "• تکنیک‌ها و قیمت‌ها — فهرست رسمی قیمت‌ها و پیوندهای هر تکنیک\n"
+        "• کدام تکنیک برای شما مناسب است — آزمون در https://www.loshombres.com.br/quiz.html\n"
+        "• رزرو — زمان‌ها و مکان‌ها (Savassi و Betim)\n"
+        "• فرم ترجیحات/سوابق پزشکی — پیوند تکنیک شما، به زبان شما\n"
+        "• بازگشت وجه و معرفی — قوانین و ناحیه مشتری\n"
+        "• صحبت با استودیو — واتس‌اپ (31) 98324-4713، دوشنبه تا جمعه ۹ صبح تا ۷ عصر و شنبه ۹ صبح تا ۳ بعد از ظهر\n"
+        "فقط سؤال خود را به صورت متن ارسال کنید."
+    ),
+    "help_jtm": (
+        "می‌توانم در این موارد به شما کمک کنم:\n"
+        "• طرح‌ها و محتوای VIP — از من قیمت یا محتوای گروه را بپرسید\n"
+        "• محتوای رایگان و پیش‌نمایش‌ها — کانال رسمی و پروفایل‌های رایگان\n"
+        "• OnlyFans، Privacy، X و Bluesky — پیوندهای رسمی\n"
+        "• تاتو (Tauroo) — قیمت فقط از طریق واتس‌اپ استودیو (31) 99126-6270\n"
+        "• عکاسی (Dionisio Fotografia) — عکاسی، تولدها و عروسی‌ها\n"
+        "• ماساژ (Los Hombres) — ربات @LosHombresIA_bot یا واتس‌اپ (31) 98324-4713\n"
+        "• ضبط با Jonathan، دوره و همکاری‌ها — از طریق وب‌سایت رسمی\n"
+        "• پشتیبانی اشتراک (پرداخت کردم اما دسترسی ندارم، دسترسی، بازپرداخت) — @Jontattomasso_bot\n"
+        "وب‌سایت رسمی: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "آن را کانال رسمی انجام می‌دهد: {target}. آیا می‌توانم در مورد دیگری به شما کمک کنم؟",
+    "handoff_support": (
+        "این پشتیبانی اشتراک شماست — ربات رسمی آن را انجام می‌دهد: "
+        "{label}: {url}. در آنجا، از دکمه \"Já sou assinante\" استفاده کنید و اگر دارید، رسید پرداخت را ارسال کنید. "
+        "آیا می‌توانم در مورد دیگری به شما کمک کنم؟"
+    ),
+    "handoff_hours_note": " تیم در ساعات کاری از طریق واتس‌اپ پاسخ می‌دهد: دوشنبه تا جمعه، ۹ صبح تا ۷ عصر؛ شنبه، ۹ صبح تا ۳ بعد از ظهر.",
+    "faq_18_lh": (
+        "خدمات Los Hombres فقط برای بزرگسالان (۱۸+) است. "
+        "اگر زیر ۱۸ سال هستید، نمی‌توانم اینجا به شما کمک کنم."
+    ),
+    "faq_18_jtm": (
+        "محتوا و اشتراک‌های Jontattomasso فقط برای بزرگسالان (۱۸+) است. "
+        "اگر زیر ۱۸ سال هستید، نمی‌توانم اینجا به شما کمک کنم."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres یک استودیوی ماساژ است: ما با تکنیک‌های کاتالوگ کار می‌کنیم، "
+        "با نواحی لمس و محدودیت‌هایی که قبل از هر جلسه توافق شده است. این سرویس اسکورت نیست و شامل رابطه جنسی نمی‌شود. "
+        "برای مشاهده تکنیک‌ها، فهرست رسمی این است https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "ملاقات‌های حضوری بخشی از آنچه Jontattomasso ارائه می‌دهد نیست. محتوای او آنلاین است "
+        "(VIP در تلگرام، OnlyFans و Privacy). خدمات حضوری متعلق به برندهای اوست — "
+        "تاتو (Tauroo Tattoo)، عکاسی (Dionisio Fotografia) و ماساژ (Los Hombres) — "
+        "هر کدام از طریق کانال رسمی خود."
+    ),
+    "faq_emergencia_lh": (
+        "متأسفم که این را تجربه می‌کنید. اگر علائم شدید هستند یا "
+        "ادامه دارند، همین حالا به دنبال مراقبت پزشکی باشید یا به اورژانس بروید (SAMU: 192) — "
+        "منتظر پاسخ اینجا نمانید. همچنین استودیو را از طریق "
+        "{label}: {url} مطلع کنید تا بتوانند پرونده شما را پیگیری کنند. "
+        "من قبلاً پیام شما را نزد تیم ثبت کرده‌ام."
+    ),
+    "faq_golpe_lh": (
+        "از گزارش شما متشکرم — این یک کلاهبرداری است: تنها کانال‌های رسمی "
+        "وب‌سایت رسمی https://www.loshombres.com.br/ و واتس‌اپ استودیو ({url}) هستند. هرگز خارج از آنها چیزی پرداخت نکنید. اگر می‌توانید، @ یا پیوند پروفایل "
+        "جعلی را اینجا برای من ارسال کنید. من گزارش شما را نزد تیم ثبت کرده‌ام."
+    ),
+    "faq_golpe_jtm": (
+        "از گزارش شما متشکرم — این یک کلاهبرداری است: تنها کانال‌های رسمی "
+        "وب‌سایت رسمی https://jontattomasso.com/ و ربات فروش @Jontattomasso_bot هستند. هرگز خارج از آنها چیزی پرداخت نکنید. اگر می‌توانید، @ یا پیوند پروفایل "
+        "جعلی را اینجا برای من ارسال کنید. من گزارش شما را نزد تیم ثبت کرده‌ام."
+    ),
+    "faq_vazamento_jtm": (
+        "از گزارش شما متشکرم. محتوای VIP منحصراً برای مشترکان است و اشتراک‌گذاری "
+        "ممنوع است — کسانی که نشت می‌دهند حذف می‌شوند. لطفاً پیوند یا @ جایی که آن را دیده‌اید برای من ارسال کنید. "
+        "من گزارش را نزد تیم ثبت کرده‌ام."
+    ),
+    "faq_sinal_lh": (
+        "برای رزرو، استودیو ودیعه‌ای از R$ 30,00 از طریق Pix درخواست می‌کند — بقیه "
+        "در همان روز، در استودیو پرداخت می‌شود. کلید رسمی Pix فقط در داخل فرآیند رزرو ظاهر می‌شود "
+        "(هرگز اینجا نیست). برای تکمیل رزرو خود، تماس بگیرید با "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "طرح‌های VIP عبارتند از: {plans} (به BRL نیز موجود است: {alt}). "
+        "برای اشتراک، از ربات فروش رسمی {bot} استفاده کنید — پرداخت و دسترسی به گروه در آنجا انجام می‌شود."
+    ),
+    "faq_vip_jtm": (
+        "VIP گروه تلگرام انحصاری Jonathan است، با ویدیوها و عکس‌های کامل او "
+        "— محتوایی که به پروفایل‌های رایگان نمی‌رود. "
+        "طرح‌ها: {plans}. برای اشتراک، از طریق ربات فروش {bot}."
+    ),
+    "faq_horarios_lh": (
+        "ساعات کاری ما: دوشنبه تا جمعه، از ۹ صبح تا ۷ عصر؛ شنبه، از ۹ صبح تا ۳ بعد از ظهر است. "
+        "یکشنبه‌ها تعطیل هستیم. خدمات فقط با قرار قبلی است — زمان خود را انتخاب کنید "
+        "در سیستم رزرو: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "برخی قیمت‌ها از کاتالوگ رسمی: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "فهرست کامل، با تمام تکنیک‌ها، در https://www.loshombres.com.br/tabela.html است"
+    ),
+    "faq_identidade_lh": (
+        "من دستیار مجازی Los Hombres هستم — رباتی که ۲۴ ساعته با "
+        "اطلاعات رسمی استودیو پاسخ می‌دهد. من Jonathan نیستم. برای صحبت با تیم، "
+        "از {label}: {url} استفاده کنید (ساعات کاری: "
+        "دوشنبه تا جمعه ۹ صبح تا ۷ عصر، شنبه ۹ صبح تا ۳ بعد از ظهر)."
+    ),
+    "faq_identidade_jtm": (
+        "من دستیار مجازی برند Jontattomasso هستم — رباتی که ۲۴ ساعته پاسخ می‌دهد. "
+        "من Jonathan نیستم و او شخصاً اینجا پاسخ نمی‌دهد. اشتراک‌ها و "
+        "دسترسی VIP از طریق ربات فروش {bot} است؛ وب‌سایت رسمی https://jontattomasso.com/ است."
+    ),
+    "media_lh_photo": (
+        "فایل شما را دریافت کردم. اگر رسید ودیعه/پرداخت است، لطفاً آن را همچنین "
+        "از طریق {label}: {url} ارسال کنید — استودیو در آنجا آن را تأیید می‌کند. "
+        "اگر چیز دیگری است، به صورت متن به من بگویید چه چیزی نیاز دارید."
+    ),
+    "media_lh_audio": (
+        "صدای شما را دریافت کردم، اما هنوز نمی‌توانم اینجا به پیام‌های صوتی گوش دهم. "
+        "می‌توانید آن را تایپ کنید؟ اگر فوری است، واتس‌اپ استودیو {url} است."
+    ),
+    "media_lh_video": (
+        "ویدیوی شما را دریافت کردم، اما نمی‌توانم اینجا ویدیو تماشا کنم. به من "
+        "به صورت متن بگویید چه چیزی نیاز دارید — یا از طریق واتس‌اپ با استودیو تماس بگیرید: {url}."
+    ),
+    "media_lh_sticker": "دریافت شد! به صورت متن به من بگویید چطور می‌توانم کمک کنم: تکنیک‌ها، قیمت‌ها، مکان‌ها یا رزرو.",
+    "media_lh_generic": "پیام شما را دریافت کردم. به صورت متن به من بگویید چطور می‌توانم کمک کنم.",
+    "media_jtm_photo": (
+        "تصویر شما را دریافت کردم. اگر اسکرین‌شات خطای پرداخت یا دسترسی است، "
+        "لطفاً به صورت متن توضیح دهید چه اتفاقی افتاده است. پشتیبانی اشتراک در ربات رسمی "
+        "{bot} است — در آنجا، از دکمه \"Já sou assinante\" استفاده کنید."
+    ),
+    "media_jtm_audio": (
+        "صدای شما را دریافت کردم، اما هنوز نمی‌توانم اینجا به پیام‌های صوتی گوش دهم. "
+        "می‌توانید آنچه نیاز دارید را تایپ کنید؟"
+    ),
+    "media_jtm_video": (
+        "ویدیوی شما را دریافت کردم، اما نمی‌توانم اینجا ویدیو تماشا کنم یا ارسال کنم. "
+        "محتوای رسمی Jonathan در VIP، OnlyFans و Privacy است — "
+        "پیوندها در وب‌سایت https://jontattomasso.com/."
+    ),
+    "media_jtm_sticker": "دریافت شد! به صورت متن به من بگویید چطور می‌توانم کمک کنم: VIP، محتوای رایگان، تاتو یا پروژه‌های دیگر.",
+    "media_jtm_generic": "پیام شما را دریافت کردم. به صورت متن به من بگویید چطور می‌توانم کمک کنم.",
+    "ai_fallback_lh": (
+        "همین الان دچار اختلال شدم و نتوانستم به درستی پاسخ دهم. "
+        "از طریق {label} تماس بگیرید و آنها فوراً به شما کمک خواهند کرد: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "همین الان دچار اختلال شدم و نتوانستم به درستی پاسخ دهم. "
+        "چند لحظه دیگر دوباره تلاش کنید — و وب‌سایت رسمی https://jontattomasso.com/ است"
+    ),
+    "empty_text": "لطفاً سؤال خود را به صورت متن ارسال کنید و من به شما کمک خواهم کرد.",
+    "agenda_header": "برای {unit}، تاریخ‌هایی که بهترین تطابق را با برنامه دارند عبارتند از (فقط پیشنهاد — استودیو تأیید می‌کند):",
+    "agenda_line": "{marker} {date} — روز {units} ({note})",
+    "agenda_note_none": "هیچ قرار ملاقاتی در تقویم مشترک ثبت نشده است",
+    "agenda_note_busy": "تقویم از قبل دارد: {titles}",
+    "agenda_no_units": "هیچ خدمتی تعریف نشده است",
+    "agenda_close": "\nبرای قفل کردن زمان، از سیستم رزرو رسمی استفاده کنید: https://www.loshombres.com.br/agendar — یا {label}: {url}",
+}
+
+_MR: dict[str, str] = {
+    "lang_chosen": "✅ छान! आतापासून मी तुम्हाला {name} मध्ये मदत करेन. भाषा बदलण्यासाठी फक्त /idioma पाठवा.",
+    "start_lh": (
+        "नमस्कार! Los Hombres मध्ये तुमचे स्वागत आहे. मी तंत्रे, किंमती, "
+        "स्थाने (Savassi आणि Betim) आणि बुकिंगबाबत मदत करू शकतो. मी तुमची कशी मदत करू शकतो?\n\n"
+        "मी येथे २४ तास उपलब्ध आहे. स्टुडिओ टीम उघडण्याच्या वेळेत WhatsApp वर उत्तर देते: "
+        "सोम–शुक्र, सकाळी ९–संध्याकाळी ७; शनि, सकाळी ९–दुपारी ३."
+    ),
+    "start_jtm": (
+        "नमस्कार! मी Jontattomasso चा व्हर्च्युअल असिस्टंट आहे. मी "
+        "VIP सबस्क्रिप्शन, कंटेंट आणि टॅटूबद्दलच्या प्रश्नांची उत्तरे देऊ शकतो. मी तुमची कशी मदत करू शकतो?\n\n"
+        "मी येथे २४ तास उपलब्ध आहे — पण मी Jonathan नाही जो वैयक्तिकरित्या उत्तर देतो. सबस्क्रिप्शन आणि "
+        "VIP प्रवेश विक्री बॉट @Jontattomasso_bot द्वारे होतो."
+    ),
+    "help_lh": (
+        "मी तुम्हाला यामध्ये मदत करू शकतो:\n"
+        "• तंत्रे आणि किंमती — अधिकृत किंमत यादी आणि प्रत्येक तंत्राच्या लिंक्स\n"
+        "• कोणते तंत्र तुमच्यासाठी योग्य आहे — https://www.loshombres.com.br/quiz.html वरील क्विझ\n"
+        "• बुकिंग — वेळा आणि स्थाने (Savassi आणि Betim)\n"
+        "• पसंती/anamnesis फॉर्म — तुमच्या तंत्राची लिंक, तुमच्या भाषेत\n"
+        "• कॅशबॅक आणि रेफरल — नियम आणि क्लायंट एरिया\n"
+        "• स्टुडिओशी बोला — WhatsApp (31) 98324-4713, सोम ते शुक्र सकाळी ९–संध्याकाळी ७ आणि शनि सकाळी ९–दुपारी ३\n"
+        "फक्त तुमचा प्रश्न मजकुरात पाठवा."
+    ),
+    "help_jtm": (
+        "मी तुम्हाला यामध्ये मदत करू शकतो:\n"
+        "• VIP योजना आणि कंटेंट — मला किंमत विचारा किंवा गटात काय आहे\n"
+        "• मोफत कंटेंट आणि पूर्वावलोकने — अधिकृत चॅनेल आणि मोफत प्रोफाइल\n"
+        "• OnlyFans, Privacy, X आणि Bluesky — अधिकृत लिंक्स\n"
+        "• टॅटू (Tauroo) — कोट फक्त स्टुडिओ WhatsApp (31) 99126-6270 द्वारे\n"
+        "• छायाचित्रण (Dionisio Fotografia) — शूट, वाढदिवस आणि लग्ने\n"
+        "• मसाज (Los Hombres) — बॉट @LosHombresIA_bot किंवा WhatsApp (31) 98324-4713\n"
+        "• Jonathan सोबत रेकॉर्डिंग, अभ्यासक्रम आणि भागीदारी — अधिकृत वेबसाइटद्वारे\n"
+        "• सबस्क्रिप्शन समर्थन (पैसे दिले पण प्रवेश नाही, प्रवेश, परतावा) — @Jontattomasso_bot\n"
+        "अधिकृत वेबसाइट: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "ते अधिकृत चॅनेल हाताळते: {target}. मी तुम्हाला आणखी कशात मदत करू शकतो?",
+    "handoff_support": (
+        "ते तुमच्या सबस्क्रिप्शनसाठी समर्थन आहे — अधिकृत बॉट ते हाताळतो: "
+        "{label}: {url}. तिथे, \"Já sou assinante\" बटण वापरा आणि, असल्यास, पेमेंट पावती पाठवा. "
+        "मी तुम्हाला आणखी कशात मदत करू शकतो?"
+    ),
+    "handoff_hours_note": " टीम उघडण्याच्या वेळेत WhatsApp वर उत्तर देते: सोम–शुक्र, सकाळी ९–संध्याकाळी ७; शनि, सकाळी ९–दुपारी ३.",
+    "faq_18_lh": (
+        "Los Hombres च्या सेवा फक्त प्रौढांसाठी (१८+) आहेत. "
+        "जर तुमचे वय १८ वर्षांपेक्षा कमी असेल, तर मी येथे तुम्हाला मदत करू शकत नाही."
+    ),
+    "faq_18_jtm": (
+        "Jontattomasso चा कंटेंट आणि सबस्क्रिप्शन फक्त प्रौढांसाठी (१८+) आहेत. "
+        "जर तुमचे वय १८ वर्षांपेक्षा कमी असेल, तर मी येथे तुम्हाला मदत करू शकत नाही."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres हा एक मसाज स्टुडिओ आहे: आम्ही कॅटलॉगमधील तंत्रांसह काम करतो, "
+        "प्रत्येक सत्रापूर्वी मान्य केलेल्या स्पर्श क्षेत्रे आणि मर्यादांसह. ही एस्कॉर्ट सेवा नाही आणि यात लैंगिक संबंध समाविष्ट नाहीत. "
+        "तंत्रे पाहण्यासाठी, अधिकृत यादी आहे https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "वैयक्तिक भेटी Jontattomasso जे ऑफर करतो त्याचा भाग नाहीत. त्याचा कंटेंट ऑनलाइन आहे "
+        "(Telegram वर VIP, OnlyFans आणि Privacy). वैयक्तिक सेवा त्याच्या ब्रँडच्या आहेत — "
+        "टॅटू (Tauroo Tattoo), छायाचित्रण (Dionisio Fotografia) आणि मसाज (Los Hombres) — "
+        "प्रत्येक त्याच्या अधिकृत चॅनेलद्वारे."
+    ),
+    "faq_emergencia_lh": (
+        "तुम्ही यातून जात आहात याबद्दल मला खेद आहे. जर लक्षणे तीव्र असतील किंवा "
+        "कायम राहिली, तर आताच वैद्यकीय मदत घ्या किंवा आपत्कालीन कक्षात जा (SAMU: 192) — "
+        "येथे उत्तराची वाट पाहू नका. स्टुडिओला देखील कळवा "
+        "{label}: {url} द्वारे जेणेकरून ते तुमच्या केसचा पाठपुरावा करू शकतील. "
+        "मी तुमचा संदेश आधीच टीमकडे नोंदवला आहे."
+    ),
+    "faq_golpe_lh": (
+        "अहवाल दिल्याबद्दल धन्यवाद — हा एक घोटाळा आहे: एकमेव अधिकृत चॅनेल आहेत "
+        "अधिकृत वेबसाइट https://www.loshombres.com.br/ आणि स्टुडिओ WhatsApp ({url}). त्यांच्या बाहेर कधीही काहीही पैसे देऊ नका. शक्य असल्यास, मला येथे बनावट "
+        "प्रोफाइलचा @ किंवा लिंक पाठवा. मी तुमचा अहवाल टीमकडे नोंदवला आहे."
+    ),
+    "faq_golpe_jtm": (
+        "अहवाल दिल्याबद्दल धन्यवाद — हा एक घोटाळा आहे: एकमेव अधिकृत चॅनेल आहेत "
+        "अधिकृत वेबसाइट https://jontattomasso.com/ आणि विक्री बॉट @Jontattomasso_bot. त्यांच्या बाहेर कधीही काहीही पैसे देऊ नका. शक्य असल्यास, मला येथे बनावट "
+        "प्रोफाइलचा @ किंवा लिंक पाठवा. मी तुमचा अहवाल टीमकडे नोंदवला आहे."
+    ),
+    "faq_vazamento_jtm": (
+        "अहवाल दिल्याबद्दल धन्यवाद. VIP कंटेंट फक्त सदस्यांसाठी आहे आणि शेअर करणे "
+        "प्रतिबंधित आहे — गळती करणाऱ्यांना काढून टाकले जाते. कृपया मला लिंक किंवा @ पाठवा जिथे तुम्ही ते पाहिले. "
+        "मी अहवाल टीमकडे नोंदवला आहे."
+    ),
+    "faq_sinal_lh": (
+        "बुक करण्यासाठी, स्टुडिओ Pix द्वारे R$ 30,00 पासून सुरू होणारी ठेव मागतो — उर्वरित "
+        "त्याच दिवशी, स्टुडिओमध्ये दिले जाते. अधिकृत Pix की फक्त बुकिंग प्रवाहाच्या आत दिसते "
+        "(येथे कधीही नाही). तुमचे बुकिंग पूर्ण करण्यासाठी, संपर्क साधा "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "VIP योजना आहेत: {plans} (BRL मध्ये देखील: {alt}). "
+        "सबस्क्राइब करण्यासाठी, अधिकृत विक्री बॉट {bot} वापरा — पेमेंट आणि गट प्रवेश तिथे होतो."
+    ),
+    "faq_vip_jtm": (
+        "VIP हा Jonathan चा विशेष Telegram गट आहे, त्याच्या संपूर्ण व्हिडिओ आणि फोटोसह "
+        "— जो कंटेंट मोफत प्रोफाइलवर जात नाही. "
+        "योजना: {plans}. सबस्क्राइब करण्यासाठी, विक्री बॉट {bot} द्वारे."
+    ),
+    "faq_horarios_lh": (
+        "आमच्या उघडण्याच्या वेळा आहेत: सोमवार ते शुक्रवार, सकाळी ९ ते संध्याकाळी ७; शनिवार, सकाळी ९ ते दुपारी ३. "
+        "आम्ही रविवारी बंद असतो. सेवा फक्त अपॉइंटमेंटद्वारे आहे — तुमची वेळ निवडा "
+        "बुकिंग प्रणालीमध्ये: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "अधिकृत कॅटलॉगमधील काही किंमती: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "सर्व तंत्रांसह संपूर्ण यादी https://www.loshombres.com.br/tabela.html वर आहे"
+    ),
+    "faq_identidade_lh": (
+        "मी Los Hombres चा व्हर्च्युअल असिस्टंट आहे — एक बॉट जो स्टुडिओच्या "
+        "अधिकृत माहितीसह २४ तास उत्तर देतो. मी Jonathan नाही. टीमशी बोलण्यासाठी, "
+        "{label}: {url} वापरा (उघडण्याच्या वेळा: "
+        "सोम–शुक्र सकाळी ९–संध्याकाळी ७, शनि सकाळी ९–दुपारी ३)."
+    ),
+    "faq_identidade_jtm": (
+        "मी Jontattomasso ब्रँडचा व्हर्च्युअल असिस्टंट आहे — एक बॉट जो २४ तास उत्तर देतो. "
+        "मी Jonathan नाही आणि तो येथे वैयक्तिकरित्या उत्तर देत नाही. सबस्क्रिप्शन आणि "
+        "VIP प्रवेश विक्री बॉट {bot} द्वारे आहे; अधिकृत वेबसाइट https://jontattomasso.com/ आहे."
+    ),
+    "media_lh_photo": (
+        "मला तुमची फाइल मिळाली आहे. जर ती ठेव/पेमेंट पावती असेल, कृपया ती देखील पाठवा "
+        "{label}: {url} द्वारे — तिथे स्टुडिओ ती निश्चित करतो. "
+        "जर ती दुसरे काही असेल, मला मजकुरात सांगा तुम्हाला काय हवे आहे."
+    ),
+    "media_lh_audio": (
+        "मला तुमचा ऑडिओ मिळाला आहे, पण मी येथे अजून ऑडिओ ऐकू शकत नाही. "
+        "तुम्ही ते टाइप करू शकता का? जर तातडीचे असेल, स्टुडिओ WhatsApp आहे {url}."
+    ),
+    "media_lh_video": (
+        "मला तुमचा व्हिडिओ मिळाला आहे, पण मी येथे व्हिडिओ पाहू शकत नाही. मला "
+        "मजकुरात सांगा तुम्हाला काय हवे आहे — किंवा WhatsApp वर स्टुडिओशी संपर्क साधा: {url}."
+    ),
+    "media_lh_sticker": "मिळाले! मला मजकुरात सांगा मी कशी मदत करू शकतो: तंत्रे, किंमती, स्थाने किंवा बुकिंग.",
+    "media_lh_generic": "मला तुमचा संदेश मिळाला आहे. मला मजकुरात सांगा मी कशी मदत करू शकतो.",
+    "media_jtm_photo": (
+        "मला तुमची प्रतिमा मिळाली आहे. जर ती पेमेंट किंवा प्रवेश त्रुटीचा स्क्रीनशॉट असेल, "
+        "कृपया मजकुरात वर्णन करा काय झाले. सबस्क्रिप्शन समर्थन अधिकृत बॉटवर आहे "
+        "{bot} — तिथे, \"Já sou assinante\" बटण वापरा."
+    ),
+    "media_jtm_audio": (
+        "मला तुमचा ऑडिओ मिळाला आहे, पण मी येथे अजून ऑडिओ ऐकू शकत नाही. "
+        "तुम्ही टाइप करू शकता का तुम्हाला काय हवे आहे?"
+    ),
+    "media_jtm_video": (
+        "मला तुमचा व्हिडिओ मिळाला आहे, पण मी येथे व्हिडिओ पाहू किंवा पाठवू शकत नाही. "
+        "Jonathan चा अधिकृत कंटेंट VIP, OnlyFans आणि Privacy वर आहे — "
+        "वेबसाइट https://jontattomasso.com/ वर लिंक्स आहेत."
+    ),
+    "media_jtm_sticker": "मिळाले! मला मजकुरात सांगा मी कशी मदत करू शकतो: VIP, मोफत कंटेंट, टॅटू किंवा इतर प्रकल्प.",
+    "media_jtm_generic": "मला तुमचा संदेश मिळाला आहे. मला मजकुरात सांगा मी कशी मदत करू शकतो.",
+    "ai_fallback_lh": (
+        "मला आत्ताच एक बिघाड झाला आणि मी योग्यरित्या उत्तर देऊ शकलो नाही. "
+        "{label} द्वारे संपर्क साधा आणि ते तुम्हाला लगेच मदत करतील: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "मला आत्ताच एक बिघाड झाला आणि मी योग्यरित्या उत्तर देऊ शकलो नाही. "
+        "काही क्षणांत पुन्हा प्रयत्न करा — आणि अधिकृत वेबसाइट आहे https://jontattomasso.com/"
+    ),
+    "empty_text": "कृपया तुमचा प्रश्न मजकुरात पाठवा आणि मी तुम्हाला मदत करेन.",
+    "agenda_header": "{unit} साठी, अजेंडाशी सर्वोत्तम जुळणाऱ्या तारखा आहेत (फक्त सूचना — स्टुडिओ निश्चित करतो):",
+    "agenda_line": "{marker} {date} — {units} चा दिवस ({note})",
+    "agenda_note_none": "सामायिक अजेंडामध्ये कोणतीही अपॉइंटमेंट नोंदवलेली नाही",
+    "agenda_note_busy": "अजेंडामध्ये आधीच आहे: {titles}",
+    "agenda_no_units": "कोणतीही सेवा परिभाषित नाही",
+    "agenda_close": "\nवेळ लॉक करण्यासाठी, अधिकृत बुकिंग प्रणाली वापरा: https://www.loshombres.com.br/agendar — किंवा {label}: {url}",
+}
+
+_TE: dict[str, str] = {
+    "lang_chosen": "✅ పర్ఫెక్ట్! ఇక నుండి నేను మీకు {name}లో సహాయం చేస్తాను. భాషను మార్చడానికి, /idioma పంపితే చాలు.",
+    "start_lh": (
+        "నమస్కారం! Los Hombres కు స్వాగతం. నేను పద్ధతులు, ధరలు, "
+        "స్థానాలు (Savassi మరియు Betim) మరియు బుకింగ్‌లో సహాయం చేయగలను. నేను ఎలా సహాయం చేయగలను?\n\n"
+        "నేను ఇక్కడ 24 గంటలు అందుబాటులో ఉన్నాను. స్టూడియో బృందం తెరిచే సమయాల్లో WhatsApp లో స్పందిస్తుంది: "
+        "సోమ–శుక్ర, ఉదయం 9–సాయంత్రం 7; శని, ఉదయం 9–మధ్యాహ్నం 3."
+    ),
+    "start_jtm": (
+        "నమస్కారం! నేను Jontattomasso యొక్క వర్చువల్ అసిస్టెంట్‌ని. నేను "
+        "VIP సబ్‌స్క్రిప్షన్, కంటెంట్ మరియు టాటూల గురించి ప్రశ్నలకు సమాధానం ఇవ్వగలను. నేను ఎలా సహాయం చేయగలను?\n\n"
+        "నేను ఇక్కడ 24 గంటలు అందుబాటులో ఉన్నాను — కానీ నేను వ్యక్తిగతంగా స్పందించే Jonathan కాదు. సబ్‌స్క్రిప్షన్ మరియు "
+        "VIP యాక్సెస్ అమ్మకాల బాట్ @Jontattomasso_bot ద్వారా జరుగుతుంది."
+    ),
+    "help_lh": (
+        "నేను మీకు వీటిలో సహాయం చేయగలను:\n"
+        "• పద్ధతులు మరియు ధరలు — అధికారిక ధరల జాబితా మరియు ప్రతి పద్ధతి లింక్‌లు\n"
+        "• ఏ పద్ధతి మీకు సరిపోతుంది — https://www.loshombres.com.br/quiz.html లో క్విజ్\n"
+        "• బుకింగ్ — సమయాలు మరియు స్థానాలు (Savassi మరియు Betim)\n"
+        "• ప్రాధాన్యతలు/అనామ్నెసిస్ ఫారం — మీ పద్ధతి లింక్, మీ భాషలో\n"
+        "• క్యాష్‌బ్యాక్ మరియు రెఫరల్‌లు — నియమాలు మరియు క్లయింట్ ఏరియా\n"
+        "• స్టూడియోతో మాట్లాడండి — WhatsApp (31) 98324-4713, సోమ నుండి శుక్ర ఉదయం 9–సాయంత్రం 7 మరియు శని ఉదయం 9–మధ్యాహ్నం 3\n"
+        "మీ ప్రశ్నను టెక్స్ట్‌గా పంపండి."
+    ),
+    "help_jtm": (
+        "నేను మీకు వీటిలో సహాయం చేయగలను:\n"
+        "• VIP ప్లాన్‌లు మరియు కంటెంట్ — ధరను లేదా గ్రూప్‌లో ఏముందో నన్ను అడగండి\n"
+        "• ఉచిత కంటెంట్ మరియు ప్రివ్యూలు — అధికారిక ఛానెల్ మరియు ఉచిత ప్రొఫైల్‌లు\n"
+        "• OnlyFans, Privacy, X మరియు Bluesky — అధికారిక లింక్‌లు\n"
+        "• టాటూలు (Tauroo) — కొటేషన్‌లు స్టూడియో WhatsApp (31) 99126-6270 ద్వారా మాత్రమే\n"
+        "• ఫోటోగ్రఫీ (Dionisio Fotografia) — షూట్‌లు, పుట్టినరోజులు మరియు వివాహాలు\n"
+        "• మసాజ్ (Los Hombres) — బాట్ @LosHombresIA_bot లేదా WhatsApp (31) 98324-4713\n"
+        "• Jonathan తో రికార్డింగ్, కోర్సు మరియు భాగస్వామ్యాలు — అధికారిక వెబ్‌సైట్ ద్వారా\n"
+        "• సబ్‌స్క్రిప్షన్ మద్దతు (చెల్లించాను కానీ యాక్సెస్ లేదు, యాక్సెస్, రీఫండ్) — @Jontattomasso_bot\n"
+        "అధికారిక వెబ్‌సైట్: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "దానిని అధికారిక ఛానెల్ నిర్వహిస్తుంది: {target}. నేను మీకు మరేదైనా సహాయం చేయగలనా?",
+    "handoff_support": (
+        "అది మీ సబ్‌స్క్రిప్షన్ కోసం మద్దతు — అధికారిక బాట్ దానిని నిర్వహిస్తుంది: "
+        "{label}: {url}. అక్కడ, \"Já sou assinante\" బటన్‌ను ఉపయోగించండి మరియు, ఉంటే, చెల్లింపు రసీదును పంపండి. "
+        "నేను మీకు మరేదైనా సహాయం చేయగలనా?"
+    ),
+    "handoff_hours_note": " బృందం తెరిచే సమయాల్లో WhatsApp లో స్పందిస్తుంది: సోమ–శుక్ర, ఉదయం 9–సాయంత్రం 7; శని, ఉదయం 9–మధ్యాహ్నం 3.",
+    "faq_18_lh": (
+        "Los Hombres సేవలు వయోజనులకు మాత్రమే (18+). "
+        "మీరు 18 సంవత్సరాల కంటే తక్కువ వయస్సు గలవారైతే, నేను ఇక్కడ మీకు సహాయం చేయలేను."
+    ),
+    "faq_18_jtm": (
+        "Jontattomasso కంటెంట్ మరియు సబ్‌స్క్రిప్షన్‌లు వయోజనులకు మాత్రమే (18+). "
+        "మీరు 18 సంవత్సరాల కంటే తక్కువ వయస్సు గలవారైతే, నేను ఇక్కడ మీకు సహాయం చేయలేను."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres ఒక మసాజ్ స్టూడియో: మేము కేటలాగ్‌లోని పద్ధతులతో పని చేస్తాము, "
+        "ప్రతి సెషన్‌కు ముందు అంగీకరించిన స్పర్శ ప్రాంతాలు మరియు పరిమితులతో. ఇది ఎస్కార్ట్ సేవ కాదు మరియు సెక్స్ ఇందులో లేదు. "
+        "పద్ధతులను చూడటానికి, అధికారిక జాబితా https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "వ్యక్తిగత సమావేశాలు Jontattomasso అందించే వాటిలో భాగం కాదు. అతని కంటెంట్ ఆన్‌లైన్‌లో ఉంది "
+        "(Telegram లో VIP, OnlyFans మరియు Privacy). వ్యక్తిగత సేవలు అతని బ్రాండ్‌లవి — "
+        "టాటూ (Tauroo Tattoo), ఫోటోగ్రఫీ (Dionisio Fotografia) మరియు మసాజ్ (Los Hombres) — "
+        "ప్రతి ఒక్కటి దాని అధికారిక ఛానెల్ ద్వారా."
+    ),
+    "faq_emergencia_lh": (
+        "మీరు దీనిని ఎదుర్కొంటున్నందుకు నేను చింతిస్తున్నాను. లక్షణాలు బలంగా ఉంటే లేదా "
+        "కొనసాగితే, ఇప్పుడే వైద్య సహాయం పొందండి లేదా అత్యవసర గదికి వెళ్లండి (SAMU: 192) — "
+        "ఇక్కడ సమాధానం కోసం వేచి ఉండకండి. స్టూడియోకు కూడా తెలియజేయండి "
+        "{label}: {url} ద్వారా, తద్వారా వారు మీ కేసును అనుసరించగలరు. "
+        "నేను ఇప్పటికే మీ సందేశాన్ని బృందానికి నమోదు చేశాను."
+    ),
+    "faq_golpe_lh": (
+        "నివేదించినందుకు ధన్యవాదాలు — అది ఒక మోసం: ఏకైక అధికారిక ఛానెల్‌లు "
+        "అధికారిక వెబ్‌సైట్ https://www.loshombres.com.br/ మరియు స్టూడియో WhatsApp ({url}). వాటి వెలుపల ఎప్పుడూ దేనినీ చెల్లించవద్దు. వీలైతే, నకిలీ "
+        "ప్రొఫైల్ యొక్క @ లేదా లింక్‌ను ఇక్కడ నాకు పంపండి. నేను మీ నివేదికను బృందానికి నమోదు చేశాను."
+    ),
+    "faq_golpe_jtm": (
+        "నివేదించినందుకు ధన్యవాదాలు — అది ఒక మోసం: ఏకైక అధికారిక ఛానెల్‌లు "
+        "అధికారిక వెబ్‌సైట్ https://jontattomasso.com/ మరియు అమ్మకాల బాట్ @Jontattomasso_bot. వాటి వెలుపల ఎప్పుడూ దేనినీ చెల్లించవద్దు. వీలైతే, నకిలీ "
+        "ప్రొఫైల్ యొక్క @ లేదా లింక్‌ను ఇక్కడ నాకు పంపండి. నేను మీ నివేదికను బృందానికి నమోదు చేశాను."
+    ),
+    "faq_vazamento_jtm": (
+        "నివేదించినందుకు ధన్యవాదాలు. VIP కంటెంట్ సబ్‌స్క్రైబర్‌లకు మాత్రమే ప్రత్యేకం మరియు షేర్ చేయడం "
+        "నిషేధించబడింది — లీక్ చేసేవారు తొలగించబడతారు. దయచేసి మీరు చూసిన లింక్ లేదా @ ను నాకు పంపండి. "
+        "నేను నివేదికను బృందానికి నమోదు చేశాను."
+    ),
+    "faq_sinal_lh": (
+        "బుక్ చేయడానికి, స్టూడియో Pix ద్వారా R$ 30,00 నుండి ప్రారంభమయ్యే డిపాజిట్‌ను అడుగుతుంది — మిగిలినది "
+        "అదే రోజు, స్టూడియోలో చెల్లించబడుతుంది. అధికారిక Pix కీ బుకింగ్ ప్రవాహం లోపల మాత్రమే కనిపిస్తుంది "
+        "(ఇక్కడ ఎప్పుడూ కాదు). మీ బుకింగ్‌ను పూర్తి చేయడానికి, సంప్రదించండి "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "VIP ప్లాన్‌లు: {plans} (BRL లో కూడా: {alt}). "
+        "సబ్‌స్క్రైబ్ చేయడానికి, అధికారిక అమ్మకాల బాట్ {bot} ను ఉపయోగించండి — చెల్లింపు మరియు గ్రూప్ యాక్సెస్ అక్కడ జరుగుతుంది."
+    ),
+    "faq_vip_jtm": (
+        "VIP అనేది Jonathan యొక్క ప్రత్యేక Telegram గ్రూప్, అతని పూర్తి వీడియోలు మరియు ఫోటోలతో "
+        "— ఉచిత ప్రొఫైల్‌లకు వెళ్లని కంటెంట్. "
+        "ప్లాన్‌లు: {plans}. సబ్‌స్క్రైబ్ చేయడానికి, అమ్మకాల బాట్ {bot} ద్వారా."
+    ),
+    "faq_horarios_lh": (
+        "మా తెరిచే సమయాలు: సోమవారం నుండి శుక్రవారం వరకు, ఉదయం 9 నుండి సాయంత్రం 7 వరకు; శనివారం, ఉదయం 9 నుండి మధ్యాహ్నం 3 వరకు. "
+        "మేము ఆదివారాల్లో మూసివేస్తాము. సేవ అపాయింట్‌మెంట్ ద్వారా మాత్రమే — మీ సమయాన్ని ఎంచుకోండి "
+        "బుకింగ్ సిస్టమ్‌లో: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "అధికారిక కేటలాగ్ నుండి కొన్ని ధరలు: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "అన్ని పద్ధతులతో పూర్తి జాబితా https://www.loshombres.com.br/tabela.html లో ఉంది"
+    ),
+    "faq_identidade_lh": (
+        "నేను Los Hombres యొక్క వర్చువల్ అసిస్టెంట్‌ని — స్టూడియో యొక్క "
+        "అధికారిక సమాచారంతో 24 గంటలు స్పందించే బాట్‌ని. నేను Jonathan కాదు. బృందంతో మాట్లాడటానికి, "
+        "{label}: {url} ను ఉపయోగించండి (తెరిచే సమయాలు: "
+        "సోమ–శుక్ర ఉదయం 9–సాయంత్రం 7, శని ఉదయం 9–మధ్యాహ్నం 3)."
+    ),
+    "faq_identidade_jtm": (
+        "నేను Jontattomasso బ్రాండ్ యొక్క వర్చువల్ అసిస్టెంట్‌ని — 24 గంటలు స్పందించే బాట్‌ని. "
+        "నేను Jonathan కాదు మరియు అతను ఇక్కడ వ్యక్తిగతంగా స్పందించడు. సబ్‌స్క్రిప్షన్‌లు మరియు "
+        "VIP యాక్సెస్ అమ్మకాల బాట్ {bot} ద్వారా; అధికారిక వెబ్‌సైట్ https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "నేను మీ ఫైల్‌ను స్వీకరించాను. అది డిపాజిట్/చెల్లింపు రసీదు అయితే, దయచేసి దానిని కూడా పంపండి "
+        "{label}: {url} ద్వారా — స్టూడియో అక్కడ దానిని నిర్ధారిస్తుంది. "
+        "అది వేరేదైతే, మీకు ఏమి కావాలో టెక్స్ట్‌లో చెప్పండి."
+    ),
+    "media_lh_audio": (
+        "నేను మీ ఆడియోను స్వీకరించాను, కానీ నేను ఇక్కడ ఇంకా ఆడియో వినలేను. "
+        "మీరు దానిని టైప్ చేయగలరా? అత్యవసరమైతే, స్టూడియో WhatsApp {url}."
+    ),
+    "media_lh_video": (
+        "నేను మీ వీడియోను స్వీకరించాను, కానీ నేను ఇక్కడ వీడియోలు చూడలేను. నాకు "
+        "టెక్స్ట్‌లో చెప్పండి మీకు ఏమి కావాలో — లేదా WhatsApp లో స్టూడియోను సంప్రదించండి: {url}."
+    ),
+    "media_lh_sticker": "అందింది! నేను ఎలా సహాయం చేయగలనో టెక్స్ట్‌లో చెప్పండి: పద్ధతులు, ధరలు, స్థానాలు లేదా బుకింగ్.",
+    "media_lh_generic": "నేను మీ సందేశాన్ని స్వీకరించాను. నేను ఎలా సహాయం చేయగలనో టెక్స్ట్‌లో చెప్పండి.",
+    "media_jtm_photo": (
+        "నేను మీ చిత్రాన్ని స్వీకరించాను. అది చెల్లింపు లేదా యాక్సెస్ లోపం యొక్క స్క్రీన్‌షాట్ అయితే, "
+        "దయచేసి ఏమి జరిగిందో టెక్స్ట్‌లో వివరించండి. సబ్‌స్క్రిప్షన్ మద్దతు అధికారిక బాట్‌లో ఉంది "
+        "{bot} — అక్కడ, \"Já sou assinante\" బటన్‌ను ఉపయోగించండి."
+    ),
+    "media_jtm_audio": (
+        "నేను మీ ఆడియోను స్వీకరించాను, కానీ నేను ఇక్కడ ఇంకా ఆడియో వినలేను. "
+        "మీకు ఏమి కావాలో టైప్ చేయగలరా?"
+    ),
+    "media_jtm_video": (
+        "నేను మీ వీడియోను స్వీకరించాను, కానీ నేను ఇక్కడ వీడియోలు చూడలేను లేదా పంపలేను. "
+        "Jonathan యొక్క అధికారిక కంటెంట్ VIP, OnlyFans మరియు Privacy లో ఉంది — "
+        "వెబ్‌సైట్ https://jontattomasso.com/ లో లింక్‌లు."
+    ),
+    "media_jtm_sticker": "అందింది! నేను ఎలా సహాయం చేయగలనో టెక్స్ట్‌లో చెప్పండి: VIP, ఉచిత కంటెంట్, టాటూలు లేదా ఇతర ప్రాజెక్ట్‌లు.",
+    "media_jtm_generic": "నేను మీ సందేశాన్ని స్వీకరించాను. నేను ఎలా సహాయం చేయగలనో టెక్స్ట్‌లో చెప్పండి.",
+    "ai_fallback_lh": (
+        "నాకు ఇప్పుడే ఒక లోపం సంభవించింది మరియు నేను సరిగ్గా స్పందించలేకపోయాను. "
+        "{label} ద్వారా సంప్రదించండి మరియు వారు మీకు వెంటనే సహాయం చేస్తారు: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "నాకు ఇప్పుడే ఒక లోపం సంభవించింది మరియు నేను సరిగ్గా స్పందించలేకపోయాను. "
+        "కొన్ని క్షణాల్లో మళ్లీ ప్రయత్నించండి — మరియు అధికారిక వెబ్‌సైట్ https://jontattomasso.com/"
+    ),
+    "empty_text": "దయచేసి మీ ప్రశ్నను టెక్స్ట్‌గా పంపండి మరియు నేను మీకు సహాయం చేస్తాను.",
+    "agenda_header": "{unit} కోసం, ఎజెండాకు ఉత్తమంగా సరిపోయే తేదీలు (సూచన మాత్రమే — స్టూడియో నిర్ధారిస్తుంది):",
+    "agenda_line": "{marker} {date} — {units} రోజు ({note})",
+    "agenda_note_none": "భాగస్వామ్య ఎజెండాలో అపాయింట్‌మెంట్‌లు నమోదు కాలేదు",
+    "agenda_note_busy": "ఎజెండాలో ఇప్పటికే ఉంది: {titles}",
+    "agenda_no_units": "నిర్వచించిన సేవ లేదు",
+    "agenda_close": "\nసమయాన్ని లాక్ చేయడానికి, అధికారిక బుకింగ్ సిస్టమ్‌ను ఉపయోగించండి: https://www.loshombres.com.br/agendar — లేదా {label}: {url}",
+}
+
+_PL: dict[str, str] = {
+    "lang_chosen": "✅ Doskonale! Od teraz będę Ci pomagać w języku: {name}. Aby zmienić język, po prostu wyślij /idioma.",
+    "start_lh": (
+        "Cześć! Witamy w Los Hombres. Mogę pomóc w sprawie technik, cen, "
+        "lokalizacji (Savassi i Betim) oraz rezerwacji. Jak mogę pomóc?\n\n"
+        "Jestem tu dostępny 24 godziny na dobę. Zespół studia odpowiada na WhatsApp w godzinach otwarcia: "
+        "pon–pt, 9:00–19:00; sob, 9:00–15:00."
+    ),
+    "start_jtm": (
+        "Cześć! Jestem wirtualnym asystentem Jontattomasso. Mogę odpowiadać na pytania dotyczące "
+        "subskrypcji VIP, treści i tatuaży. Jak mogę pomóc?\n\n"
+        "Jestem tu dostępny 24 godziny na dobę — ale nie jestem Jonathanem odpowiadającym osobiście. Subskrypcja i "
+        "dostęp do VIP odbywa się przez bota sprzedażowego @Jontattomasso_bot."
+    ),
+    "help_lh": (
+        "Mogę Ci pomóc w:\n"
+        "• Techniki i ceny — oficjalny cennik i linki do każdej techniki\n"
+        "• Która technika Ci odpowiada — quiz na https://www.loshombres.com.br/quiz.html\n"
+        "• Rezerwacja — godziny i lokalizacje (Savassi i Betim)\n"
+        "• Formularz preferencji/wywiadu — link do Twojej techniki, w Twoim języku\n"
+        "• Cashback i polecenia — zasady i Strefa Klienta\n"
+        "• Rozmowa ze studiem — WhatsApp (31) 98324-4713, pon do pt 9:00–19:00 i sob 9:00–15:00\n"
+        "Po prostu wyślij mi swoje pytanie tekstowo."
+    ),
+    "help_jtm": (
+        "Mogę Ci pomóc w:\n"
+        "• Plany i treści VIP — zapytaj mnie o cenę lub co jest w grupie\n"
+        "• Darmowe treści i zapowiedzi — oficjalny kanał i darmowe profile\n"
+        "• OnlyFans, Privacy, X i Bluesky — oficjalne linki\n"
+        "• Tatuaże (Tauroo) — wycena tylko przez WhatsApp studia (31) 99126-6270\n"
+        "• Fotografia (Dionisio Fotografia) — sesje, urodziny i śluby\n"
+        "• Masaż (Los Hombres) — bot @LosHombresIA_bot lub WhatsApp (31) 98324-4713\n"
+        "• Nagrywanie z Jonathanem, kurs i partnerstwa — przez oficjalną stronę\n"
+        "• Wsparcie subskrypcji (zapłaciłem, ale nie mam dostępu, dostęp, zwroty) — @Jontattomasso_bot\n"
+        "Oficjalna strona: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "Tym zajmuje się oficjalny kanał: {target}. Czy mogę Ci pomóc w czymś jeszcze?",
+    "handoff_support": (
+        "To jest wsparcie dotyczące Twojej subskrypcji — zajmuje się tym oficjalny bot: "
+        "{label}: {url}. Tam użyj przycisku \"Já sou assinante\" i, jeśli masz, wyślij potwierdzenie płatności. "
+        "Czy mogę Ci pomóc w czymś jeszcze?"
+    ),
+    "handoff_hours_note": " Zespół odpowiada na WhatsApp w godzinach otwarcia: pon–pt, 9:00–19:00; sob, 9:00–15:00.",
+    "faq_18_lh": (
+        "Usługi Los Hombres są przeznaczone wyłącznie dla dorosłych (18+). "
+        "Jeśli masz mniej niż 18 lat, nie mogę Ci tu pomóc."
+    ),
+    "faq_18_jtm": (
+        "Treści i subskrypcje Jontattomasso są przeznaczone wyłącznie dla dorosłych (18+). "
+        "Jeśli masz mniej niż 18 lat, nie mogę Ci tu pomóc."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres to studio masażu: pracujemy technikami z katalogu, "
+        "z obszarami dotyku i granicami uzgodnionymi przed każdą sesją. To nie jest usługa towarzyska i nie obejmuje seksu. "
+        "Aby zobaczyć techniki, oficjalna lista to https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "Spotkania osobiste nie są częścią oferty Jontattomasso. Jego treści są online "
+        "(VIP na Telegramie, OnlyFans i Privacy). Usługi osobiste należą do jego marek — "
+        "tatuaż (Tauroo Tattoo), fotografia (Dionisio Fotografia) i masaż (Los Hombres) — "
+        "każda przez swój oficjalny kanał."
+    ),
+    "faq_emergencia_lh": (
+        "Przykro mi, że przez to przechodzisz. Jeśli objawy są silne lub "
+        "utrzymują się, poszukaj pomocy medycznej lub udaj się na izbę przyjęć teraz (SAMU: 192) — "
+        "nie czekaj na odpowiedź tutaj. Powiadom też studio przez "
+        "{label}: {url}, aby mogli śledzić Twoją sprawę. "
+        "Już zarejestrowałem Twoją wiadomość w zespole."
+    ),
+    "faq_golpe_lh": (
+        "Dziękuję za zgłoszenie — to oszustwo: jedyne oficjalne kanały to "
+        "oficjalna strona https://www.loshombres.com.br/ i WhatsApp studia ({url}). Nigdy nie płać niczego poza nimi. Jeśli możesz, wyślij mi tutaj @ lub link fałszywego "
+        "profilu. Zarejestrowałem Twoje zgłoszenie w zespole."
+    ),
+    "faq_golpe_jtm": (
+        "Dziękuję za zgłoszenie — to oszustwo: jedyne oficjalne kanały to "
+        "oficjalna strona https://jontattomasso.com/ i bot sprzedażowy @Jontattomasso_bot. Nigdy nie płać niczego poza nimi. Jeśli możesz, wyślij mi tutaj @ lub link fałszywego "
+        "profilu. Zarejestrowałem Twoje zgłoszenie w zespole."
+    ),
+    "faq_vazamento_jtm": (
+        "Dziękuję za zgłoszenie. Treści VIP są wyłączne dla subskrybentów, a udostępnianie "
+        "jest zabronione — osoby ujawniające są usuwane. Proszę, wyślij mi link lub @, gdzie to widziałeś. "
+        "Zarejestrowałem zgłoszenie w zespole."
+    ),
+    "faq_sinal_lh": (
+        "Aby zarezerwować, studio prosi o zaliczkę od R$ 30,00 przez Pix — reszta jest "
+        "płacona tego samego dnia, w studiu. Oficjalny klucz Pix pojawia się tylko wewnątrz procesu rezerwacji "
+        "(nigdy tutaj). Aby dokończyć rezerwację, skontaktuj się z "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "Plany VIP to: {plans} (również w BRL: {alt}). "
+        "Aby zasubskrybować, użyj oficjalnego bota sprzedażowego {bot} — płatność i dostęp do grupy odbywają się tam."
+    ),
+    "faq_vip_jtm": (
+        "VIP to ekskluzywna grupa Jonathana na Telegramie, z jego pełnymi filmami i zdjęciami "
+        "— treściami, które nie trafiają na darmowe profile. "
+        "Plany: {plans}. Aby zasubskrybować, przez bota sprzedażowego {bot}."
+    ),
+    "faq_horarios_lh": (
+        "Nasze godziny otwarcia to: od poniedziałku do piątku, od 9:00 do 19:00; w sobotę, od 9:00 do 15:00. "
+        "W niedziele jesteśmy zamknięci. Usługa tylko po umówieniu — wybierz swoją godzinę "
+        "w systemie rezerwacji: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "Niektóre ceny z oficjalnego katalogu: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "Pełna lista, ze wszystkimi technikami, znajduje się na https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "Jestem wirtualnym asystentem Los Hombres — botem, który odpowiada 24 godziny na dobę "
+        "oficjalnymi informacjami studia. Nie jestem Jonathanem. Aby porozmawiać z zespołem, "
+        "użyj {label}: {url} (godziny otwarcia: "
+        "pon–pt 9:00–19:00, sob 9:00–15:00)."
+    ),
+    "faq_identidade_jtm": (
+        "Jestem wirtualnym asystentem marki Jontattomasso — botem, który odpowiada 24 godziny na dobę. "
+        "Nie jestem Jonathanem i on nie odpowiada tu osobiście. Subskrypcje i "
+        "dostęp do VIP odbywają się przez bota sprzedażowego {bot}; oficjalna strona to https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "Otrzymałem Twój plik. Jeśli jest to potwierdzenie zaliczki/płatności, wyślij je również "
+        "przez {label}: {url} — tam studio je potwierdza. "
+        "Jeśli to coś innego, powiedz mi tekstowo, czego potrzebujesz."
+    ),
+    "media_lh_audio": (
+        "Otrzymałem Twoje nagranie, ale nie mogę jeszcze odsłuchiwać wiadomości głosowych tutaj. "
+        "Czy możesz to napisać? Jeśli to pilne, WhatsApp studia to {url}."
+    ),
+    "media_lh_video": (
+        "Otrzymałem Twoje wideo, ale nie mogę oglądać filmów tutaj. Powiedz mi "
+        "tekstowo, czego potrzebujesz — lub skontaktuj się ze studiem na WhatsApp: {url}."
+    ),
+    "media_lh_sticker": "Otrzymałem! Powiedz mi tekstowo, jak mogę pomóc: techniki, ceny, lokalizacje lub rezerwacja.",
+    "media_lh_generic": "Otrzymałem Twoją wiadomość. Powiedz mi tekstowo, jak mogę pomóc.",
+    "media_jtm_photo": (
+        "Otrzymałem Twoje zdjęcie. Jeśli jest to zrzut ekranu błędu płatności lub dostępu, "
+        "opisz tekstowo, co się stało. Wsparcie subskrypcji jest u oficjalnego bota "
+        "{bot} — tam użyj przycisku \"Já sou assinante\"."
+    ),
+    "media_jtm_audio": (
+        "Otrzymałem Twoje nagranie, ale nie mogę jeszcze odsłuchiwać wiadomości głosowych tutaj. "
+        "Czy możesz napisać, czego potrzebujesz?"
+    ),
+    "media_jtm_video": (
+        "Otrzymałem Twoje wideo, ale nie mogę oglądać ani wysyłać filmów tutaj. "
+        "Oficjalne treści Jonathana są na VIP, OnlyFans i Privacy — "
+        "linki na stronie https://jontattomasso.com/."
+    ),
+    "media_jtm_sticker": "Otrzymałem! Powiedz mi tekstowo, jak mogę pomóc: VIP, darmowe treści, tatuaże lub inne projekty.",
+    "media_jtm_generic": "Otrzymałem Twoją wiadomość. Powiedz mi tekstowo, jak mogę pomóc.",
+    "ai_fallback_lh": (
+        "Właśnie wystąpiła usterka i nie mogłem odpowiedzieć prawidłowo. "
+        "Skontaktuj się przez {label}, a pomogą Ci od razu: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "Właśnie wystąpiła usterka i nie mogłem odpowiedzieć prawidłowo. "
+        "Spróbuj ponownie za kilka chwil — a oficjalna strona to https://jontattomasso.com/"
+    ),
+    "empty_text": "Wyślij mi swoje pytanie tekstowo, a Ci pomogę.",
+    "agenda_header": "Dla {unit} daty, które najlepiej pasują do grafiku, to (tylko propozycja — studio potwierdza):",
+    "agenda_line": "{marker} {date} — dzień {units} ({note})",
+    "agenda_note_none": "brak zarejestrowanych wizyt we wspólnym grafiku",
+    "agenda_note_busy": "grafik ma już: {titles}",
+    "agenda_no_units": "brak zdefiniowanej usługi",
+    "agenda_close": "\nAby zablokować godzinę, użyj oficjalnego systemu rezerwacji: https://www.loshombres.com.br/agendar — lub {label}: {url}",
+}
+
+_NL: dict[str, str] = {
+    "lang_chosen": "✅ Perfect! Vanaf nu help ik je in het {name}. Om de taal te wijzigen, stuur je gewoon /idioma.",
+    "start_lh": (
+        "Hallo! Welkom bij Los Hombres. Ik kan je helpen met technieken, prijzen, "
+        "locaties (Savassi en Betim) en boeken. Hoe kan ik je helpen?\n\n"
+        "Ik ben hier 24 uur per dag. Het studioteam reageert via WhatsApp tijdens openingstijden: "
+        "ma–vr, 9:00–19:00; za, 9:00–15:00."
+    ),
+    "start_jtm": (
+        "Hallo! Ik ben de virtuele assistent van Jontattomasso. Ik kan vragen beantwoorden over "
+        "het VIP-abonnement, content en tatoeages. Hoe kan ik je helpen?\n\n"
+        "Ik ben hier 24 uur per dag — maar ik ben niet Jonathan die persoonlijk antwoordt. Abonnement en "
+        "VIP-toegang verlopen via de verkoopbot @Jontattomasso_bot."
+    ),
+    "help_lh": (
+        "Ik kan je helpen met:\n"
+        "• Technieken en prijzen — de officiële prijslijst en de links van elke techniek\n"
+        "• Welke techniek bij je past — de quiz op https://www.loshombres.com.br/quiz.html\n"
+        "• Boeken — tijden en locaties (Savassi en Betim)\n"
+        "• Voorkeuren-/anamneseformulier — de link van jouw techniek, in jouw taal\n"
+        "• Cashback en verwijzingen — regels en Klantgedeelte\n"
+        "• Praat met de studio — WhatsApp (31) 98324-4713, ma t/m vr 9:00–19:00 en za 9:00–15:00\n"
+        "Stuur me gewoon je vraag in tekst."
+    ),
+    "help_jtm": (
+        "Ik kan je helpen met:\n"
+        "• VIP-abonnementen en content — vraag me de prijs of wat er in de groep zit\n"
+        "• Gratis content en previews — officieel kanaal en gratis profielen\n"
+        "• OnlyFans, Privacy, X en Bluesky — officiële links\n"
+        "• Tatoeages (Tauroo) — offerte alleen via de studio-WhatsApp (31) 99126-6270\n"
+        "• Fotografie (Dionisio Fotografia) — shoots, verjaardagen en bruiloften\n"
+        "• Massage (Los Hombres) — bot @LosHombresIA_bot of WhatsApp (31) 98324-4713\n"
+        "• Opnemen met Jonathan, cursus en samenwerkingen — via de officiële website\n"
+        "• Abonnementsondersteuning (betaald maar geen toegang, toegang, terugbetaling) — @Jontattomasso_bot\n"
+        "Officiële website: https://jontattomasso.com/"
+    ),
+    "handoff_generic": "Dat wordt afgehandeld door het officiële kanaal: {target}. Kan ik je nog ergens anders mee helpen?",
+    "handoff_support": (
+        "Dat is ondersteuning voor je abonnement — de officiële bot handelt dat af: "
+        "{label}: {url}. Gebruik daar de knop \"Já sou assinante\" en stuur, als je die hebt, het betalingsbewijs mee. "
+        "Kan ik je nog ergens anders mee helpen?"
+    ),
+    "handoff_hours_note": " Het team reageert via WhatsApp tijdens openingstijden: ma–vr, 9:00–19:00; za, 9:00–15:00.",
+    "faq_18_lh": (
+        "De diensten van Los Hombres zijn alleen voor volwassenen (18+). "
+        "Als je jonger bent dan 18, kan ik je hier niet helpen."
+    ),
+    "faq_18_jtm": (
+        "De content en abonnementen van Jontattomasso zijn alleen voor volwassenen (18+). "
+        "Als je jonger bent dan 18, kan ik je hier niet helpen."
+    ),
+    "faq_limite_lh": (
+        "Los Hombres is een massagestudio: we werken met de technieken uit de catalogus, "
+        "met aanraakgebieden en grenzen die vóór elke sessie worden afgesproken. Het is geen escortservice en omvat geen seks. "
+        "Om de technieken te zien, is de officiële lijst https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_limite_jtm": (
+        "Persoonlijke ontmoetingen maken geen deel uit van wat Jontattomasso aanbiedt. Zijn content staat online "
+        "(VIP op Telegram, OnlyFans en Privacy). Persoonlijke diensten zijn die van zijn merken — "
+        "tatoeage (Tauroo Tattoo), fotografie (Dionisio Fotografia) en massage (Los Hombres) — "
+        "elk via zijn officiële kanaal."
+    ),
+    "faq_emergencia_lh": (
+        "Het spijt me dat je dit meemaakt. Als de symptomen sterk zijn of "
+        "aanhouden, zoek dan nu medische hulp of ga naar de spoedeisende hulp (SAMU: 192) — "
+        "wacht hier niet op een antwoord. Informeer de studio ook via "
+        "{label}: {url} zodat zij je geval kunnen volgen. "
+        "Ik heb je bericht al bij het team geregistreerd."
+    ),
+    "faq_golpe_lh": (
+        "Bedankt voor de melding — dat is oplichting: de enige officiële kanalen zijn "
+        "de officiële website https://www.loshombres.com.br/ en de studio-WhatsApp ({url}). Betaal nooit iets buiten deze kanalen. Stuur me hier, als je kunt, de @ of de link van het nep-"
+        "profiel. Ik heb je melding bij het team geregistreerd."
+    ),
+    "faq_golpe_jtm": (
+        "Bedankt voor de melding — dat is oplichting: de enige officiële kanalen zijn "
+        "de officiële website https://jontattomasso.com/ en de verkoopbot @Jontattomasso_bot. Betaal nooit iets buiten deze kanalen. Stuur me hier, als je kunt, de @ of de link van het nep-"
+        "profiel. Ik heb je melding bij het team geregistreerd."
+    ),
+    "faq_vazamento_jtm": (
+        "Bedankt voor de melding. VIP-content is exclusief voor abonnees en delen "
+        "is verboden — wie lekt, wordt verwijderd. Stuur me alsjeblieft de link of de @ waar je het hebt gezien. "
+        "Ik heb de melding bij het team geregistreerd."
+    ),
+    "faq_sinal_lh": (
+        "Om te boeken vraagt de studio een aanbetaling vanaf R$ 30,00 via Pix — de rest wordt "
+        "op de dag zelf, in de studio, betaald. De officiële Pix-sleutel verschijnt alleen binnen de boekingsstroom "
+        "(nooit hier). Om je boeking te voltooien, neem contact op met "
+        "{label}: {url}"
+    ),
+    "faq_preco_jtm": (
+        "De VIP-abonnementen zijn: {plans} (ook in BRL: {alt}). "
+        "Gebruik om je te abonneren de officiële verkoopbot {bot} — betaling en groepstoegang vinden daar plaats."
+    ),
+    "faq_vip_jtm": (
+        "De VIP is de exclusieve Telegramgroep van Jonathan, met zijn volledige video's en foto's "
+        "— de content die niet op de gratis profielen komt. "
+        "Abonnementen: {plans}. Abonneer je via de verkoopbot {bot}."
+    ),
+    "faq_horarios_lh": (
+        "Onze openingstijden zijn: maandag tot en met vrijdag, 9:00 tot 19:00; zaterdag, 9:00 tot 15:00. "
+        "Op zondag zijn we gesloten. Service alleen op afspraak — kies je tijd "
+        "in het boekingssysteem: https://www.loshombres.com.br/agendar"
+    ),
+    "faq_precos_lh": (
+        "Enkele prijzen uit de officiële catalogus: Relaxante Tradicional R$ 250 · Relaxante Sensual "
+        "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
+        "De volledige lijst, met alle technieken, staat op https://www.loshombres.com.br/tabela.html"
+    ),
+    "faq_identidade_lh": (
+        "Ik ben de virtuele assistent van Los Hombres — een bot die 24 uur per dag antwoordt met de "
+        "officiële informatie van de studio. Ik ben Jonathan niet. Om met het team te praten, "
+        "gebruik je {label}: {url} (openingstijden: "
+        "ma–vr 9:00–19:00, za 9:00–15:00)."
+    ),
+    "faq_identidade_jtm": (
+        "Ik ben de virtuele assistent van het merk Jontattomasso — een bot die 24 uur per dag antwoordt. "
+        "Ik ben Jonathan niet en hij antwoordt hier niet persoonlijk. Abonnementen en "
+        "VIP-toegang verlopen via de verkoopbot {bot}; de officiële website is https://jontattomasso.com/."
+    ),
+    "media_lh_photo": (
+        "Ik heb je bestand ontvangen. Als het het bewijs van aanbetaling/betaling is, stuur het dan ook "
+        "via {label}: {url} — daar bevestigt de studio het. "
+        "Als het iets anders is, vertel me dan in tekst wat je nodig hebt."
+    ),
+    "media_lh_audio": (
+        "Ik heb je audio ontvangen, maar ik kan hier nog geen spraakberichten beluisteren. "
+        "Kun je het typen? Als het dringend is, is de studio-WhatsApp {url}."
+    ),
+    "media_lh_video": (
+        "Ik heb je video ontvangen, maar ik kan hier geen video's bekijken. Vertel me "
+        "in tekst wat je nodig hebt — of neem contact op met de studio via WhatsApp: {url}."
+    ),
+    "media_lh_sticker": "Ontvangen! Vertel me in tekst hoe ik kan helpen: technieken, prijzen, locaties of boeken.",
+    "media_lh_generic": "Ik heb je bericht ontvangen. Vertel me in tekst hoe ik kan helpen.",
+    "media_jtm_photo": (
+        "Ik heb je afbeelding ontvangen. Als het een screenshot is van een betalings- of toegangs­fout, "
+        "beschrijf dan in tekst wat er is gebeurd. Abonnementsondersteuning is bij de officiële bot "
+        "{bot} — gebruik daar de knop \"Já sou assinante\"."
+    ),
+    "media_jtm_audio": (
+        "Ik heb je audio ontvangen, maar ik kan hier nog geen spraakberichten beluisteren. "
+        "Kun je typen wat je nodig hebt?"
+    ),
+    "media_jtm_video": (
+        "Ik heb je video ontvangen, maar ik kan hier geen video's bekijken of verzenden. "
+        "De officiële content van Jonathan staat op de VIP, OnlyFans en Privacy — "
+        "links op de website https://jontattomasso.com/."
+    ),
+    "media_jtm_sticker": "Ontvangen! Vertel me in tekst hoe ik kan helpen: VIP, gratis content, tatoeages of andere projecten.",
+    "media_jtm_generic": "Ik heb je bericht ontvangen. Vertel me in tekst hoe ik kan helpen.",
+    "ai_fallback_lh": (
+        "Ik had net een storing en kon niet goed antwoorden. "
+        "Neem contact op via {label} en zij helpen je meteen: {url}"
+    ),
+    "ai_fallback_jtm": (
+        "Ik had net een storing en kon niet goed antwoorden. "
+        "Probeer het over een paar ogenblikken opnieuw — en de officiële website is https://jontattomasso.com/"
+    ),
+    "empty_text": "Stuur me je vraag in tekst en ik help je.",
+    "agenda_header": "Voor {unit} zijn de datums die het beste bij de agenda passen (alleen een suggestie — de studio bevestigt):",
+    "agenda_line": "{marker} {date} — dag van {units} ({note})",
+    "agenda_note_none": "geen afspraken geregistreerd in de gedeelde agenda",
+    "agenda_note_busy": "de agenda heeft al: {titles}",
+    "agenda_no_units": "geen dienst gedefinieerd",
+    "agenda_close": "\nGebruik om de tijd vast te leggen het officiële boekingssysteem: https://www.loshombres.com.br/agendar — of {label}: {url}",
+}
+
+# ---------------------------------------------------------------------------
+# Registro e acesso
+# ---------------------------------------------------------------------------
+
+TEXTS: dict[str, dict[str, str]] = {
+    "pt-BR": _PT, "en": _EN, "es": _ES, "fil": _FIL, "th": _TH, "de": _DE,
+    "fr": _FR, "hi": _HI, "zh-CN": _ZH, "ar": _AR, "ms": _MS, "zu": _ZU,
+    "ru": _RU, "ja": _JA, "id": _ID, "ko": _KO, "bn": _BN, "ur": _UR,
+    "it": _IT, "vi": _VI, "tr": _TR, "pa": _PA, "ta": _TA, "fa": _FA,
+    "sw": _SW, "mr": _MR, "te": _TE, "ha": _HA, "pl": _PL, "nl": _NL,
+}
+
+assert set(TEXTS) == set(LANGUAGE_CODES), "TEXTS precisa cobrir os 30 idiomas"
+
+
+def t(key: str, language: str = "pt-BR", **fmt) -> str:
+    """Texto do template `key` no idioma pedido.
+
+    Fallback: idioma pedido → inglês → pt-BR → a própria chave.
+    Placeholders ausentes em `fmt` são mantidos literais (nunca quebra).
+    """
+    lang = language if language in TEXTS else DEFAULT_LANG
+    text = TEXTS.get(lang, {}).get(key)
+    if text is None and lang != FALLBACK_LANG:
+        text = TEXTS[FALLBACK_LANG].get(key)
+    if text is None:
+        text = TEXTS[DEFAULT_LANG].get(key, key)
+    if fmt:
+        try:
+            return text.format(**fmt)
+        except (KeyError, IndexError, ValueError):
+            return text
+    return text
+
+
+def has_template(key: str, language: str) -> bool:
+    """True se o template existe no idioma (sem contar o fallback)."""
+    return key in TEXTS.get(language, {})

@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from .config import OrgConfig
+from .i18n import t
 from .links import get_catalog, with_lang
 
 AnswerFn = Callable[[OrgConfig, str, str], str]
@@ -57,38 +58,30 @@ _AGE_PATTERNS = (
     r"\bi\s+am\s+(1[0-7]|[1-9])\s+years?\s+old\b",
 )
 
-_LH_18 = (
-    "O atendimento do Los Hombres é exclusivo para maiores de 18 anos. "
-    "Se você é menor de idade, não posso te atender por aqui."
-)
-_JTM_18 = (
-    "O conteúdo e a assinatura do Jontattomasso são exclusivos para maiores de 18 anos. "
-    "Se você é menor de idade, não posso te atender por aqui."
-)
+def _lh_18(org: OrgConfig, text: str, language: str) -> str:
+    return t("faq_18_lh", language)
+
+
+def _jtm_18(org: OrgConfig, text: str, language: str) -> str:
+    return t("faq_18_jtm", language)
+
 
 # ------------------------------------------------- limites (P0-3, da base dele)
 
-_LH_LIMITE = (
-    "O Los Hombres é um estúdio de massagem: trabalhamos com as técnicas do catálogo, "
-    "com áreas de toque e limites combinados antes de cada sessão. Não é programa e não inclui sexo. "
-    "Se quiser conhecer as técnicas, a tabela oficial é https://www.loshombres.com.br/tabela.html"
-)
-_JTM_LIMITE = (
-    "Encontros pessoais não fazem parte da oferta do Jontattomasso. O conteúdo dele é online "
-    "(VIP no Telegram, OnlyFans e Privacy). Os serviços presenciais são os das marcas dele — "
-    "tatuagem (Tauroo Tattoo), fotografia (Dionisio Fotografia) e massagem (Los Hombres) — "
-    "cada um pelo seu canal oficial."
-)
+def _lh_limite(org: OrgConfig, text: str, language: str) -> str:
+    return t("faq_limite_lh", language)
+
+
+def _jtm_limite(org: OrgConfig, text: str, language: str) -> str:
+    return t("faq_limite_jtm", language)
+
 
 # ------------------------------------------------------------ emergência (P0-4)
 
 def _lh_emergencia(org: OrgConfig, text: str, language: str) -> str:
-    return (
-        "Sinto muito que você esteja passando por isso. Se os sintomas forem fortes ou "
-        "persistirem, procure atendimento médico ou uma urgência agora (SAMU: 192) — "
-        "não espere resposta por aqui. Avise também o estúdio pelo "
-        f"{org.handoff_human_label}: {org.handoff_human_url} para eles acompanharem o seu caso. "
-        "Já deixei seu aviso registrado com a equipe."
+    return t(
+        "faq_emergencia_lh", language,
+        label=org.handoff_human_label, url=org.handoff_human_url,
     )
 
 
@@ -96,30 +89,20 @@ def _lh_emergencia(org: OrgConfig, text: str, language: str) -> str:
 
 def _golpe_answer(org: OrgConfig, text: str, language: str) -> str:
     if org.org_id == "los_hombres":
-        canais = f"o site oficial https://www.loshombres.com.br/ e o WhatsApp do estúdio ({org.handoff_human_url})"
-    else:
-        canais = "o site oficial https://jontattomasso.com/ e o bot de vendas @Jontattomasso_bot"
-    return (
-        "Obrigado por avisar — isso é golpe: os únicos canais oficiais são "
-        f"{canais}. Nunca pague nada fora deles. Se puder, me manda o @ ou o link do perfil "
-        "falso por aqui. Já registrei seu relato para a equipe."
-    )
+        return t("faq_golpe_lh", language, url=org.handoff_human_url)
+    return t("faq_golpe_jtm", language)
 
 
-_VAZAMENTO_JTM = (
-    "Obrigado por avisar. O conteúdo do VIP é exclusivo dos assinantes e o compartilhamento "
-    "é proibido — quem vaza é removido. Me manda o link ou o @ de onde você viu, por favor. "
-    "Já registrei a denúncia para a equipe."
-)
+def _vazamento_jtm(org: OrgConfig, text: str, language: str) -> str:
+    return t("faq_vazamento_jtm", language)
+
 
 # ------------------------------------------------------- sinal informativo (LH)
 
 def _lh_sinal(org: OrgConfig, text: str, language: str) -> str:
-    return (
-        "Para reservar, o estúdio pede um sinal a partir de R$ 30,00 via Pix — o restante é "
-        "pago no dia, no local. A chave Pix oficial aparece só dentro do fluxo de agendamento "
-        "(nunca por aqui). Para fechar sua reserva, chama o "
-        f"{org.handoff_human_label}: {org.handoff_human_url}"
+    return t(
+        "faq_sinal_lh", language,
+        label=org.handoff_human_label, url=org.handoff_human_url,
     )
 
 
@@ -127,7 +110,18 @@ def _lh_sinal(org: OrgConfig, text: str, language: str) -> str:
 
 _PLANS_BRL = "Mensal R$ 59,90 · Trimestral R$ 89,98 · Semestral R$ 149,99"
 _PLANS_USD = "Monthly $29.90 · Quarterly $53.99 · Semiannual $107.99"
-_PLANS_EUR = "Mensal €29,90 · Trimestral €53,99 · Semestral €107,99"
+_PLANS_EUR = "Mensual €29,90 · Trimestral €53,99 · Semestral €107,99"
+
+
+def _plans_for(language: str) -> tuple[str, str]:
+    """(planos principais, alternativos) por idioma (H-4)."""
+    if language == "en":
+        return _PLANS_USD, _PLANS_BRL
+    if language == "es":
+        return _PLANS_EUR, _PLANS_BRL
+    if language == "pt-BR":
+        return _PLANS_BRL, _PLANS_USD
+    return _PLANS_USD, _PLANS_BRL
 
 
 def _jtm_preco(org: OrgConfig, text: str, language: str) -> str:
@@ -135,39 +129,19 @@ def _jtm_preco(org: OrgConfig, text: str, language: str) -> str:
     # preço do VIP: devolve vazio e o roteamento segue para o destino certo.
     if re.search(r"massag|masaje|tatuag|tattoo|ensaio|fotograf", text, re.IGNORECASE):
         return ""
-    bot = org.sales_bot
-    if language == "en":
-        return (
-            f"The VIP plans are: {_PLANS_USD} (also in BRL: {_PLANS_BRL}). "
-            f"To subscribe, use the official sales bot {bot} — payment and group access happen there."
-        )
-    if language == "es":
-        return (
-            f"Los planes VIP son: {_PLANS_EUR} (también en BRL: {_PLANS_BRL}). "
-            f"Para suscribirte, usa el bot oficial de ventas {bot} — el pago y el acceso al grupo se hacen ahí."
-        )
-    return (
-        f"Os planos do VIP são: {_PLANS_BRL} (em dólar: {_PLANS_USD}). "
-        f"O trimestral e o semestral saem mais baratos por mês. Para assinar, é pelo bot de "
-        f"vendas {bot} — pagamento e entrada no grupo acontecem por lá."
-    )
+    plans, alt = _plans_for(language)
+    return t("faq_preco_jtm", language, plans=plans, alt=alt, bot=org.sales_bot)
 
 
 def _jtm_vip(org: OrgConfig, text: str, language: str) -> str:
-    return (
-        "O VIP é o grupo exclusivo do Jonathan no Telegram, com os vídeos e fotos completos "
-        "dele — o conteúdo que não vai para os perfis gratuitos. "
-        f"Planos: {_PLANS_BRL}. Para assinar, é pelo bot de vendas {org.sales_bot}."
-    )
+    plans, _alt = _plans_for(language)
+    return t("faq_vip_jtm", language, plans=plans, bot=org.sales_bot)
 
 
 # ---------------------------------------------------------------- LH respostas
 
-_LH_HORARIOS = (
-    "Nosso horário de atendimento é: segunda a sexta, das 9h às 19h; sábado, das 9h às 15h. "
-    "Domingo não temos atendimento. O atendimento é só com hora marcada — você escolhe o "
-    "horário no agendador: https://www.loshombres.com.br/agendar"
-)
+def _lh_horarios(org: OrgConfig, text: str, language: str) -> str:
+    return t("faq_horarios_lh", language)
 
 _LH_ENDERECO = (
     "A unidade Savassi fica na Rua Tomé de Souza, 503, ap. 208 — Belo Horizonte. "
@@ -176,11 +150,8 @@ _LH_ENDERECO = (
     "https://www.loshombres.com.br/agendar"
 )
 
-_LH_PRECOS = (
-    "Alguns valores do catálogo oficial: Relaxante Tradicional R$ 250 · Relaxante Sensual "
-    "R$ 320 · Nuru Summa R$ 499 · Massagem 4 Mãos R$ 650 · Tantra Experience R$ 400. "
-    "A tabela completa, com todas as técnicas, está em https://www.loshombres.com.br/tabela.html"
-)
+def _lh_precos(org: OrgConfig, text: str, language: str) -> str:
+    return t("faq_precos_lh", language)
 
 _LH_CASHBACK = (
     "O cashback é estimado em 10% do valor-base e dos adicionais elegíveis, e o crédito só "
@@ -275,37 +246,31 @@ _JTM_PRIVACIDADE = (
 
 def _identidade(org: OrgConfig, text: str, language: str) -> str:
     if org.org_id == "los_hombres":
-        return (
-            "Sou o atendimento virtual do Los Hombres — um robô que responde 24h com as "
-            "informações oficiais do estúdio. Não sou o Jonathan. Para falar com a equipe, "
-            f"é o {org.handoff_human_label}: {org.handoff_human_url} (horário de atendimento: "
-            "seg a sex 9h–19h, sáb 9h–15h)."
+        return t(
+            "faq_identidade_lh", language,
+            label=org.handoff_human_label, url=org.handoff_human_url,
         )
-    return (
-        "Sou o atendimento virtual da marca Jontattomasso — um robô que responde 24h. "
-        "Não sou o Jonathan e ele não responde pessoalmente por aqui. Assinaturas e acesso "
-        f"ao VIP são pelo bot de vendas {org.sales_bot}; o site oficial é https://jontattomasso.com/."
-    )
+    return t("faq_identidade_jtm", language, bot=org.sales_bot)
 
 
 # ------------------------------------------------------------------- entradas
 
 _ENTRIES: tuple[FaqEntry, ...] = (
     # ---------- pré-handoff: segurança (os dois bots) ----------
-    FaqEntry("los_hombres", "pre", _AGE_PATTERNS, _LH_18, "faq_18_mais"),
-    FaqEntry("jontattomasso", "pre", _AGE_PATTERNS, _JTM_18, "faq_18_mais"),
+    FaqEntry("los_hombres", "pre", _AGE_PATTERNS, _lh_18, "faq_18_mais"),
+    FaqEntry("jontattomasso", "pre", _AGE_PATTERNS, _jtm_18, "faq_18_mais"),
     FaqEntry(
         "los_hombres", "pre",
         (r"\bprograma\b", r"\bsexo\b", r"final\s+feliz", r"\btransa(r|m|ndo)?\b",
          r"sexo\s+(oral|anal)", r"contratar\s+(uma?\s+)?acompanhante"),
-        _LH_LIMITE, "faq_limite_programa",
+        _lh_limite, "faq_limite_programa",
     ),
     FaqEntry(
         "jontattomasso", "pre",
         (r"encontr(ar|o)\s+(ele|o\s+jonathan|pessoalmente)", r"encontro\s+presencial",
          r"conhecer\s+(ele|o\s+jonathan)\s+pessoalmente", r"sair\s+com\s+(ele|o\s+jonathan)",
          r"ficar\s+com\s+(ele|o\s+jonathan)", r"ver\s+(ele|o\s+jonathan)\s+pessoalmente"),
-        _JTM_LIMITE, "faq_limite_encontro",
+        _jtm_limite, "faq_limite_encontro",
     ),
     FaqEntry(
         "los_hombres", "pre",
@@ -337,7 +302,7 @@ _ENTRIES: tuple[FaqEntry, ...] = (
     FaqEntry(
         "jontattomasso", "pre",
         (r"\bvaza(do|mento|ram|ndo)\b", r"conte[úu]do\s+vazado", r"v[íi]deos?\s+vazados?"),
-        _VAZAMENTO_JTM, "faq_vazamento", critical_category="vazamento",
+        _vazamento_jtm, "faq_vazamento", critical_category="vazamento",
     ),
     # ---------- pré-handoff: LH sinal informativo / JTM preço (H-4) ----------
     FaqEntry(
@@ -369,7 +334,7 @@ _ENTRIES: tuple[FaqEntry, ...] = (
         "los_hombres", "post",
         (r"hor[áa]rio\s+de\s+(funcionamento|atendimento)", r"funcionam?\s+at[ée]\s+que\s+horas",
          r"que\s+horas\s+(abre|fecha|come[çc]a|termina)", r"\bdomingo\b"),
-        _LH_HORARIOS, "faq_horarios",
+        _lh_horarios, "faq_horarios",
     ),
     FaqEntry(
         "los_hombres", "post",
@@ -385,7 +350,7 @@ _ENTRIES: tuple[FaqEntry, ...] = (
         "los_hombres", "post",
         (r"\btabela\b", r"quanto\s+custa", r"quanto\s+[ée]\s+(a|uma)\s+massagem",
          r"pre[çc]os?\s+das?\s+massag", r"valores\s+das?\s+massag"),
-        _LH_PRECOS, "faq_precos",
+        _lh_precos, "faq_precos",
     ),
     FaqEntry(
         "los_hombres", "post",
@@ -445,13 +410,21 @@ _ENTRIES: tuple[FaqEntry, ...] = (
 
 
 def route_faq(org: OrgConfig, text: str, stage: str, language: str = "pt-BR") -> FaqHit | None:
-    """Retorna a resposta determinística da etapa pedida, ou None."""
+    """Retorna a resposta determinística da etapa pedida, ou None.
+
+    Trava de idioma: resposta em string pura é texto pt-BR fixo — para quem
+    não fala pt-BR ela NÃO dispara (a conversa segue para a IA, que responde
+    no idioma do usuário). Só disparam fora do pt as respostas callables,
+    que são localizadas via i18n.
+    """
     t = text or ""
     for entry in _ENTRIES:
         if entry.org_id != org.org_id or entry.stage != stage:
             continue
         if not _has(t, *entry.patterns):
             continue
+        if not callable(entry.answer) and language != "pt-BR":
+            continue  # texto pt-BR fixo não sai para outro idioma
         answer = entry.answer(org, t, language) if callable(entry.answer) else entry.answer
         if not answer:
             continue  # resposta dinâmica vazia (ex.: técnica não encontrada)

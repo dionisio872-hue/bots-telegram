@@ -78,10 +78,15 @@ class DateSuggestion:
 
     @property
     def busy_note(self) -> str:
+        return self.busy_note_i18n("pt-BR")
+
+    def busy_note_i18n(self, language: str = "pt-BR") -> str:
+        from .i18n import t
+
         if not self.events:
-            return "sem compromissos registrados na agenda comum"
+            return t("agenda_note_none", language)
         titles = ", ".join(e.title for e in self.events)
-        return f"agenda já tem: {titles}"
+        return t("agenda_note_busy", language, titles=titles)
 
 
 def units_for_day(day: date) -> tuple[str, ...]:
@@ -135,13 +140,27 @@ def suggest_dates(
     return suggestions[:limit]
 
 
-def format_suggestions(suggestions: list[DateSuggestion], unit: str) -> str:
-    """Texto curto (pt-BR) para o bot apresentar as sugestões, sem confirmar."""
-    lines = [f"Para {unit}, as datas que combinam melhor com a agenda são (sugestão, a confirmação é do estúdio):"]
+def format_suggestions(suggestions: list[DateSuggestion], unit: str, language: str = "pt-BR") -> str:
+    """Texto curto para o bot apresentar as sugestões, sem confirmar.
+
+    Localizado nos 30 idiomas (i18n); datas e nomes das unidades não mudam.
+    """
+    from .i18n import t
+
+    lines = [t("agenda_header", language, unit=unit)]
     for s in suggestions:
         marker = "★" if s.matches_unit else "·"
-        units_txt = "/".join(s.preferred_units) if s.preferred_units else "sem atendimento definido"
-        lines.append(f"{marker} {s.day.strftime('%a %d/%m')} — dia de {units_txt} ({s.busy_note})")
+        units_txt = "/".join(s.preferred_units) if s.preferred_units else t("agenda_no_units", language)
+        lines.append(
+            t(
+                "agenda_line",
+                language,
+                marker=marker,
+                date=s.day.strftime("%a %d/%m"),
+                units=units_txt,
+                note=s.busy_note_i18n(language),
+            )
+        )
     return "\n".join(lines)
 
 

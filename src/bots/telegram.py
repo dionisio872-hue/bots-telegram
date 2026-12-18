@@ -26,9 +26,28 @@ class TelegramClient:
             params["offset"] = offset
         return self._call("getUpdates", params, timeout_s=timeout_s + 10)
 
-    def send_message(self, chat_id: int, text: str) -> dict:
+    def send_message(self, chat_id: int, text: str, reply_markup: dict | None = None) -> dict:
         # Telegram limita a 4096 caracteres por mensagem.
-        return self._call("sendMessage", {"chat_id": chat_id, "text": text[:4096]})
+        params: dict = {"chat_id": chat_id, "text": text[:4096]}
+        if reply_markup is not None:
+            params["reply_markup"] = json.dumps(reply_markup, ensure_ascii=False)
+        return self._call("sendMessage", params)
+
+    def edit_message_reply_markup(self, chat_id: int, message_id: int, reply_markup: dict) -> dict:
+        return self._call(
+            "editMessageReplyMarkup",
+            {
+                "chat_id": chat_id,
+                "message_id": message_id,
+                "reply_markup": json.dumps(reply_markup, ensure_ascii=False),
+            },
+        )
+
+    def answer_callback_query(self, callback_query_id: str, text: str | None = None) -> dict:
+        params: dict = {"callback_query_id": callback_query_id}
+        if text:
+            params["text"] = text[:200]
+        return self._call("answerCallbackQuery", params)
 
 
 _MEDIA_KEYS: tuple[tuple[str, str], ...] = (
