@@ -200,8 +200,18 @@ class BookingServiceTest(unittest.TestCase):
         cfg = ServiceConfig(openai_api_key="teste", openai_model="fake")
         svc = BotService(ORGS["los_hombres"], cfg, ai=FakeAI())
         self.assertIsNone(svc.booking)
-        r = svc.reply(779, "quero agendar na Savassi amanhã")
-        self.assertIn("agendador oficial", r)  # comportamento antigo: sugestão + agendador
+        # FRENTE 2 (18/12/2026): sem a flag, o bot NÃO finge consultar a
+        # agenda — responde os horários de funcionamento e o destino é o
+        # botão pro agendador oficial (reply_markup, fora do texto).
+        out = svc.reply_full(779, "quero agendar na Savassi amanhã")
+        self.assertIn("horário de atendimento", out.text)
+        self.assertNotIn("datas que combinam", out.text)
+        urls = [
+            btn.get("url", "")
+            for row in (out.reply_markup or {}).get("inline_keyboard", [])
+            for btn in row
+        ]
+        self.assertIn("https://www.loshombres.com.br/agendar", urls)
 
 
 if __name__ == "__main__":
