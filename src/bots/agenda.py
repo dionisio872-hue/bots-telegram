@@ -12,9 +12,40 @@ Regra definida pelo Jonathan (17/12/2026):
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
+
+try:
+    from zoneinfo import ZoneInfo
+
+    TZ = ZoneInfo("America/Sao_Paulo")
+except Exception:  # noqa: BLE001 — sem tzdata, America/Sao_Paulo é UTC-3 fixo (sem horário de verão desde 2019)
+    TZ = timezone(timedelta(hours=-3), name="America/Sao_Paulo")
+
+
+def now_sp() -> datetime:
+    """Agora em America/Sao_Paulo (o servidor do Render roda em UTC)."""
+    return datetime.now(TZ)
+
+
+def today_sp() -> date:
+    return now_sp().date()
+
 
 UNITS = ("Savassi", "Betim")
+
+# Horário de funcionamento confirmado: seg–sex 9h–19h, sáb 9h–15h, dom fechado.
+# weekday() do Python: seg=0 ... dom=6. Valor: (abre, fecha) em horas ou None.
+OPENING_HOURS: dict[int, tuple[int, int] | None] = {
+    0: (9, 19),
+    1: (9, 19),
+    2: (9, 19),
+    3: (9, 19),
+    4: (9, 19),
+    5: (9, 15),
+    6: None,
+}
+DEFAULT_BUFFER_MIN = 15
+SLOT_STEP_MIN = 30
 
 # weekday() do Python: seg=0 ... dom=6
 WEEKLY_UNITS: dict[int, tuple[str, ...]] = {
@@ -114,20 +145,102 @@ def format_suggestions(suggestions: list[DateSuggestion], unit: str) -> str:
     return "\n".join(lines)
 
 
-class GoogleCalendarAdapter:
-    """Stub do adaptador real do Google Calendar (NÃO implementado na v1).
+@dataclass
+class Slot:
+    """Um horário livre concreto (dia + hora), já cruzado com a agenda."""
 
-    Para produção:
-    1. Autorizar o serviço na conta Google da agenda comum (dionisio872)
-       via OAuth/service account, com a credencial guardada fora do código.
-    2. Implementar fetch_events() lendo os eventos de TODOS os calendários
-       visíveis da conta (a agenda é comum às organizações) e convertendo
-       para CalendarEvent.
-    3. A escrita (criar evento de reserva) NÃO entra neste adaptador na v1:
-       o bot sugere e encaminha; a confirmação continua no agendador/estúdio.
+    start: datetime  # aware, America/Sao_Paulo
+    end: datetime
+    preferred_units: tuple[str, ...]
+    matches_unit: bool
+
+
+def _overlaps(a_start: datetime, a_end: datetime, b_start: datetime, b_end: datetime) -> bool:
+    return a_start < b_end and b_start < a_end
+
+
+def generate_slots(
+    events: list[CalendarEvent],
+    unit: str | None = None,
+    duration_min: int = 60,
+    start: date | None = None,
+    days_ahead: int = 14,
+    limit: int = 5,
+    buffer_min: int = DEFAULT_BUFFER_MIN,
+    step_min: int = SLOT_STEP_MIN,
+) -> list[Slot]:
+    """Gera até `limit` horários livres reais na janela de 14 dias.
+
+    - Grade: abertura→fechamento por dia (OPENING_HOURS), passos de
+      `step_min`; domingo nunca entra.
+    - Um slot é livre se não colide com nenhum evento da agenda comum
+      (considerando `buffer_min` de respiro após cada evento).
+    - Ordem: dias exclusivos da unidade pedida → compartilhados → demais
+      dias (preferência da semana padrão, nunca bloqueio); dentro do
+      grupo, ordem cronológica. Slots que já passaram (hoje) são pulados.
     """
+    if unit is not None and unit not in UNITS:
+        raise ValueError(f"Unidade desconhecida: {unit!r} (esperado: {UNITS})")
+    start = start or today_sp()
+    now = now_sp()
+    duration = timedelta(minutes=duration_min)
+    buffer = timedelta(minutes=buffer_min)
+    step = timedelta(minutes=step_min)
 
-    def fetch_events(self, start: datetime, end: datetime) -> list[CalendarEvent]:
-        raise NotImplementedError(
-            "Adaptador Google Calendar ainda é um stub — ver docstring da classe."
-        )
+    def day_rank(day: date) -> int:
+        if unit is None:
+            return 0
+        preferred = units_for_day(day)
+        if preferred == (unit,):
+            return 0
+        if unit in preferred:
+            return 1
+        return 2
+
+    days = sorted(
+        (start + timedelta(days=offset) for offset in range(days_ahead)),
+        key=lambda d: (day_rank(d), d),
+    )
+    slots: list[Slot] = []
+    for day in days:
+        hours = OPENING_HOURS[day.weekday()]
+        if hours is None:
+            continue  # domingo: sem atendimento definido
+        open_dt = datetime.combine(day, time(hours[0], 0), tzinfo=TZ)
+        close_dt = datetime.combine(day, time(hours[1], 0), tzinfo=TZ)
+        cursor = open_dt
+        while cursor + duration <= close_dt:
+            slot_end = cursor + duration
+            if cursor > now:
+                busy = any(
+                    _overlaps(cursor, slot_end, e.start, e.end + buffer)
+                    for e in events
+                )
+                if not busy:
+                    preferred = units_for_day(day)
+                    slots.append(
+                        Slot(
+                            start=cursor,
+                            end=slot_end,
+                            preferred_units=preferred,
+                            matches_unit=(unit in preferred) if unit else True,
+                        )
+                    )
+                    if len(slots) >= limit:
+                        return slots
+            cursor += step
+    return slots
+
+
+def format_slots(slots: list[Slot]) -> str:
+    """Lista numerada de horários livres para o cliente escolher."""
+    lines = []
+    for i, s in enumerate(slots, start=1):
+        lines.append(f"{i}. {s.start.strftime('%a %d/%m')} às {s.start.strftime('%H:%M')}")
+    return "\n".join(lines)
+
+
+# O adaptador real do Google Calendar (service account) vive em
+# google_calendar.py (GoogleCalendarAdapter). Ele é INATIVO por padrão:
+# só liga quando GOOGLE_SA_FILE/GOOGLE_CALENDAR_IDS estão definidos e a
+# flag AGENDA_ATIVA está ligada (ver config.py e booking.py).

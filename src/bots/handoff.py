@@ -4,8 +4,13 @@ Regras:
 - Los Hombres: confirmação, remarcação, cancelamento, pagamento/sinal e
   pedido de humano vão para o WhatsApp do estúdio (wa.me/5531983244713).
 - Jontattomasso: assinatura/pagamento/acesso VIP vão para o bot de vendas
-  MadBot (@Jontattomasso_bot); orçamento de tatuagem vai para o WhatsApp do
-  estúdio (31) 99126-6270; o resto, para o site oficial.
+  MadBot (@Jontattomasso_bot); suporte de assinatura (paguei e não recebi,
+  removido, link expirado, reembolso, erro no pagamento) também vai ao
+  MadBot, mas com contexto de suporte (H-2); orçamento de tatuagem vai
+  para o WhatsApp do estúdio (31) 99126-6270; o resto, para o site oficial.
+
+Handoffs críticos (critical=True) disparam a notificação interna ao
+Jonathan (H-5, notify.py): reclamação, profissional não apareceu.
 """
 from __future__ import annotations
 
@@ -20,6 +25,8 @@ class Handoff:
     target_label: str
     target_url: str  # "" quando o destino é um @ de bot (sem URL direta útil além de t.me)
     reason: str
+    critical: bool = False
+    category: str = ""
 
 
 def _has(text: str, *patterns: str) -> bool:
@@ -33,9 +40,46 @@ _LH_STUDIO = (
     r"\bremarc", r"\bcancel", r"\bsinal\b", r"\bcomprovante\b", r"\bjá paguei\b", r"\bja paguei\b",
     r"\breschedule\b", r"\bcancel my\b",
 )
+# H-1: novos gatilhos operacionais da Los Hombres.
+_LH_ATRASO = (
+    r"\batras(ad|o|ei|ando)\b", r"vou\s+chegar\s+atrasado", r"t[ôo]\s+a\s+caminho",
+    r"t[ôo]\s+chegando", r"chego\s+em\s+\d+", r"estou\s+atrasado",
+)
+_LH_DESISTENCIA = (
+    r"\breagend", r"n[ãa]o\s+vou\s+conseguir", r"n[ãa]o\s+vai\s+dar(\s+pra|\s+para)?\s*(ir|comparecer|hoje)?",
+    r"\bimprevisto\b", r"n[ãa]o\s+consigo\s+ir", r"n[ãa]o\s+vou\s+poder\s+ir",
+    r"surgiu\s+um\s+imprevisto",
+)
+_LH_PROBLEMAS = (
+    r"cobraram\s+(um\s+)?valor\s+errado", r"cobran[çc]a\s+errada", r"cobran[çc]a\s+indevida",
+    r"valor\s+errado", r"cobrado\s+errado", r"cobraram\s+errado",
+    r"erro\s+no\s+(agendador|site|pagamento)", r"(agendador|site)\s+(deu|com)\s+erro",
+    r"agendador.{0,25}erro", r"erro.{0,25}agendador",
+    r"n[ãa]o\s+consigo\s+(agendar|pagar|reservar)", r"pagamento\s+no\s+site\s+falhou",
+    r"deu\s+erro\s+(no|ao|pra|para)\s+(pagar|agendar)",
+)
+_LH_RECLAMACAO = (
+    r"\breclama", r"\binsatisfeit", r"quero\s+reclamar", r"\bp[ée]ssim[oa]\s+atendimento",
+    r"atendimento\s+(foi\s+)?(ruim|p[ée]ssimo|horr[íi]vel)",
+)
+_LH_NAO_APARECEU = (
+    r"profissional\s+n[ãa]o\s+(apareceu|chegou|veio)", r"n[ãa]o\s+tem\s+ningu[ée]m",
+    r"cad[êe]\s+o\s+(profissional|massagista)", r"cheguei\s+e\s+n[ãa]o\s+tinha\s+ningu[ée]m",
+    r"n[ãa]o\s+apareceu\s+ningu[ée]m", r"t[ôo]\s+aqui\s+e\s+n[ãa]o\s+tem\s+ningu[ée]m",
+)
 _JTM_SALES = (
     r"\bassinar\b", r"\bassinatura\b", r"\brenovar\b", r"\bpagar\b", r"\bpagamento\b",
     r"\bvip\b", r"\bplano", r"\bsubscri", r"\brenew\b", r"\bpay\b",
+)
+# H-2: suporte de assinatura — vai ao MadBot com contexto de suporte.
+_JTM_SUPPORT = (
+    r"\bpaguei\b", r"n[ãa]o\s+recebi\s+(o\s+)?acesso", r"sem\s+acesso", r"cad[êe]\s+meu\s+acesso",
+    r"fui\s+removido", r"removido\s+do\s+grupo", r"me\s+removeram",
+    r"link\s+(do\s+grupo\s+)?(expirou|n[ãa]o\s+funciona|vencido)", r"o\s+link\s+n[ãa]o\s+abre",
+    r"link.{0,30}n[ãa]o\s+funciona",
+    r"paguei\s+duas\s+vezes", r"pagamento\s+duplicado", r"cobr(aram|ado)\s+duas\s+vezes",
+    r"\breembolso\b", r"dinheiro\s+de\s+volta", r"quero\s+meu\s+dinheiro",
+    r"erro\s+no\s+pagamento", r"erro\s+ao\s+pagar", r"erro.{0,15}pag", r"pagamento\s+falhou", r"n[ãa]o\s+entrou\s+o\s+acesso",
 )
 _JTM_TATTOO = (r"\btatuagem\b", r"\btattoo\b", r"\borçamento\b.*\btatu", r"\bfechar.*braço\b")
 
@@ -44,7 +88,29 @@ def route_handoff(org: OrgConfig, text: str) -> Handoff | None:
     """Retorna o handoff apropriado, ou None se o bot pode responder."""
     t = text or ""
     if org.org_id == "los_hombres":
-        if _has(t, *_HUMAN) or _has(t, *_LH_STUDIO):
+        if _has(t, *_LH_NAO_APARECEU):
+            return Handoff(
+                target_label=org.handoff_human_label,
+                target_url=org.handoff_human_url,
+                reason="profissional_nao_apareceu",
+                critical=True,
+                category="profissional_nao_apareceu",
+            )
+        if _has(t, *_LH_RECLAMACAO):
+            return Handoff(
+                target_label=org.handoff_human_label,
+                target_url=org.handoff_human_url,
+                reason="reclamacao",
+                critical=True,
+                category="reclamacao",
+            )
+        if (
+            _has(t, *_HUMAN)
+            or _has(t, *_LH_STUDIO)
+            or _has(t, *_LH_ATRASO)
+            or _has(t, *_LH_DESISTENCIA)
+            or _has(t, *_LH_PROBLEMAS)
+        ):
             return Handoff(
                 target_label=org.handoff_human_label,
                 target_url=org.handoff_human_url,
@@ -58,6 +124,12 @@ def route_handoff(org: OrgConfig, text: str) -> Handoff | None:
                 target_label="WhatsApp do estúdio de tatuagem (31) 99126-6270",
                 target_url=org.tattoo_whatsapp,
                 reason="orcamento_tatuagem_so_pelo_whatsapp_do_estudio",
+            )
+        if _has(t, *_JTM_SUPPORT):
+            return Handoff(
+                target_label=f"bot de vendas {org.sales_bot}",
+                target_url=f"https://t.me/{org.sales_bot.lstrip('@')}",
+                reason="suporte_assinatura",
             )
         if _has(t, *_JTM_SALES) or _has(t, *_HUMAN):
             return Handoff(

@@ -63,12 +63,27 @@ ORGS: dict[str, OrgConfig] = {
 }
 
 
+def _env_flag(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in ("1", "true", "sim", "yes", "on")
+
+
 @dataclass
 class ServiceConfig:
     openai_api_key: str = field(default_factory=lambda: os.environ.get("OPENAI_API_KEY", "").strip())
     openai_model: str = field(default_factory=lambda: os.environ.get("OPENAI_MODEL", "gpt-6-luna"))
     poll_timeout_s: int = 30
     history_limit: int = 12  # mensagens de contexto por conversa
+    # H-5: chat do Telegram do Jonathan que recebe os alertas críticos.
+    jonathan_chat_id: int = field(
+        default_factory=lambda: int(os.environ.get("JONATHAN_CHAT_ID", "7200577395") or "7200577395")
+    )
+    # Fase C (agenda real): desligada por padrão; só liga com AGENDA_ATIVA=1
+    # E o adaptador Google disponível (GOOGLE_SA_FILE + GOOGLE_CALENDAR_IDS).
+    agenda_ativa: bool = field(default_factory=lambda: _env_flag("AGENDA_ATIVA"))
+    google_sa_file: str = field(default_factory=lambda: os.environ.get("GOOGLE_SA_FILE", "").strip())
+    google_calendar_ids: str = field(default_factory=lambda: os.environ.get("GOOGLE_CALENDAR_IDS", "").strip())
+    # F-7: arquivo JSON do estado de conversa (vazio = só memória).
+    state_file: str = field(default_factory=lambda: os.environ.get("BOT_STATE_FILE", "").strip())
 
     def require_openai(self) -> None:
         if not self.openai_api_key:

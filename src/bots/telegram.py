@@ -29,3 +29,23 @@ class TelegramClient:
     def send_message(self, chat_id: int, text: str) -> dict:
         # Telegram limita a 4096 caracteres por mensagem.
         return self._call("sendMessage", {"chat_id": chat_id, "text": text[:4096]})
+
+
+_MEDIA_KEYS: tuple[tuple[str, str], ...] = (
+    ("photo", "photo"),
+    ("voice", "voice"),
+    ("audio", "audio"),
+    ("video_note", "video"),
+    ("video", "video"),
+    ("animation", "video"),
+    ("sticker", "sticker"),
+    ("document", "document"),
+)
+
+
+def media_kind(message: dict) -> str | None:
+    """Tipo de mídia de uma mensagem sem texto (P0-1); None se não houver."""
+    for key, kind in _MEDIA_KEYS:
+        if key in message:
+            return kind
+    return None
