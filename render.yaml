@@ -25,3 +25,13 @@ services:
         sync: false
       - key: PUBLIC_BASE_URL
         sync: false
+      - key: JONATHAN_CHAT_ID
+        sync: false
+      - key: AGENDA_ATIVA
+        sync: false
+      - key: GOOGLE_SA_FILE
+        sync: false
+      - key: GOOGLE_CALENDAR_IDS
+        sync: false
+      - key: BOT_STATE_FILE
+        sync: false

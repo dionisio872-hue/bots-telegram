@@ -1,9 +1,10 @@
 # bots-telegram
 
 Serviço webhook dos bots de IA do Telegram **@LosHombresIA_bot** e
-**@JontattomassoIA_bot** — Python puro (só biblioteca padrão, sem
-dependências), feito para rodar como **Web Service no Render (plano Free)**
-em um repositório próprio, sem tocar no site Los Hombres.
+**@JontattomassoIA_bot** — Python (biblioteca padrão; a única dependência
+opcional é `cryptography`, só para a agenda real) — feito para rodar como
+**Web Service no Render (plano Free)** em um repositório próprio, sem
+tocar no site Los Hombres.
 
 ## Rotas
 
@@ -15,6 +16,47 @@ em um repositório próprio, sem tocar no site Los Hombres.
 
 Cada rota valida o header `X-Telegram-Bot-Api-Secret-Token` com um secret
 próprio por bot; sem o secret correto, responde 403.
+
+## Como o bot decide a resposta
+
+Ordem do roteamento (`BotService.reply`), do mais específico ao mais geral:
+
+1. `/start` e `/help` — saudação (com aviso do horário humano) e menu de assuntos.
+2. **Fluxo de reserva em andamento** (Fase C, só Los Hombres com agenda ativa).
+3. **FAQ de segurança** (determinística, antes de tudo): 18+, limites,
+   emergência (Los Hombres), golpe/perfil falso e vazamento.
+4. **Handoff** — encaminhamentos operacionais (remarcar, atraso, reclamação,
+   suporte de assinatura etc.) ao canal oficial da marca.
+5. **Início do fluxo de reserva** (se a agenda real estiver ativa).
+6. **FAQ geral** — preços, horários, endereço, links por técnica, cashback,
+   indicação, plataformas oficiais, direcionamentos entre as marcas.
+7. **Agenda por semana padrão** (sugestão de datas, sem agenda real).
+8. **IA** com a base de conhecimento da organização — e, se a IA falhar,
+   um **fallback** com o canal oficial (o bot nunca fica em silêncio).
+
+Mensagens **sem texto** (foto, áudio, vídeo, sticker, documento) recebem
+resposta padrão por tipo: comprovante orienta pro WhatsApp oficial, áudio
+pede texto, e assim por diante. Legenda de foto conta como texto.
+
+Nos casos críticos (reclamação, emergência, golpe, perfil falso,
+vazamento, profissional não apareceu, nova solicitação de reserva), o bot
+também **avisa o Jonathan** no Telegram dele (`JONATHAN_CHAT_ID`), com a
+categoria e o chat de origem — falhando em silêncio se o aviso der erro.
+
+## Agenda real e reserva (Fase C) — DESLIGADA por padrão
+
+Com `AGENDA_ATIVA=1` e o adaptador Google Calendar configurado, o bot da
+Los Hombres lê a agenda comum (service account, calendários
+compartilhados), cruza com a semana padrão e a grade de funcionamento e
+conduz a reserva em etapas: unidade → técnica → horários livres reais →
+nome → telefone → revisão → cria o evento **"SOLICITAÇÃO LH — técnica —
+nome"** na agenda e avisa o Jonathan. O bot confirma sozinho só a
+*solicitação* — a confirmação da reserva é do estúdio, pelo WhatsApp.
+
+Sem as variáveis (ou sem a biblioteca `cryptography`), o serviço sobe
+normalmente e a agenda fica como antes: sugestão por semana padrão +
+agendador/WhatsApp. O estado do fluxo é guardado em arquivo JSON
+(`BOT_STATE_FILE`) quando definido; sem ele, fica em memória.
 
 ## Como rodar
 
@@ -28,19 +70,33 @@ Valores reais **nunca** vão para o repo — só no dashboard do Render.
 Mapa completo em `.env.example`:
 
 `BOT_TOKEN_LH` · `BOT_TOKEN_JTM` · `OPENAI_API_KEY` · `OPENAI_MODEL` ·
-`WEBHOOK_SECRET_LH` · `WEBHOOK_SECRET_JTM` · `PUBLIC_BASE_URL`
+`WEBHOOK_SECRET_LH` · `WEBHOOK_SECRET_JTM` · `PUBLIC_BASE_URL` ·
+`JONATHAN_CHAT_ID` · `AGENDA_ATIVA` · `GOOGLE_SA_FILE` ·
+`GOOGLE_CALENDAR_IDS` · `BOT_STATE_FILE`
 
 ## Testes
 
 ```bash
-python3 -m unittest discover -s tests -v   # sem rede, sem token real
+python3 -m unittest discover -s tests -v   # 105 testes, sem rede, sem token real
 ```
+
+Suítes: webhook/secret, FAQ determinística, handoffs e notificação,
+mídia sem texto, catálogo de links, estado persistente, fluxo de reserva
+e adaptador Google Calendar (JWT com signer falso).
 
 ## Estrutura
 
 - `main.py` — servidor HTTP (stdlib) e entrypoint do serviço
 - `webhook.py` — dispatcher dos webhooks (validação de secret, resposta 200 rápida)
-- `src/bots/` — lógica dos bots (prompt por organização, handoff, agenda, idioma, IA)
+- `src/bots/service.py` — roteamento da conversa (ordem acima)
+- `src/bots/faq.py` — FAQ determinística (respostas literais das bases)
+- `src/bots/handoff.py` — gatilhos de encaminhamento por organização
+- `src/bots/notify.py` — alerta interno ao Jonathan nos casos críticos
+- `src/bots/links.py` — catálogo de links por técnica (`knowledge/los_hombres_links.json`)
+- `src/bots/agenda.py` — semana padrão, grade de horários e geração de slots
+- `src/bots/google_calendar.py` — adaptador Google Calendar via service account
+- `src/bots/booking.py` — fluxo de reserva em etapas (Fase C)
+- `src/bots/state.py` — estado de conversa persistente em JSON (F-7)
 - `knowledge/` — bases de conhecimento de cada organização
 - `render.yaml` — Blueprint do Render (plano Free; segredos com `sync: false`)
 

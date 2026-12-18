@@ -39,6 +39,7 @@ for _candidate in (Path(__file__).resolve().parents[0] / "src", Path(__file__).r
 
 from bots.config import ORGS, ServiceConfig  # noqa: E402
 from bots.service import BotService  # noqa: E402
+from bots.telegram import media_kind  # noqa: E402
 
 log = logging.getLogger(__name__)
 
@@ -69,6 +70,10 @@ class BotResponder:
         answer = self.service.reply(chat_id, text)
         self._send(chat_id, answer)
 
+    def handle_media(self, chat_id: int, kind: str) -> None:
+        answer = self.service.reply_media(chat_id, kind)
+        self._send(chat_id, answer)
+
 
 class WebhookDispatcher:
     """Valida secret + interpreta o update + despacha para o responder da org."""
@@ -97,24 +102,32 @@ class WebhookDispatcher:
 
         msg = update.get("message") or update.get("edited_message") or {}
         chat = msg.get("chat") or {}
-        if "text" not in msg or "id" not in chat:
-            # Update sem texto (foto, entrada no grupo etc.): aceita e ignora.
+        if "id" not in chat:
+            # Update sem chat de mensagem (entrada no grupo, callback etc.): aceita e ignora.
             return WebhookResult(200, {"ok": True, "ignored": True})
 
         responder = self.responders[org_id]
-        chat_id, text = chat["id"], msg["text"]
+        chat_id = chat["id"]
+        text = msg.get("text") or msg.get("caption") or ""
+        kind = "" if text else (media_kind(msg) or "")
+        if not text and not kind:
+            return WebhookResult(200, {"ok": True, "ignored": True})
+
         if defer:
             threading.Thread(
-                target=self._safe_handle, args=(responder, chat_id, text), daemon=True
+                target=self._safe_handle, args=(responder, chat_id, text, kind), daemon=True
             ).start()
         else:
-            self._safe_handle(responder, chat_id, text)
+            self._safe_handle(responder, chat_id, text, kind)
         return WebhookResult(200, {"ok": True})
 
     @staticmethod
-    def _safe_handle(responder: BotResponder, chat_id: int, text: str) -> None:
+    def _safe_handle(responder: BotResponder, chat_id: int, text: str, kind: str = "") -> None:
         try:
-            responder.handle_text(chat_id, text)
+            if kind:
+                responder.handle_media(chat_id, kind)
+            else:
+                responder.handle_text(chat_id, text)
         except Exception:  # noqa: BLE001 — erro de IA/rede não pode virar retry do Telegram
             log.exception("Erro ao processar update (chat %s)", chat_id)
 
