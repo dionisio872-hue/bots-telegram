@@ -98,7 +98,7 @@ class BotoesFluxoTest(unittest.TestCase):
 
         out = svc.handle_callback(chat, "bk:u:savassi", "cq1")
         cbs = callbacks_of(out.reply_markup)
-        self.assertEqual(len([c for c in cbs if c.startswith("bk:t:")]), 19)
+        self.assertEqual(len([c for c in cbs if c.startswith("bk:t:")]), 22)
 
         # Cartão da Nuru Summa (índice 5): descrição + preço reais, sem duração oficial.
         out = svc.handle_callback(chat, "bk:t:5", "cq2")

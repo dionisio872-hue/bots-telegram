@@ -16,7 +16,7 @@ class LinksCatalogTest(unittest.TestCase):
         self.catalog = get_catalog()
 
     def test_carrega_19_tecnicas(self):
-        self.assertEqual(len(self.catalog.techniques), 19)
+        self.assertEqual(len(self.catalog.techniques), 22)
 
     def test_destinos_gerais(self):
         self.assertIn("loshombres.com.br", self.catalog.destinations["site"])
