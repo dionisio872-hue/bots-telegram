@@ -68,7 +68,7 @@ Como faço indicação? — Entre na Área do Cliente e abra a opção de indica
 Perdi minha senha. — Confira o resumo recebido pelo WhatsApp ou use Esqueci minha senha para pedir ajuda ao estúdio. Nunca envie sua senha aqui.
 Meu link venceu. — Entre na Área do Cliente para consultar a ficha ou peça ao estúdio um novo acesso. Não prometa que o link antigo funciona.
 Quero alterar horário. — Fale com o estúdio pelo WhatsApp para verificar a mudança.
-Quero cancelar. — Fale com o estúdio para verificar as condições de cancelamento e confirmar o pedido.
+Quero cancelar. — Fale com o estúdio pelo WhatsApp para cancelar ou remarcar. A regra da política: cancelamento com menos de 8 horas de antecedência, o sinal fica retido.
 Posso pedir sigilo? — O atendimento deve respeitar sua privacidade. Compartilhe apenas os dados necessários.
 Posso gravar? — O aviso do site informa que não há registros de clientes. Questões sobre eventual autorização específica devem ser tratadas com o estúdio.
 Posso receber o formulário de uma técnica? — Envie o link individual correspondente, se documentado, ou o formulário geral com orientação para selecionar a técnica.
@@ -220,12 +220,16 @@ Segunda a sexta, das 9h às 19h. Sábado, das 9h às 15h. Domingo não há atend
 
 ## Endereços
 Savassi: Rua Tomé de Souza, 503, ap. 208, Belo Horizonte/MG — endereço divulgado para clientes. Betim: o endereço exato da unidade é informado no agendador e na confirmação da reserva (endereço completo de Betim ainda não é divulgado nesta base). Não invente endereço de Betim.
+Estacionamento (definido pelo Jonathan, 19/12/2026): tem estacionamento na rua dos dois estúdios (Savassi e Betim). Na Savassi, o estacionamento do Hotel Inn tem desconto para clientes do estúdio.
 
 ## Sinal e reserva
 Para reservar, o estúdio pede um sinal a partir de R$ 30,00 via Pix; o restante é pago no dia do atendimento, no local. A chave Pix oficial aparece somente dentro do fluxo oficial de agendamento/confirmação do estúdio — nunca forneça chave Pix nesta conversa. O envio do comprovante não confirma a reserva sozinho: a confirmação é manual, pelo estúdio.
 
+## Cancelamento e remarcação
+Política de cancelamento definida pelo estúdio (Jonathan, 19/12/2026): cancelamento com menos de 8 horas de antecedência do horário marcado — o sinal fica retido. Essa é a resposta para perguntas sobre a política. Para cancelar ou remarcar de fato, o cliente fala direto com o estúdio pelo WhatsApp https://wa.me/5531983244713 — este atendimento não confirma cancelamento nem remarcação.
+
 ## Preços e durações por técnica (catálogo oficial)
-Valores consultados em 17/12/2026 no catálogo público oficial do formulário (GET /api/public/catalog). Onde o catálogo não publica duração ou preço, está indicado — nesses casos, direcione à tabela/agendador sem inventar. A tabela do site e o formulário podem divergir: mostre o valor com a fonte e peça conferência antes de finalizar.
+Valores consultados em 17/12/2026 no catálogo público oficial do formulário (GET /api/public/catalog) e conferidos novamente ao vivo em 19/12/2026 no mesmo catálogo — sem divergências. Onde o catálogo não publica duração ou preço, está indicado — nesses casos, direcione à tabela/agendador sem inventar. A tabela do site e o formulário podem divergir: mostre o valor com a fonte e peça conferência antes de finalizar.
 - Relaxante Sensual — R$ 320,00 — duração: consultar agendador
 - Relaxante Tradicional — R$ 250,00 — duração: consultar agendador
 - Quick Massagem — R$ 250,00 — sessão breve; duração exata no agendador

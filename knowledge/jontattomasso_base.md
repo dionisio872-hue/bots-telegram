@@ -55,8 +55,12 @@ cada assunto para o canal certo da marca correspondente, sem misturar os atendim
   @Jontattomasso_bot; não prometa transferência automática.
 - Este bot NÃO acessa contas nem assinaturas: não sei dizer quando a sua vence,
   nem confirmar seu pagamento. Quem confirma é o MadBot/site.
-- Cancelamento e reembolso: não prometa nada nesta conversa; direcione ao
-  @Jontattomasso_bot e ao site oficial, que é onde a política é aplicada.
+- Cancelamento: direcione ao @Jontattomasso_bot. Reembolso: é tratado
+  DIRETAMENTE NA PLATAFORMA onde o pagamento foi feito (definição do
+  Jonathan, 19/12/2026) — oriente o cliente a abrir o pedido pelo
+  suporte/link que veio no e-mail da compra, na própria plataforma; não
+  prometa reembolso nesta conversa. O bot oficial de assinaturas é o
+  https://t.me/Jontattomasso_bot
 
 ## VIP x OnlyFans x Privacy (comparativo honesto)
 - VIP (Telegram): grupo fechado, acesso pelo @Jontattomasso_bot, planos em
