@@ -56,11 +56,16 @@ DURATIONS_MIN: dict[str, int] = {
     "tantra mutua": 60,
 }
 
-# Preços oficiais (texto pronto p/ exibição) — fonte: tabela de preços da
-# base de conhecimento (knowledge/los_hombres_base.md, seção de valores,
-# lida em 19/12/2026). Chave = nome normalizado da técnica no JSON de
-# links. Técnica fora da tabela NÃO tem preço exibido (nunca inventar):
-# hoje são HOT, Hidrotantra, Tântrica Casal e Grupo às Cegas.
+# Preços oficiais (texto pronto p/ exibição) — fonte: catálogo público
+# oficial (GET https://los-hombres-v5-previa.dionisio872.chatgpt.site/
+# api/public/catalog, chave "massages", price_cents), conferido ao vivo em
+# 19/12/2026: os 15 valores abaixo batem com o catálogo, sem divergências.
+# Chave = nome normalizado da técnica no JSON de links (o casamento
+# catálogo→bot está documentado no relatório de sincronização de
+# 19/12/2026: ex. "Massagem dos Deuses" = Dos Deuses, "Quick Massagem" =
+# Quick Massage, "Ventosaterapia com massagem" = Ventosa — Micael).
+# Técnica fora da tabela NÃO tem preço exibido (nunca inventar):
+# Hidrotantra e Grupo às Cegas nem constam do catálogo público.
 PRICES: dict[str, str] = {
     "relaxante sensual": "R$ 320,00",
     "tantra experience": "R$ 400,00",
@@ -78,6 +83,13 @@ PRICES: dict[str, str] = {
     "nuru casal": "R$ 650,00",
     "ventosa micael": "R$ 250,00",
 }
+
+# Técnicas que ESTÃO no catálogo público mas SEM preço publicado
+# (price_cents vazio): o tratamento oficial do site para elas é
+# "valor sob consulta" — o cartão exibe isso em vez de omitir o campo
+# (definição do Jonathan, 19/12/2026). Não é preço inventado: é a
+# ausência oficial de preço, dita com as palavras do próprio site.
+PRICE_ON_REQUEST: set[str] = {"hot", "tantrica casal"}
 
 # Trechos da "referencia" do JSON que são NOTA INTERNA de revisão, não
 # descrição pro cliente — nesses casos o cartão omite a descrição.
@@ -139,6 +151,21 @@ def technique_duration(technique_name: str) -> int:
 def technique_price(technique_name: str) -> str | None:
     """Preço oficial da técnica (texto) ou None se não está na tabela."""
     return PRICES.get(_key(technique_name))
+
+
+def technique_price_display(technique_name: str) -> str | None:
+    """Texto de valor para exibição no cartão da técnica.
+
+    Preço publicado → o valor. Técnica do catálogo sem preço publicado
+    (PRICE_ON_REQUEST) → "sob consulta", o tratamento oficial do site.
+    Fora do catálogo → None (o cartão omite o campo; nunca inventar).
+    """
+    price = technique_price(technique_name)
+    if price:
+        return price
+    if _key(technique_name) in PRICE_ON_REQUEST:
+        return "sob consulta"
+    return None
 
 
 def _official_duration(technique_name: str) -> int | None:
@@ -239,6 +266,9 @@ class BookingFlow:
         price = technique_price(tech.name)
         if price:
             lines.append(f"💰 Valor: {price}")
+        elif technique_price_display(tech.name):
+            # Sem preço publicado no catálogo: a frase oficial do site.
+            lines.append("💰 Valor sob consulta")
         lines.append("\nQuer essa técnica?")
         catalog = get_catalog()
         form = catalog.form_url(tech) if tech.form else None

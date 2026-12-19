@@ -97,6 +97,40 @@ def _vazamento_jtm(org: OrgConfig, text: str, language: str) -> str:
     return t("faq_vazamento_jtm", language)
 
 
+# -------------------------------------- política de cancelamento LH (19/12/2026)
+# Definida pelo Jonathan: cancelamento com menos de 8 horas de
+# antecedência → o sinal fica retido. Isto é FAQ de INFORMAÇÃO (pré-
+# handoff, porque o handoff captura qualquer "cancel*"): quem quer
+# cancelar/remarcar DE FATO é direcionado ao WhatsApp do estúdio —
+# a ação continua sendo decisão humana, sem fluxo de cancelamento no bot.
+_LH_CANCELAMENTO = (
+    "A política de cancelamento é esta: cancelando com menos de 8 horas de antecedência "
+    "do horário marcado, o sinal fica retido. Para efetivar um cancelamento ou uma "
+    "remarcação, fala direto com o estúdio no WhatsApp: https://wa.me/5531983244713 — "
+    "é lá que eles confirmam o seu caso."
+)
+
+# ------------------------------------------------- estacionamento LH (19/12/2026)
+# Definido pelo Jonathan: estacionamento na rua dos dois estúdios; na
+# Savassi, o estacionamento do Hotel Inn tem desconto para clientes.
+_LH_ESTACIONAMENTO = (
+    "Tem estacionamento na rua dos dois estúdios (Savassi e Betim). Na Savassi, o "
+    "estacionamento do Hotel Inn tem desconto para clientes do estúdio."
+)
+
+# --------------------------------------------- reembolso de assinatura JTM (19/12/2026)
+# Definido pelo Jonathan: reembolso é tratado DIRETAMENTE NA PLATAFORMA
+# de pagamento. A FAQ (pré-handoff) substitui o handoff puro de
+# "reembolso": informa o caminho oficial e mantém a notificação interna
+# ao Jonathan via critical_category (tema sensível).
+_JTM_REEMBOLSO = (
+    "O reembolso da assinatura é resolvido diretamente na plataforma onde o pagamento "
+    "foi feito — é lá que a política de reembolso é aplicada. Abre o pedido pelo "
+    "suporte/link que veio no e-mail da sua compra. Se o problema for o acesso à "
+    "assinatura, o bot oficial de assinaturas é o https://t.me/Jontattomasso_bot"
+)
+
+
 # ------------------------------------------------------- sinal informativo (LH)
 
 def _lh_sinal(org: OrgConfig, text: str, language: str) -> str:
@@ -351,11 +385,33 @@ _ENTRIES: tuple[FaqEntry, ...] = (
         _vazamento_jtm, "faq_vazamento", critical_category="vazamento",
     ),
     # ---------- pré-handoff: LH sinal informativo / JTM preço (H-4) ----------
+    # Política de cancelamento é INFORMAÇÃO e precisa vir antes do
+    # handoff (que captura qualquer "cancel*" como ação): só casa
+    # pergunta sobre a política — "quero cancelar minha reserva"
+    # continua indo ao handoff/WhatsApp.
+    FaqEntry(
+        "los_hombres", "pre",
+        (r"pol[íi]tica\s+de\s+cancelamento", r"como\s+funciona\s+o\s+cancelamento",
+         r"regras?\s+de\s+cancelamento",
+         r"cancel\w*.{0,30}(perco|perde|perder|fica\s+retido|reembols)",
+         r"(perco|perde|fica\s+retido).{0,25}(sinal|cancel)",
+         r"cancel\w*.{0,30}(anteced[êe]ncia|8\s*h)"),
+        _LH_CANCELAMENTO, "faq_politica_cancelamento",
+    ),
     FaqEntry(
         "los_hombres", "pre",
         (r"(qual|quanto|como\s+funciona|precisa|tem\s+que|[ée]\s+preciso|valor\s+do).{0,40}\bsinal\b",
          r"\bsinal\b.{0,30}(quanto|qual|valor|pra\s+reservar|para\s+reservar)"),
         _lh_sinal, "faq_sinal",
+    ),
+    # Reembolso JTM: FAQ informativa ANTES do handoff de suporte — o
+    # caminho oficial é a plataforma de pagamento; a notificação ao
+    # Jonathan é mantida via critical_category.
+    FaqEntry(
+        "jontattomasso", "pre",
+        (r"\breembolso\b", r"\bestorno\b", r"dinheiro\s+de\s+volta",
+         r"quero\s+meu\s+dinheiro", r"\brefund\b", r"\bchargeback\b"),
+        _JTM_REEMBOLSO, "faq_reembolso", critical_category="reembolso",
     ),
     FaqEntry(
         "jontattomasso", "pre",
@@ -392,6 +448,13 @@ _ENTRIES: tuple[FaqEntry, ...] = (
         "los_hombres", "post",
         (r"\bendere[çc]o\b", r"onde\s+fica", r"como\s+chego", r"fica\s+onde"),
         _LH_ENDERECO, "faq_endereco",
+    ),
+    FaqEntry(
+        "los_hombres", "post",
+        (r"\bestacionamento\b", r"onde\s+(eu\s+)?estaciono", r"posso\s+estacionar",
+         r"tem\s+onde\s+(parar|estacionar)", r"\bparking\b",
+         r"vaga\s+(de|pra|para)\s+(carro|estacionar)"),
+        _LH_ESTACIONAMENTO, "faq_estacionamento",
     ),
     FaqEntry(
         "los_hombres", "post",

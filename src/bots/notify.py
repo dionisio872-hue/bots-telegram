@@ -33,6 +33,7 @@ _CATEGORY_LABELS = {
     "vazamento": "Vazamento de conteúdo",
     "profissional_nao_apareceu": "Profissional não apareceu",
     "reserva_solicitada": "Nova SOLICITAÇÃO de reserva pelo bot",
+    "reembolso": "Pedido de reembolso de assinatura (JTM)",
 }
 
 
