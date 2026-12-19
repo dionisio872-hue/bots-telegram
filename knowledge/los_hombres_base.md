@@ -210,9 +210,28 @@ Agendador do site: Não confirmado
 Anamnese individual: https://los-hombres-v5-previa.dionisio872.chatgpt.site/m/ventosaterapia?lang=pt
 Estado: links_de_agendamento_divergentes_na_planilha
 
+## Relaxante Tradicional (MASS-020)
+Ideal para quem busca relaxamento profundo com técnica precisa e forte (descrição do catálogo oficial). Informação resumida, sujeita à confirmação do estúdio.
+Apresentação: Não confirmado. Usar o site oficial e orientar a escolha.
+Agendador do site: Não confirmado. Usar o agendador geral e orientar a escolha.
+Anamnese individual: https://los-hombres-v5-previa.dionisio872.chatgpt.site/m/relaxante-tradicional?lang=pt
+Estado: documentado_sem_teste_ao_vivo
+
+## Relaxante para Casais (MASS-021)
+Massagem relaxante, ótimo para descobrir e conectar corpo e mente, auxilia tratamento de bloqueios, ambos deitados lado a lado recebendo junto a massagem (descrição do catálogo oficial). Informação resumida, sujeita à confirmação do estúdio.
+Apresentação: Não confirmado. Usar o site oficial e orientar a escolha.
+Agendador do site: Não confirmado. Usar o agendador geral e orientar a escolha.
+Anamnese individual: https://los-hombres-v5-previa.dionisio872.chatgpt.site/m/relaxante-casais-400?lang=pt
+Estado: documentado_sem_teste_ao_vivo
+
+## Fisting (MASS-022)
+Massagem manual lenta e progressiva para relaxar e liberar os músculos dos glúteos e da região pélvica, incluindo assoalho pélvico e estruturas internas próximas. Pressão controlada, pausas e atenção ao corpo buscam aliviar tensões, favorecer circulação e conforto. Conforme combinado, pode incluir preparação externa da lombar e glúteos, respiração guiada e exploração sensorial. Ritmo, pressão e limites são ajustados com comunicação constante (descrição do catálogo oficial). Informação resumida, sujeita à confirmação do estúdio.
+Apresentação: Não confirmado. Usar o site oficial e orientar a escolha.
+Agendador do site: Não confirmado. Usar o agendador geral e orientar a escolha.
+Anamnese individual: Não confirmado. Usar formulário geral e orientar a escolha.
+Estado: link_individual_pendente
+
 ## Outros links individuais documentados
-Relaxante Tradicional — https://los-hombres-v5-previa.dionisio872.chatgpt.site/m/relaxante-tradicional?lang=pt
-Relaxante para Casais — https://los-hombres-v5-previa.dionisio872.chatgpt.site/m/relaxante-casais-400?lang=pt
 Miofascial — Micael — https://los-hombres-v5-previa.dionisio872.chatgpt.site/m/miofascial-micael?lang=pt
 
 ## Horário de funcionamento e semana de atendimento
@@ -278,3 +297,4 @@ Hidrotantra — experiência em ambiente aquático. O site informa condições e
 Massagem 4 Mãos — atendimento com dois profissionais. Consulte disponibilidade conjunta.
 Nuru Casal, Tântrica Casal e Relaxante para Casais — opções voltadas a casal. Confira o formato e as condições de cada cadastro.
 Grupo às Cegas — experiência com regras próprias. Consulte a página da sessão para data, requisitos e condições. Não prometa vaga.
+Fisting — massagem manual lenta e progressiva, com pressão controlada, pausas e comunicação constante sobre ritmo, pressão e limites. Consulte a descrição vigente no catálogo e combine tudo com o profissional antes da sessão.
