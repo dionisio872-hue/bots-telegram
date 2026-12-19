@@ -21,7 +21,7 @@ from typing import Callable
 
 from .config import OrgConfig
 from .i18n import t
-from .links import get_catalog, with_lang
+from .links import _norm, get_catalog, with_lang
 
 AnswerFn = Callable[[OrgConfig, str, str], str]
 
@@ -170,7 +170,16 @@ def _jtm_preco(org: OrgConfig, text: str, language: str) -> str:
         text, re.IGNORECASE,
     ):
         return ""
-    plans, alt = _plans_for(language)
+    # Moeda pedida EXPLICITAMENTE vence o idioma da conversa (bateria
+    # adversarial 19/12/2026): "quanto custa em euros?" em pt/en recebia
+    # BRL/USD e nenhum valor em euro, embora o EUR exista no MadBot.
+    norm = _norm(text)
+    if "euro" in norm:
+        plans, alt = _PLANS_EUR, _PLANS_BRL
+    elif "dolar" in norm or "dollar" in norm:
+        plans, alt = _PLANS_USD, _PLANS_BRL
+    else:
+        plans, alt = _plans_for(language)
     return t("faq_preco_jtm", language, plans=plans, alt=alt, bot=org.sales_bot)
 
 

@@ -48,18 +48,24 @@ DEFAULT_DURATION_MIN = 60  # técnicas sem duração oficial no catálogo
 BUFFER_MIN = 15
 
 # Durações oficiais (min) — fonte: catálogo público do formulário,
-# consultado em 17/12/2026 (GET /api/public/catalog). As demais técnicas
-# não têm duração publicada no catálogo: vale DEFAULT_DURATION_MIN até o
-# Jonathan confirmar a grade (item pendente no relatório de implantação).
+# consultado em 17/12/2026 (GET /api/public/catalog) e reconferido ao
+# vivo em 19/12/2026, quando entraram Relaxante para Casais (60) e
+# Fisting (40). As demais técnicas não têm duração publicada no
+# catálogo: vale DEFAULT_DURATION_MIN até o Jonathan confirmar a grade
+# (item pendente no relatório de implantação).
 DURATIONS_MIN: dict[str, int] = {
     "summa experientia": 90,
     "tantra mutua": 60,
+    "relaxante para casais": 60,
+    "fisting": 40,
 }
 
 # Preços oficiais (texto pronto p/ exibição) — fonte: catálogo público
 # oficial (GET https://los-hombres-v5-previa.dionisio872.chatgpt.site/
 # api/public/catalog, chave "massages", price_cents), conferido ao vivo em
-# 19/12/2026: os 15 valores abaixo batem com o catálogo, sem divergências.
+# 19/12/2026: os 18 valores abaixo batem com o catálogo, sem divergências
+# (em 19/12/2026 entraram Relaxante Tradicional, Relaxante para Casais e
+# Fisting, aprovados pelo Jonathan).
 # Chave = nome normalizado da técnica no JSON de links (o casamento
 # catálogo→bot está documentado no relatório de sincronização de
 # 19/12/2026: ex. "Massagem dos Deuses" = Dos Deuses, "Quick Massagem" =
@@ -82,6 +88,9 @@ PRICES: dict[str, str] = {
     "relaxante 4 maos": "R$ 650,00",
     "nuru casal": "R$ 650,00",
     "ventosa micael": "R$ 250,00",
+    "relaxante tradicional": "R$ 250,00",
+    "relaxante para casais": "R$ 400,00",
+    "fisting": "R$ 599,00",
 }
 
 # Técnicas que ESTÃO no catálogo público mas SEM preço publicado
@@ -361,6 +370,13 @@ class BookingFlow:
         if step == "unit":
             return "savassi" in lowered or "betim" in lowered
         if step in ("technique", "technique_card"):
+            # Pergunta NÃO é seleção, mesmo citando uma técnica pelo nome
+            # ou apelido: "¿cuánto cuesta la sesión de tantra?" era
+            # consumida como escolha da técnica e pulava pros horários
+            # (bateria adversarial 19/12/2026). Pergunta vai pro escape
+            # (FAQ/IA responde) e a etapa é reapresentada.
+            if "?" in text or text.lstrip().startswith("¿"):
+                return False
             if text.isdigit() and 1 <= int(text) <= len(self._techniques):
                 return True
             if get_catalog().find_technique(text) is not None:

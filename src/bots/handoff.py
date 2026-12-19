@@ -77,6 +77,9 @@ _JTM_SUPPORT = (
     r"fui\s+removido", r"removido\s+do\s+grupo", r"me\s+removeram",
     r"link\s+(do\s+grupo\s+)?(expirou|n[ãa]o\s+funciona|vencido)", r"o\s+link\s+n[ãa]o\s+abre",
     r"link.{0,30}n[ãa]o\s+funciona",
+    # "o link do grupo não abre" — palavras entre "link" e o problema
+    # (bateria adversarial 19/12/2026: caía na IA em vez do suporte).
+    r"\blink\b.{0,30}n[ãa]o\s+(abre|funciona|carrega)",
     r"paguei\s+duas\s+vezes", r"pagamento\s+duplicado", r"cobr(aram|ado)\s+duas\s+vezes",
     r"\breembolso\b", r"dinheiro\s+de\s+volta", r"quero\s+meu\s+dinheiro",
     r"\bcancel(ar|amento|o|a)?\s+(minha\s+)?(assinatura|plano)\b", r"\bcancel my\b",
