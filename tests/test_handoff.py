@@ -92,7 +92,15 @@ class HandoffTest(unittest.TestCase):
         self._assert_suporte("paguei duas vezes sem querer")
 
     def test_jtm_reembolso(self):
-        self._assert_suporte("quero reembolso da assinatura")
+        # 19/12/2026: definição do Jonathan — reembolso é resolvido
+        # DIRETAMENTE NA PLATAFORMA de pagamento. Não é mais handoff
+        # puro: a FAQ informativa (pré-handoff) responde o caminho
+        # oficial e a notificação interna ao Jonathan é mantida.
+        r = self.jtm.reply(1, "quero reembolso da assinatura")
+        self.assertIn("plataforma", r)
+        self.assertIn("t.me/Jontattomasso_bot", r)
+        self.assertEqual(len(self.notes), 1)
+        self.assertIn("reembolso", self.notes[0].lower())
 
     def test_jtm_erro_pagamento(self):
         self._assert_suporte("deu erro na hora de pagar")

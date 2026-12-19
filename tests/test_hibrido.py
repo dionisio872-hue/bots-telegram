@@ -151,10 +151,13 @@ class BotoesFluxoTest(unittest.TestCase):
         chat = 901
         svc.reply_full(chat, "quero agendar")
         svc.handle_callback(chat, "bk:u:betim", "cq1")
-        # HOT (índice 10): sem preço na tabela, sem duração oficial e a
-        # "referencia" do JSON é nota interna — o cartão não inventa nada.
+        # HOT (índice 10): está no catálogo SEM preço publicado — o cartão
+        # exibe o tratamento oficial do site ("Valor sob consulta",
+        # 19/12/2026), sem duração oficial e sem a "referencia" do JSON
+        # (nota interna) — o cartão não inventa nenhum valor.
         out = svc.handle_callback(chat, "bk:t:10", "cq2")
         self.assertIn("HOT", out.text)
+        self.assertIn("Valor sob consulta", out.text)
         self.assertNotIn("R$", out.text)
         self.assertNotIn("Duração", out.text)
         self.assertNotIn("revisar", out.text)
