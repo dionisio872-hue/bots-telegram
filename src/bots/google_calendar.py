@@ -181,6 +181,7 @@ class GoogleCalendarAdapter:
                 return events
         token = self._auth.access_token()
         events: list[CalendarEvent] = []
+        failures = 0
         for cal_id in self._calendar_ids:
             params = urllib.parse.urlencode(
                 {
@@ -192,11 +193,23 @@ class GoogleCalendarAdapter:
                 }
             )
             url = f"{API_BASE}/calendars/{urllib.parse.quote(cal_id, safe='')}/events?{params}"
-            data = self._http(url, None, {"Authorization": f"Bearer {token}"})
+            try:
+                data = self._http(url, None, {"Authorization": f"Bearer {token}"})
+            except Exception as exc:  # noqa: BLE001 — um calendário fora não derruba os demais
+                failures += 1
+                log.warning(
+                    "Falha ao ler o calendário %s (%s); seguindo com os demais",
+                    cal_id, exc,
+                )
+                continue
             for item in data.get("items", []):
                 event = event_from_google(item)
                 if event is not None:
                     events.append(event)
+        if self._calendar_ids and failures == len(self._calendar_ids):
+            raise CalendarUnavailable(
+                f"Todos os {failures} calendário(s) falharam na leitura."
+            )
         events.sort(key=lambda e: e.start)
         self._cache = (time.time(), start, end, events)
         return events

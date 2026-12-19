@@ -24,7 +24,15 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import Callable
 
-from .agenda import CalendarEvent, format_suggestions, now_sp, suggest_dates, today_sp
+from .agenda import (
+    WEEKDAY_PT,
+    CalendarEvent,
+    format_suggestions,
+    generate_slots,
+    now_sp,
+    suggest_dates,
+    today_sp,
+)
 from .ai import OpenAIClient
 from .booking import BookingFlow
 from .buttons import (
@@ -43,6 +51,7 @@ from .handoff import Handoff, route_handoff
 from .i18n import t
 from .language import LANGUAGE_NAMES, resolve_language
 from .langselect import SELECTOR_PROMPT, build_keyboard, parse_callback
+from .links import _norm
 from .notify import build_alert, safe_notify
 from .prompt import build_system_prompt
 from .rich import framed_html, welcome_html
@@ -69,6 +78,20 @@ class OutgoingMessage:
     edit_markup: tuple[int, int, dict] | None = None
     callback_answer: tuple[str, str | None] | None = None
     html_text: str | None = None
+
+
+_QUESTION_START_RE = re.compile(
+    r"^\W*(quanto|quantos|quanta|quantas|como|qual|quais|o que|onde|quando|"
+    r"voce|voces|tem|fazem|aceita|aceitam|pode|podem)\b"
+)
+
+
+def _is_question(text: str) -> bool:
+    """Pergunta reconhecível: tem '?' ou começa com palavra de pergunta
+    (comparação sem acento — 'você'/'têm' viram 'voce'/'tem')."""
+    if "?" in text:
+        return True
+    return bool(_QUESTION_START_RE.match(_norm(text)))
 
 
 def _start_key(org_id: str) -> str:
@@ -156,6 +179,22 @@ class BotService:
                     adapter.create_event,
                     notify_fn=self._notify,
                 )
+        # Estado da agenda por organização (diagnóstico pós-deploy):
+        # AGENDA_ATIVA ligada sem adaptador = booking NÃO subiu — warning
+        # alto, porque o bot volta ao modo "horários + botão" em silêncio.
+        if service_config.agenda_ativa and adapter is None:
+            log.warning(
+                "AGENDA_ATIVA=1 mas o adaptador Google Calendar não subiu em %s "
+                "(GOOGLE_SA_FILE/GOOGLE_CALENDAR_IDS/cryptography?) — booking DESLIGADO",
+                org.org_id,
+            )
+        log.info(
+            "Bot %s: booking %s (agenda_ativa=%s, adaptador=%s)",
+            org.org_id,
+            "ON" if self.booking is not None else "OFF",
+            service_config.agenda_ativa,
+            "sim" if adapter is not None else "não",
+        )
 
     # ---------- preferência de idioma (seletor) ----------
 
@@ -230,23 +269,77 @@ class BotService:
         if not text:
             return OutgoingMessage(t("empty_text", language))
 
-        # Fluxo de reserva em andamento: a conversa é do fluxo, exceto
-        # se for um tema de segurança (18+, emergência, limites, golpe).
+        # Fluxo de reserva em andamento — modo HÍBRIDO (19/12/2026):
+        # segurança interrompe como antes; resposta plausível da etapa é
+        # do fluxo; pergunta/FAQ/handoff FORA da etapa é respondido pelo
+        # pipeline normal SEM sair do fluxo, com a etapa atual (e seus
+        # botões) reapresentada ao final. Estado do fluxo intacto.
         if self.booking is not None and self.booking.in_flow(self.org.org_id, chat_id):
             safety = route_faq(self.org, text, "pre", language)
             if safety is not None and safety.reason in _FLOW_SAFETY_REASONS:
                 if safety.critical_category:
                     self._alert(safety.critical_category, chat_id, text, "Cliente estava no fluxo de reserva.")
+                log.info("rota=faq org=%s chat=%s (segurança dentro do fluxo)", self.org.org_id, chat_id)
                 return OutgoingMessage(safety.answer)
-            flow_answer = self.booking.handle(self.org.org_id, chat_id, text)
-            if flow_answer is not None:
-                return OutgoingMessage(flow_answer)
+            step = self.booking.current_step(self.org.org_id, chat_id) or "?"
+            if self.booking.is_plausible_answer(self.org.org_id, chat_id, text):
+                flow_answer = self.booking.handle(self.org.org_id, chat_id, text)
+                if flow_answer is not None:
+                    log.info("rota=flow:%s org=%s chat=%s", step, self.org.org_id, chat_id)
+                    return OutgoingMessage(
+                        flow_answer.text, reply_markup=flow_answer.reply_markup
+                    )
+            elif self._escape_applies(text, language):
+                out = self._answer_normal(chat_id, text, language, allow_booking_start=False)
+                log.info("rota=escape org=%s chat=%s (etapa %s preservada)", self.org.org_id, chat_id, step)
+                reprompt = self.booking.current_prompt(self.org.org_id, chat_id)
+                if reprompt is not None and self.booking.in_flow(self.org.org_id, chat_id):
+                    return OutgoingMessage(
+                        f"{out.text}\n\nContinuando seu agendamento: {reprompt.text}",
+                        reply_markup=reprompt.reply_markup or out.reply_markup,
+                    )
+                return out
+            else:
+                # Nem resposta plausível nem pergunta: quem responde é o
+                # próprio fluxo (a mensagem de "não entendi" da etapa).
+                flow_answer = self.booking.handle(self.org.org_id, chat_id, text)
+                if flow_answer is not None:
+                    log.info("rota=flow:%s org=%s chat=%s (não reconhecido)", step, self.org.org_id, chat_id)
+                    return OutgoingMessage(
+                        flow_answer.text, reply_markup=flow_answer.reply_markup
+                    )
 
+        return self._answer_normal(chat_id, text, language)
+
+    # ---------- escape híbrido ----------
+
+    def _escape_applies(self, text: str, language: str) -> bool:
+        """A mensagem (fora do fluxo) merece o pipeline normal? FAQ que
+        casa, handoff que casa ou pergunta reconhecível."""
+        if route_faq(self.org, text, "pre", language) is not None:
+            return True
+        if route_handoff(self.org, text) is not None:
+            return True
+        if route_faq(self.org, text, "post", language) is not None:
+            return True
+        return _is_question(text)
+
+    # ---------- pipeline normal (fora do fluxo / escape) ----------
+
+    def _answer_normal(
+        self, chat_id: int, text: str, language: str, allow_booking_start: bool = True
+    ) -> OutgoingMessage:
+        """FAQ pré → handoff → início de reserva → FAQ pós → agenda → IA.
+
+        allow_booking_start=False no escape híbrido: a pergunta livre de
+        quem JÁ está no fluxo nunca reinicia/clobbera o fluxo dele.
+        """
         # FAQ de segurança/informativa antes do handoff (P0-2/3/4, H-4).
         faq_pre = route_faq(self.org, text, "pre", language)
         if faq_pre is not None:
             if faq_pre.critical_category:
                 self._alert(faq_pre.critical_category, chat_id, text)
+            log.info("rota=faq org=%s chat=%s", self.org.org_id, chat_id)
             return OutgoingMessage(
                 faq_pre.answer,
                 reply_markup=faq_keyboard(self.org, faq_pre.reason, text, language),
@@ -256,20 +349,24 @@ class BotService:
         if handoff is not None:
             if handoff.critical:
                 self._alert(handoff.category, chat_id, text, "Cliente encaminhado ao canal oficial.")
+            log.info("rota=handoff org=%s chat=%s", self.org.org_id, chat_id)
             return OutgoingMessage(
                 self._handoff_reply(handoff, language),
                 reply_markup=handoff_keyboard(self.org, handoff, language),
             )
 
         # Início do fluxo de reserva (Fase C; inativo sem flag/adaptador).
-        if self.booking is not None and _BOOKING_START_RE.search(text):
-            return OutgoingMessage(self.booking.start(self.org.org_id, chat_id, text))
+        if allow_booking_start and self.booking is not None and _BOOKING_START_RE.search(text):
+            started = self.booking.start(self.org.org_id, chat_id, text)
+            log.info("rota=flow:start org=%s chat=%s", self.org.org_id, chat_id)
+            return OutgoingMessage(started.text, reply_markup=started.reply_markup)
 
         # FAQ geral (H-6).
         faq_post = route_faq(self.org, text, "post", language)
         if faq_post is not None:
             if faq_post.critical_category:
                 self._alert(faq_post.critical_category, chat_id, text)
+            log.info("rota=faq org=%s chat=%s", self.org.org_id, chat_id)
             return OutgoingMessage(
                 faq_post.answer,
                 reply_markup=faq_keyboard(self.org, faq_post.reason, text, language),
@@ -281,9 +378,16 @@ class BotService:
                 # calendário comum + botão pro agendador.
                 agenda_reply = self._agenda_reply(text, language)
                 if agenda_reply:
+                    log.info("rota=agenda org=%s chat=%s", self.org.org_id, chat_id)
                     return OutgoingMessage(
                         agenda_reply, reply_markup=agenda_keyboard(language)
                     )
+                # Pergunta de horário SEM unidade: horários reais de
+                # hoje das duas unidades (nunca links soltos).
+                today_reply = self._agenda_today_reply(text, language)
+                if today_reply is not None:
+                    log.info("rota=agenda org=%s chat=%s (hoje, sem unidade)", self.org.org_id, chat_id)
+                    return today_reply
             else:
                 # FRENTE 2: com a agenda DESLIGADA o bot não pode fingir
                 # que consultou o calendário (as "sugestões" da semana
@@ -292,6 +396,7 @@ class BotService:
                 # botão pro agendador oficial.
                 agenda_off = self._agenda_off_reply(text, language)
                 if agenda_off is not None:
+                    log.info("rota=agenda org=%s chat=%s (desligada)", self.org.org_id, chat_id)
                     return agenda_off
 
         history = self._history.setdefault(chat_id, [])
@@ -304,6 +409,7 @@ class BotService:
             answer = self.ai.chat(messages)
         except Exception:  # noqa: BLE001 — IA fora do ar nunca pode virar silêncio pro cliente
             log.exception("Falha na IA de %s; respondendo fallback", self.org.org_id)
+            log.info("rota=ia org=%s chat=%s (fallback)", self.org.org_id, chat_id)
             if self.org.org_id == "los_hombres":
                 return OutgoingMessage(
                     t(
@@ -320,6 +426,7 @@ class BotService:
             [{"role": "user", "content": text}, {"role": "assistant", "content": answer}]
         )
         del history[: -self.cfg.history_limit * 2]
+        log.info("rota=ia org=%s chat=%s", self.org.org_id, chat_id)
         # FRENTE 2: se a resposta cita um destino oficial, o link
         # principal vira botão abaixo da mensagem.
         return OutgoingMessage(answer, reply_markup=ai_keyboard(self.org, answer, language))
@@ -332,7 +439,19 @@ class BotService:
         message_id: int | None = None,
         language_code: str | None = None,
     ) -> OutgoingMessage | None:
-        """Callback dos botões inline — hoje, só o seletor de idioma."""
+        """Callback dos botões inline: fluxo de reserva (bk:) e seletor
+        de idioma (lang:)."""
+        if (data or "").startswith("bk:"):
+            if self.booking is None:
+                return None
+            reply = self.booking.handle_callback(self.org.org_id, chat_id, data)
+            if reply is None:
+                return None
+            log.info("rota=flow:callback org=%s chat=%s", self.org.org_id, chat_id)
+            answer = (callback_query_id, reply.callback_text) if callback_query_id else None
+            return OutgoingMessage(
+                reply.text, reply_markup=reply.reply_markup, callback_answer=answer
+            )
         parsed = parse_callback(data or "")
         if parsed is None:
             return None
@@ -410,12 +529,70 @@ class BotService:
         if unit is None:
             return None
         now = now_sp()
-        events: list[CalendarEvent] = self.events_provider(now, now + timedelta(days=28))
+        try:
+            events: list[CalendarEvent] = self.events_provider(now, now + timedelta(days=28))
+        except Exception:  # noqa: BLE001 — agenda fora do ar: cai pro caminho de hoje/fallback
+            log.exception("Falha ao ler a agenda nas sugestões de %s", self.org.org_id)
+            return None
         suggestions = suggest_dates(events, unit, start=today_sp(), days_ahead=14, limit=5)
         return format_suggestions(suggestions, unit, language) + t(
             "agenda_close", language,
             label=self.org.handoff_human_label, url=self.org.handoff_human_url,
         )
+
+    def _agenda_today_reply(self, text: str, language: str = "pt-BR") -> OutgoingMessage | None:
+        """Pergunta de horário/vaga SEM unidade (agenda ligada): consulta
+        a agenda real UMA vez e responde os horários livres de HOJE de
+        Savassi e Betim (duração 60). Unidade sem nada hoje mostra o
+        próximo dia com vaga (até 7 dias). Erro de leitura → horários de
+        funcionamento + botão do agendador (nunca silêncio, nunca fingir
+        que consultou)."""
+        if any(rx.search(text) for rx in _UNIT_RE.values()):
+            return None  # com unidade, quem responde é o _agenda_reply
+        if not _BOOKING_RE.search(text):
+            return None
+        today = today_sp()
+        now = now_sp()
+        try:
+            events = self.events_provider(now, now + timedelta(days=8))
+        except Exception:  # noqa: BLE001
+            log.exception("Falha ao ler a agenda (horários de hoje) em %s", self.org.org_id)
+            return OutgoingMessage(
+                t("faq_horarios_lh", language),
+                reply_markup=schedule_keyboard(language),
+            )
+        lines = ["🗓 Horários livres na agenda:"]
+        found = False
+        for unit in ("Savassi", "Betim"):
+            slots = generate_slots(
+                events, unit=unit, duration_min=60, start=today, days_ahead=1, limit=5
+            )
+            when = "hoje"
+            if not slots:
+                for offset in range(1, 8):
+                    day = today + timedelta(days=offset)
+                    slots = generate_slots(
+                        events, unit=unit, duration_min=60, start=day, days_ahead=1, limit=3
+                    )
+                    if slots:
+                        when = f"{WEEKDAY_PT[day.weekday()]} {day.strftime('%d/%m')}"
+                        break
+            if slots:
+                found = True
+                times = ", ".join(s.start.strftime("%H:%M") for s in slots)
+                lines.append(f"• {unit} — {when}: {times}")
+        if not found:
+            return OutgoingMessage(
+                "Não encontrei horário livre nas duas unidades nos próximos 7 dias. "
+                "Chama o estúdio no WhatsApp que eles veem uma alternativa: "
+                "https://wa.me/5531983244713",
+                reply_markup=agenda_keyboard(language),
+            )
+        lines.append(
+            "\nQuer agendar? Me diz a técnica e a unidade que eu já abro seu "
+            "pedido por aqui — ou agenda direto pelo botão abaixo."
+        )
+        return OutgoingMessage("\n".join(lines), reply_markup=agenda_keyboard(language))
 
     # ---------- polling ----------
 

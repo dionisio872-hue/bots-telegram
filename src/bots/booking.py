@@ -10,6 +10,16 @@ na agenda comum e avisa o Jonathan na hora. O bot confirma sozinho SÓ a
 solicitação — a confirmação da reserva continua com o estúdio (frase-regra
 da Parte 4.5). "Cancelar" dentro do fluxo sai do fluxo (não cancela
 reserva existente — isso continua sendo handoff ao WhatsApp).
+
+FLUXO HÍBRIDO (19/12/2026, pedido do Jonathan): as etapas têm botões
+selecionáveis (unidade, técnica, horário, revisão) e tocar numa técnica
+abre o CARTÃO dela (descrição/duração/preço/links — só o que existe nos
+dados reais) antes de confirmar. O texto digitado continua valendo em
+todas as etapas. E quem está no fluxo pode perguntar qualquer outra
+coisa no meio: o service.py decide (is_plausible_answer) o que é
+resposta da etapa e o que é pergunta livre — pergunta livre é respondida
+pela IA/FAQ SEM sair do fluxo, com a etapa reapresentada ao final
+(current_prompt).
 """
 from __future__ import annotations
 
@@ -18,8 +28,15 @@ import re
 from datetime import datetime, timedelta
 from typing import Callable
 
-from .agenda import TZ, CalendarEvent, format_slots, generate_slots, now_sp, today_sp
-from .links import get_catalog
+from .agenda import TZ, CalendarEvent, format_slots, generate_slots, now_sp, slot_label, today_sp
+from .buttons import (
+    booking_card_keyboard,
+    booking_review_keyboard,
+    booking_slots_keyboard,
+    booking_techniques_keyboard,
+    booking_unit_keyboard,
+)
+from .links import _norm, get_catalog
 from .notify import build_alert, safe_notify
 from .state import ConversationStateStore
 
@@ -39,16 +56,106 @@ DURATIONS_MIN: dict[str, int] = {
     "tantra mutua": 60,
 }
 
+# Preços oficiais (texto pronto p/ exibição) — fonte: tabela de preços da
+# base de conhecimento (knowledge/los_hombres_base.md, seção de valores,
+# lida em 19/12/2026). Chave = nome normalizado da técnica no JSON de
+# links. Técnica fora da tabela NÃO tem preço exibido (nunca inventar):
+# hoje são HOT, Hidrotantra, Tântrica Casal e Grupo às Cegas.
+PRICES: dict[str, str] = {
+    "relaxante sensual": "R$ 320,00",
+    "tantra experience": "R$ 400,00",
+    "quick massage": "R$ 250,00",
+    "miofacial": "R$ 230,00",
+    "nuru summa": "R$ 499,00",
+    "tantra mutua": "R$ 499,00",
+    "podoloterapia": "R$ 449,00",
+    "blind experience": "R$ 499,00",
+    "dos deuses": "R$ 750,00",
+    "burn": "R$ 399,00",
+    "tie and teaser bdsm": "R$ 450,00",
+    "summa experientia": "R$ 1.350,00",
+    "relaxante 4 maos": "R$ 650,00",
+    "nuru casal": "R$ 650,00",
+    "ventosa micael": "R$ 250,00",
+}
+
+# Trechos da "referencia" do JSON que são NOTA INTERNA de revisão, não
+# descrição pro cliente — nesses casos o cartão omite a descrição.
+_INTERNAL_NOTE_MARKERS = (
+    "a revisar",
+    "precisam de conferencia",
+    "precisa ser conferido",
+)
+
 _CANCEL_RE = re.compile(r"^\s*(cancelar|cancela|para|parar|sair|desistir)\s*[.!]?\s*$", re.IGNORECASE)
 _YES_RE = re.compile(r"^\s*(sim|confirmo|confirmar|pode registrar|isso|correto|ok)\b", re.IGNORECASE)
 _NO_RE = re.compile(r"^\s*(n[ãa]o|corrigir|recome[çc]ar|errado)\b", re.IGNORECASE)
 _PHONE_RE = re.compile(r"\D")
+_DAY_WORD_RE = re.compile(
+    r"\b(hoje|amanha|segunda|terca|quarta|quinta|sexta|sabado|domingo)\b"
+)
+
+_CANCEL_TEXT = (
+    "Tudo bem, saí do agendamento por aqui — nada foi registrado neste fluxo. "
+    "Se você queria cancelar ou mudar uma reserva JÁ feita, isso é direto com o "
+    "estúdio no WhatsApp: https://wa.me/5531983244713"
+)
+
+_WEEKDAY_NUM = {
+    "segunda": 0, "terca": 1, "quarta": 2, "quinta": 3,
+    "sexta": 4, "sabado": 5, "domingo": 6,
+}
+
+
+class BookingReply(str):
+    """Resposta do fluxo: o texto (é uma str) + teclado inline opcional.
+
+    Herdar de str mantém compatível quem só consome o texto
+    (service.reply, testes antigos); quem entrega a mensagem usa
+    .reply_markup. Em callbacks, .callback_text é o toast curto do botão.
+    """
+
+    def __new__(cls, text: str = "", reply_markup: dict | None = None, callback_text: str | None = None):
+        obj = super().__new__(cls, text or "")
+        obj.reply_markup = reply_markup
+        obj.callback_text = callback_text
+        return obj
+
+    @property
+    def text(self) -> str:
+        return str(self)
+
+
+def _key(technique_name: str) -> str:
+    """Chave de busca nas tabelas: _norm sem espaços duplicados (a
+    pontuação do nome vira espaço extra — 'Tie and Teaser (BDSM)')."""
+    return " ".join(_norm(technique_name).split())
 
 
 def technique_duration(technique_name: str) -> int:
-    from .links import _norm
+    return DURATIONS_MIN.get(_key(technique_name), DEFAULT_DURATION_MIN)
 
-    return DURATIONS_MIN.get(_norm(technique_name), DEFAULT_DURATION_MIN)
+
+def technique_price(technique_name: str) -> str | None:
+    """Preço oficial da técnica (texto) ou None se não está na tabela."""
+    return PRICES.get(_key(technique_name))
+
+
+def _official_duration(technique_name: str) -> int | None:
+    """Duração oficial publicada; None = sem duração oficial (não exibir)."""
+    return DURATIONS_MIN.get(_key(technique_name))
+
+
+def _card_description(reference: str | None) -> str | None:
+    """Descrição do cartão a partir da 'referencia' do JSON; None quando
+    o campo é nota interna de revisão ou está vazio."""
+    ref = (reference or "").strip()
+    if not ref:
+        return None
+    norm = _norm(ref)
+    if any(marker in norm for marker in _INTERNAL_NOTE_MARKERS):
+        return None
+    return ref
 
 
 def _valid_phone(text: str) -> str | None:
@@ -59,6 +166,10 @@ def _valid_phone(text: str) -> str | None:
     if len(digits) in (10, 11):
         return "55" + digits
     return None
+
+
+def _is_cancel(text: str) -> bool:
+    return bool(_CANCEL_RE.match(text) or re.search(r"\bcancel", text, re.IGNORECASE))
 
 
 class BookingFlow:
@@ -83,13 +194,164 @@ class BookingFlow:
         state = self._store.get(org_id, chat_id, max_age_s=FLOW_TIMEOUT_S)
         return bool(state and state.get("flow") == FLOW_NAME)
 
+    def current_step(self, org_id: str, chat_id: int) -> str | None:
+        state = self._store.get(org_id, chat_id, max_age_s=FLOW_TIMEOUT_S)
+        if not state or state.get("flow") != FLOW_NAME:
+            return None
+        return str(state.get("step", "unit"))
+
+    def _get(self, org_id: str, chat_id: int) -> dict | None:
+        state = self._store.get(org_id, chat_id, max_age_s=FLOW_TIMEOUT_S)
+        if not state or state.get("flow") != FLOW_NAME:
+            return None
+        return state
+
     def _save(self, org_id: str, chat_id: int, state: dict) -> None:
         state["flow"] = FLOW_NAME
         self._store.set(org_id, chat_id, state)
 
-    # ---------- entrada ----------
+    # ---------- prompts das etapas (texto + botões) ----------
 
-    def start(self, org_id: str, chat_id: int, text: str) -> str:
+    def _unit_prompt(self) -> BookingReply:
+        return BookingReply(
+            "Vamos registrar seu pedido de agendamento. Para qual unidade: Savassi ou Betim?",
+            reply_markup=booking_unit_keyboard(),
+        )
+
+    def _technique_prompt(self, state: dict) -> BookingReply:
+        lista = "\n".join(f"{i}. {name}" for i, name in enumerate(self._techniques, start=1))
+        return BookingReply(
+            f"Unidade: {state['unit']}. Qual técnica você quer? "
+            f"Toque numa técnica para ver os detalhes, ou responda com o número ou o nome:\n{lista}",
+            reply_markup=booking_techniques_keyboard(self._techniques),
+        )
+
+    def _card_reply(self, index: int) -> BookingReply:
+        """Cartão da técnica: só os campos que existem nos dados reais."""
+        tech = get_catalog().techniques[index - 1]
+        lines = [f"💆 {tech.name}"]
+        description = _card_description(tech.reference)
+        if description:
+            lines.append(description)
+        duration = _official_duration(tech.name)
+        if duration:
+            lines.append(f"⏱ Duração: {duration} minutos")
+        price = technique_price(tech.name)
+        if price:
+            lines.append(f"💰 Valor: {price}")
+        lines.append("\nQuer essa técnica?")
+        catalog = get_catalog()
+        form = catalog.form_url(tech) if tech.form else None
+        return BookingReply(
+            "\n".join(lines),
+            reply_markup=booking_card_keyboard(index, tech.presentation, form),
+            callback_text=tech.name,
+        )
+
+    def _slots_reply(self, state: dict, slot_starts: list[datetime], header: str) -> BookingReply:
+        from .agenda import Slot
+
+        slots = [Slot(start=s, end=s, preferred_units=(), matches_unit=True) for s in slot_starts]
+        labels = [slot_label(s) for s in slot_starts]
+        return BookingReply(
+            header + "\n" + format_slots(slots) + "\nToque num horário ou responda com o número.",
+            reply_markup=booking_slots_keyboard(labels),
+        )
+
+    def _review_text(self, state: dict, phone_display: str | None = None) -> str:
+        slot = datetime.fromisoformat(state["slot"])
+        return (
+            "Confere seu pedido:\n"
+            f"• Técnica: {state['technique']}\n"
+            f"• Unidade: {state['unit']}\n"
+            f"• Dia e hora: {slot.strftime('%a %d/%m')} às {slot.strftime('%H:%M')}\n"
+            f"• Nome: {state['name']}\n"
+            f"• Telefone: {phone_display or state.get('phone', '')}\n"
+            "Responda SIM para registrar o pedido, ou CORRIGIR para recomeçar."
+        )
+
+    def current_prompt(self, org_id: str, chat_id: int) -> BookingReply | None:
+        """Re-renderiza a etapa atual (texto + botões), sem mudar o estado.
+
+        Usado pelo escape híbrido: depois de responder uma pergunta livre,
+        o service reapresenta a etapa com esta saída.
+        """
+        state = self._get(org_id, chat_id)
+        if state is None:
+            return None
+        step = state.get("step", "unit")
+        if step == "unit":
+            return self._unit_prompt()
+        if step == "technique":
+            return self._technique_prompt(state)
+        if step == "technique_card":
+            idx = state.get("card_index")
+            if idx:
+                return self._card_reply(int(idx))
+            return self._technique_prompt(state)
+        if step == "slot":
+            starts = [datetime.fromisoformat(s) for s in state.get("slots") or []]
+            if not starts:
+                return self._offer_slots(org_id, chat_id, state)
+            header = (
+                f"Horários livres para {state['technique']} em {state['unit']} "
+                "(sugestões da agenda — a confirmação é do estúdio):"
+            )
+            return self._slots_reply(state, starts, header)
+        if step == "name":
+            return BookingReply("Qual o nome de quem será atendido?")
+        if step == "phone":
+            return BookingReply("Qual seu telefone/WhatsApp com DDD (para o estúdio confirmar)?")
+        if step == "review":
+            return BookingReply(
+                self._review_text(state), reply_markup=booking_review_keyboard()
+            )
+        return self._unit_prompt()
+
+    # ---------- plausibilidade (escape híbrido) ----------
+
+    def is_plausible_answer(self, org_id: str, chat_id: int, text: str) -> bool:
+        """True se o texto parece resposta da etapa atual (aí é do fluxo).
+
+        False NÃO significa erro: significa "provavelmente é outra
+        conversa" — o service decide o escape (FAQ/handoff/pergunta).
+        Cancelar conta como plausível (quem trata é o próprio fluxo).
+        """
+        state = self._get(org_id, chat_id)
+        if state is None:
+            return False
+        text = (text or "").strip()
+        if not text:
+            return False
+        if _is_cancel(text):
+            return True
+        step = state.get("step", "unit")
+        lowered = text.lower()
+        words = text.split()
+        if step == "unit":
+            return "savassi" in lowered or "betim" in lowered
+        if step in ("technique", "technique_card"):
+            if text.isdigit() and 1 <= int(text) <= len(self._techniques):
+                return True
+            if get_catalog().find_technique(text) is not None:
+                return True
+            return "?" not in text and len(words) <= 4
+        if step == "slot":
+            slots = state.get("slots") or []
+            if text.isdigit() and 1 <= int(text) <= len(slots):
+                return True
+            return bool(_DAY_WORD_RE.search(_norm(text)))
+        if step == "name":
+            return "?" not in text and len(words) <= 5
+        if step == "phone":
+            return len(_PHONE_RE.sub("", text)) >= 8
+        if step == "review":
+            return bool(_YES_RE.match(text) or _NO_RE.match(text))
+        return False
+
+    # ---------- entrada (texto) ----------
+
+    def start(self, org_id: str, chat_id: int, text: str) -> BookingReply:
         """Começa o fluxo aproveitando unidade/técnica já citadas na mensagem."""
         state: dict = {"step": "unit"}
         catalog = get_catalog()
@@ -103,23 +365,20 @@ class BookingFlow:
             state["unit"] = "Savassi"
         return self._advance(org_id, chat_id, state)
 
-    def handle(self, org_id: str, chat_id: int, text: str) -> str | None:
+    def handle(self, org_id: str, chat_id: int, text: str) -> BookingReply | None:
         """Processa a mensagem de quem está no fluxo; None se não estiver."""
-        state = self._store.get(org_id, chat_id, max_age_s=FLOW_TIMEOUT_S)
-        if not state or state.get("flow") != FLOW_NAME:
+        state = self._get(org_id, chat_id)
+        if state is None:
             return None
         text = (text or "").strip()
-        if _CANCEL_RE.match(text) or re.search(r"\bcancel", text, re.IGNORECASE):
+        if _is_cancel(text):
             self._store.clear(org_id, chat_id)
-            return (
-                "Tudo bem, saí do agendamento por aqui — nada foi registrado neste fluxo. "
-                "Se você queria cancelar ou mudar uma reserva JÁ feita, isso é direto com o "
-                "estúdio no WhatsApp: https://wa.me/5531983244713"
-            )
+            return BookingReply(_CANCEL_TEXT)
         step = state.get("step", "unit")
         handler = {
             "unit": self._step_unit,
             "technique": self._step_technique,
+            "technique_card": self._step_technique_card,
             "slot": self._step_slot,
             "name": self._step_name,
             "phone": self._step_phone,
@@ -127,22 +386,125 @@ class BookingFlow:
         }.get(step, self._step_unit)
         return handler(org_id, chat_id, state, text)
 
+    # ---------- entrada (botões) ----------
+
+    def handle_callback(self, org_id: str, chat_id: int, data: str) -> BookingReply | None:
+        """Callback 'bk:' dos botões do fluxo; None se não for do fluxo.
+
+        Botão de etapa antiga (stale) não quebra nada: reapresenta a
+        etapa atual com os botões dela.
+        """
+        if not (data or "").startswith("bk:"):
+            return None
+        state = self._get(org_id, chat_id)
+        if state is None:
+            return None
+        if data == "bk:cancel":
+            self._store.clear(org_id, chat_id)
+            return BookingReply(_CANCEL_TEXT, callback_text="Agendamento cancelado")
+        step = state.get("step", "unit")
+        parts = data.split(":")
+
+        if len(parts) == 3 and parts[1] == "u" and parts[2] in ("savassi", "betim"):
+            if step != "unit":
+                return self._stale(state, org_id, chat_id)
+            state["unit"] = "Savassi" if parts[2] == "savassi" else "Betim"
+            reply = self._advance(org_id, chat_id, state)
+            return BookingReply(reply.text, reply_markup=reply.reply_markup,
+                                callback_text=f"Unidade: {state['unit']}")
+
+        if len(parts) == 3 and parts[1] == "t" and parts[2].isdigit():
+            if step not in ("technique", "technique_card"):
+                return self._stale(state, org_id, chat_id)
+            idx = int(parts[2])
+            if not 1 <= idx <= len(self._techniques):
+                return self._stale(state, org_id, chat_id)
+            return self._show_card(org_id, chat_id, state, idx)
+
+        if data == "bk:tl":
+            if step != "technique_card":
+                return self._stale(state, org_id, chat_id)
+            state.pop("card_index", None)
+            state.pop("card_technique", None)
+            state["step"] = "technique"
+            self._save(org_id, chat_id, state)
+            reply = self._technique_prompt(state)
+            return BookingReply(reply.text, reply_markup=reply.reply_markup,
+                                callback_text="Técnicas")
+
+        if len(parts) == 3 and parts[1] == "tc" and parts[2].isdigit():
+            if step != "technique_card":
+                return self._stale(state, org_id, chat_id)
+            idx = int(parts[2])
+            if not 1 <= idx <= len(self._techniques):
+                return self._stale(state, org_id, chat_id)
+            state["technique"] = self._techniques[idx - 1]
+            state.pop("card_index", None)
+            state.pop("card_technique", None)
+            reply = self._advance(org_id, chat_id, state)
+            return BookingReply(reply.text, reply_markup=reply.reply_markup,
+                                callback_text=f"Técnica: {state['technique']}")
+
+        if len(parts) == 3 and parts[1] == "s" and parts[2].isdigit():
+            if step != "slot":
+                return self._stale(state, org_id, chat_id)
+            slots = state.get("slots") or []
+            idx = int(parts[2])
+            if not 1 <= idx <= len(slots):
+                return self._stale(state, org_id, chat_id)
+            state["slot"] = slots[idx - 1]
+            state["step"] = "name"
+            self._save(org_id, chat_id, state)
+            return BookingReply("Ótimo. Qual o nome de quem será atendido?",
+                                callback_text="Horário escolhido")
+
+        if data == "bk:r:sim":
+            if step != "review":
+                return self._stale(state, org_id, chat_id)
+            return self._do_confirm(org_id, chat_id, state)
+
+        if data == "bk:r:nao":
+            if step != "review":
+                return self._stale(state, org_id, chat_id)
+            fresh: dict = {"step": "unit"}
+            reply = self._advance(org_id, chat_id, fresh)
+            return BookingReply(reply.text, reply_markup=reply.reply_markup,
+                                callback_text="Recomeçando")
+
+        return self._stale(state, org_id, chat_id)
+
+    def _stale(self, state: dict, org_id: str, chat_id: int) -> BookingReply:
+        """Botão de uma etapa que já passou: reapresenta a etapa atual."""
+        prompt = self.current_prompt(org_id, chat_id)
+        if prompt is None:
+            return BookingReply("Esse botão era de uma etapa anterior.")
+        return BookingReply(
+            prompt.text, reply_markup=prompt.reply_markup,
+            callback_text="Esse botão era de uma etapa anterior",
+        )
+
+    def _show_card(self, org_id: str, chat_id: int, state: dict, idx: int) -> BookingReply:
+        state["step"] = "technique_card"
+        state["card_index"] = idx
+        state["card_technique"] = self._techniques[idx - 1]
+        self._save(org_id, chat_id, state)
+        return self._card_reply(idx)
+
     # ---------- etapas ----------
 
-    def _advance(self, org_id: str, chat_id: int, state: dict) -> str:
+    def _advance(self, org_id: str, chat_id: int, state: dict) -> BookingReply:
         """Vai para a próxima etapa pendente e devolve a pergunta dela."""
         if not state.get("unit"):
             state["step"] = "unit"
             self._save(org_id, chat_id, state)
-            return "Vamos registrar seu pedido de agendamento. Para qual unidade: Savassi ou Betim?"
+            return self._unit_prompt()
         if not state.get("technique"):
             state["step"] = "technique"
             self._save(org_id, chat_id, state)
-            lista = "\n".join(f"{i}. {name}" for i, name in enumerate(self._techniques, start=1))
-            return f"Unidade: {state['unit']}. Qual técnica você quer? Responda com o número ou o nome:\n{lista}"
+            return self._technique_prompt(state)
         return self._offer_slots(org_id, chat_id, state)
 
-    def _step_unit(self, org_id: str, chat_id: int, state: dict, text: str) -> str:
+    def _step_unit(self, org_id: str, chat_id: int, state: dict, text: str) -> BookingReply:
         lowered = text.lower()
         if "betim" in lowered:
             state["unit"] = "Betim"
@@ -150,10 +512,13 @@ class BookingFlow:
             state["unit"] = "Savassi"
         else:
             self._save(org_id, chat_id, state)
-            return "Não entendi a unidade — é Savassi ou Betim?"
+            return BookingReply(
+                "Não entendi a unidade — é Savassi ou Betim?",
+                reply_markup=booking_unit_keyboard(),
+            )
         return self._advance(org_id, chat_id, state)
 
-    def _step_technique(self, org_id: str, chat_id: int, state: dict, text: str) -> str:
+    def _step_technique(self, org_id: str, chat_id: int, state: dict, text: str) -> BookingReply:
         tech = get_catalog().find_technique(text)
         if tech is not None:
             state["technique"] = tech.name
@@ -164,9 +529,40 @@ class BookingFlow:
                 state["technique"] = self._techniques[idx - 1]
                 return self._advance(org_id, chat_id, state)
         self._save(org_id, chat_id, state)
-        return "Não reconheci a técnica. Responda com o número da lista ou o nome da técnica."
+        prompt = self._technique_prompt(state)
+        return BookingReply(
+            "Não reconheci a técnica. Toque numa técnica para ver os detalhes, "
+            "ou responda com o número ou o nome:\n"
+            + "\n".join(f"{i}. {name}" for i, name in enumerate(self._techniques, start=1)),
+            reply_markup=prompt.reply_markup,
+        )
 
-    def _offer_slots(self, org_id: str, chat_id: int, state: dict) -> str:
+    def _step_technique_card(self, org_id: str, chat_id: int, state: dict, text: str) -> BookingReply:
+        """Texto digitado com o cartão aberto: 'sim' confirma a técnica do
+        cartão; outro nome/número troca o cartão; resto reapresenta."""
+        if _YES_RE.match(text):
+            idx = int(state.get("card_index") or 0)
+            if idx:
+                state["technique"] = self._techniques[idx - 1]
+                state.pop("card_index", None)
+                state.pop("card_technique", None)
+                return self._advance(org_id, chat_id, state)
+        tech = get_catalog().find_technique(text)
+        if tech is not None:
+            idx = self._techniques.index(tech.name) + 1
+            return self._show_card(org_id, chat_id, state, idx)
+        if text.strip().isdigit():
+            idx = int(text.strip())
+            if 1 <= idx <= len(self._techniques):
+                return self._show_card(org_id, chat_id, state, idx)
+        self._save(org_id, chat_id, state)
+        card = self._card_reply(int(state.get("card_index") or 1))
+        return BookingReply(
+            "É essa técnica mesmo? Toque em ✅ Quero essa, ou em ⬅️ Ver outras técnicas.\n\n" + card.text,
+            reply_markup=card.reply_markup,
+        )
+
+    def _offer_slots(self, org_id: str, chat_id: int, state: dict) -> BookingReply:
         unit = state["unit"]
         duration = technique_duration(state["technique"])
         start = today_sp()
@@ -176,7 +572,7 @@ class BookingFlow:
         except Exception:  # noqa: BLE001 — agenda fora do ar não pode travar o atendimento
             log.exception("Falha ao ler a agenda no fluxo de reserva")
             self._store.clear(org_id, chat_id)
-            return (
+            return BookingReply(
                 "Não consegui consultar a agenda agora. Você pode ver os horários no "
                 "agendador oficial https://www.loshombres.com.br/agendar ou chamar o "
                 "estúdio no WhatsApp: https://wa.me/5531983244713"
@@ -184,7 +580,7 @@ class BookingFlow:
         slots = generate_slots(events, unit=unit, duration_min=duration, start=start, limit=5)
         if not slots:
             self._store.clear(org_id, chat_id)
-            return (
+            return BookingReply(
                 f"Não encontrei horário livre para {state['technique']} em {unit} nos próximos "
                 "14 dias. Chama o estúdio no WhatsApp que eles veem uma alternativa: "
                 "https://wa.me/5531983244713"
@@ -192,61 +588,89 @@ class BookingFlow:
         state["slots"] = [s.start.isoformat() for s in slots]
         state["step"] = "slot"
         self._save(org_id, chat_id, state)
-        return (
+        header = (
             f"Horários livres para {state['technique']} em {unit} "
-            "(sugestões da agenda — a confirmação é do estúdio):\n"
-            + format_slots(slots)
-            + "\nResponda com o número do horário que prefere."
+            "(sugestões da agenda — a confirmação é do estúdio):"
         )
+        return self._slots_reply(state, [s.start for s in slots], header)
 
-    def _step_slot(self, org_id: str, chat_id: int, state: dict, text: str) -> str:
+    def _step_slot(self, org_id: str, chat_id: int, state: dict, text: str) -> BookingReply:
         slots = state.get("slots") or []
+        chosen: str | None = None
         if text.strip().isdigit():
             idx = int(text.strip())
             if 1 <= idx <= len(slots):
-                state["slot"] = slots[idx - 1]
-                state["step"] = "name"
-                self._save(org_id, chat_id, state)
-                return "Ótimo. Qual o nome de quem será atendido?"
+                chosen = slots[idx - 1]
+        else:
+            # "hoje", "amanhã" ou nome do dia: primeiro horário desse dia.
+            norm = _norm(text)
+            target_weekday: int | None = None
+            target_date = None
+            if "hoje" in norm.split():
+                target_date = today_sp()
+            elif "amanha" in norm.split():
+                target_date = today_sp() + timedelta(days=1)
+            else:
+                for word, num in _WEEKDAY_NUM.items():
+                    if word in norm.split():
+                        target_weekday = num
+                        break
+            for raw in slots:
+                start = datetime.fromisoformat(raw)
+                if target_date is not None and start.date() == target_date:
+                    chosen = raw
+                    break
+                if target_weekday is not None and start.weekday() == target_weekday:
+                    chosen = raw
+                    break
+        if chosen is not None:
+            state["slot"] = chosen
+            state["step"] = "name"
+            self._save(org_id, chat_id, state)
+            return BookingReply("Ótimo. Qual o nome de quem será atendido?")
         self._save(org_id, chat_id, state)
-        return "Responda com o número de um dos horários da lista, por favor."
+        starts = [datetime.fromisoformat(s) for s in slots]
+        header = "Responda com o número de um dos horários da lista, por favor."
+        return self._slots_reply(state, starts, header)
 
-    def _step_name(self, org_id: str, chat_id: int, state: dict, text: str) -> str:
+    def _step_name(self, org_id: str, chat_id: int, state: dict, text: str) -> BookingReply:
         name = text.strip()
         if len(name) < 2:
             self._save(org_id, chat_id, state)
-            return "Qual o nome de quem será atendido?"
+            return BookingReply("Qual o nome de quem será atendido?")
         state["name"] = name[:80]
         state["step"] = "phone"
         self._save(org_id, chat_id, state)
-        return f"Obrigado, {name.split()[0]}. Qual seu telefone/WhatsApp com DDD (para o estúdio confirmar)?"
+        return BookingReply(
+            f"Obrigado, {name.split()[0]}. Qual seu telefone/WhatsApp com DDD (para o estúdio confirmar)?"
+        )
 
-    def _step_phone(self, org_id: str, chat_id: int, state: dict, text: str) -> str:
+    def _step_phone(self, org_id: str, chat_id: int, state: dict, text: str) -> BookingReply:
         phone = _valid_phone(text)
         if phone is None:
             self._save(org_id, chat_id, state)
-            return "Não consegui entender o telefone. Manda com DDD, por favor (ex.: 31 98765-4321)."
+            return BookingReply("Não consegui entender o telefone. Manda com DDD, por favor (ex.: 31 98765-4321).")
         state["phone"] = phone
         state["step"] = "review"
         self._save(org_id, chat_id, state)
-        slot = datetime.fromisoformat(state["slot"])
-        return (
-            "Confere seu pedido:\n"
-            f"• Técnica: {state['technique']}\n"
-            f"• Unidade: {state['unit']}\n"
-            f"• Dia e hora: {slot.strftime('%a %d/%m')} às {slot.strftime('%H:%M')}\n"
-            f"• Nome: {state['name']}\n"
-            f"• Telefone: {text.strip()}\n"
-            "Responda SIM para registrar o pedido, ou CORRIGIR para recomeçar."
+        return BookingReply(
+            self._review_text(state, phone_display=text.strip()),
+            reply_markup=booking_review_keyboard(),
         )
 
-    def _step_review(self, org_id: str, chat_id: int, state: dict, text: str) -> str:
+    def _step_review(self, org_id: str, chat_id: int, state: dict, text: str) -> BookingReply:
         if _NO_RE.match(text):
             fresh: dict = {"step": "unit"}
             return self._advance(org_id, chat_id, fresh)
         if not _YES_RE.match(text):
             self._save(org_id, chat_id, state)
-            return "Responda SIM para registrar o pedido, ou CORRIGIR para recomeçar."
+            return BookingReply(
+                "Responda SIM para registrar o pedido, ou CORRIGIR para recomeçar.",
+                reply_markup=booking_review_keyboard(),
+            )
+        return self._do_confirm(org_id, chat_id, state)
+
+    def _do_confirm(self, org_id: str, chat_id: int, state: dict) -> BookingReply:
         slot_start = datetime.fromisoformat(state["slot"])
         duration = technique_duration(state["technique"])
         slot_end = slot_start + timedelta(minutes=duration)
@@ -270,9 +694,9 @@ class BookingFlow:
             log.exception("Falha ao criar o evento SOLICITAÇÃO")
             state.pop("slot", None)
             state.pop("slots", None)
-            return (
+            return BookingReply(
                 "Esse horário acabou de ficar indisponível. Deixa eu te mostrar outras opções:\n"
-                + self._offer_slots(org_id, chat_id, state)
+                + self._offer_slots(org_id, chat_id, state).text
             )
         self._store.clear(org_id, chat_id)
         alert = build_alert(
@@ -284,12 +708,13 @@ class BookingFlow:
             action_note="Evento SOLICITAÇÃO criado na agenda comum. Confirmar com o cliente pelo WhatsApp.",
         )
         safe_notify(self._notify, alert)
-        return (
+        return BookingReply(
             "Pedido registrado ✅ Já enviei sua solicitação ao estúdio e ela entrou na agenda "
             "como SOLICITAÇÃO. A confirmação da reserva chega pelo WhatsApp (31) 98324-4713. "
             "Para a reserva valer, o estúdio pede um sinal a partir de R$ 30,00 via Pix — os "
             "dados oficiais do sinal são enviados na confirmação, pelo WhatsApp. "
-            "Qualquer mudança, chama por lá."
+            "Qualquer mudança, chama por lá.",
+            callback_text="Pedido registrado ✅",
         )
 
 

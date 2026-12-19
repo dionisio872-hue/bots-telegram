@@ -274,6 +274,60 @@ def ai_keyboard(org: OrgConfig, answer: str, language: str = "pt-BR") -> dict | 
     return None
 
 
+# ------------------------------------------------- reserva (fluxo híbrido)
+# Teclados das etapas do BookingFlow: botões selecionáveis em vez de
+# número digitado (o digitado continua valendo). Callbacks "bk:" são
+# roteados pelo service.handle_callback → booking.handle_callback.
+# Rótulos em pt-BR: o fluxo de reserva inteiro é pt-BR (ver booking.py).
+
+def booking_unit_keyboard() -> dict:
+    return _kb([
+        {"text": "Savassi", "callback_data": "bk:u:savassi"},
+        {"text": "Betim", "callback_data": "bk:u:betim"},
+    ])
+
+
+def booking_techniques_keyboard(names: list[str]) -> dict:
+    """1 botão por técnica, 2 colunas; índice 1-based (igual à lista numerada)."""
+    buttons = [
+        {"text": name, "callback_data": f"bk:t:{i}"}
+        for i, name in enumerate(names, start=1)
+    ]
+    rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+    return _kb(*rows)
+
+
+def booking_card_keyboard(index: int, presentation: str | None = None, form: str | None = None) -> dict:
+    """Cartão da técnica: confirmar, voltar à lista e os links dela."""
+    rows: list[list[dict]] = [
+        [{"text": "✅ Quero essa", "callback_data": f"bk:tc:{index}"}],
+        [{"text": "⬅️ Ver outras técnicas", "callback_data": "bk:tl"}],
+    ]
+    if presentation:
+        rows.append([{"text": "🔗 Página da técnica", "url": presentation}])
+    if form:
+        rows.append([{"text": "📝 Formulário de preferências", "url": form}])
+    return _kb(*rows)
+
+
+def booking_slots_keyboard(labels: list[str]) -> dict:
+    """1 botão por horário livre, com dia/hora no rótulo (índice 1-based)."""
+    return _kb(*[
+        [{"text": label, "callback_data": f"bk:s:{i}"}]
+        for i, label in enumerate(labels, start=1)
+    ])
+
+
+def booking_review_keyboard() -> dict:
+    return _kb(
+        [{"text": "✅ Confirmar", "callback_data": "bk:r:sim"}],
+        [
+            {"text": "✏️ Corrigir", "callback_data": "bk:r:nao"},
+            {"text": "❌ Cancelar", "callback_data": "bk:cancel"},
+        ],
+    )
+
+
 def fallback_keyboard(org: OrgConfig, language: str = "pt-BR") -> dict:
     """Fallback de IA fora do ar: botão pro canal oficial da org."""
     if org.org_id == "los_hombres":

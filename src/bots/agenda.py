@@ -251,6 +251,14 @@ def generate_slots(
     return slots
 
 
+WEEKDAY_PT = ("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
+
+
+def slot_label(start: datetime) -> str:
+    """Rótulo curto de um horário: 'sáb 20/12 às 10:00' (botões e listas)."""
+    return f"{WEEKDAY_PT[start.weekday()]} {start.strftime('%d/%m')} às {start.strftime('%H:%M')}"
+
+
 def format_slots(slots: list[Slot]) -> str:
     """Lista numerada de horários livres para o cliente escolher."""
     lines = []
