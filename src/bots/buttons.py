@@ -12,7 +12,7 @@ ganham teclados inline com botões de URL:
 - agenda desligada: botão [📅 Ver horários e agendar] pro agendador.
 
 Os rótulos ficam neste módulo (não no i18n) para não quebrar a trava
-de completude dos 42 templates × 30 idiomas: há rótulo em pt-BR, en,
+de completude dos templates × 30 idiomas: há rótulo em pt-BR, en,
 es, fr, de, it e zh-CN; os demais idiomas caem para o inglês.
 URLs são sempre os destinos oficiais já validados (knowledge/).
 """
@@ -112,6 +112,12 @@ _LABELS: dict[str, dict[str, str]] = {
         "de": "💆 Los Hombres Bot", "it": "💆 Bot Los Hombres",
         "zh-CN": "💆 Los Hombres 机器人",
     },
+    "address_hours": {
+        "pt-BR": "📍 Endereço e horários", "en": "📍 Address & hours",
+        "es": "📍 Dirección y horarios", "fr": "📍 Adresse et horaires",
+        "de": "📍 Adresse & Öffnungszeiten", "it": "📍 Indirizzo e orari",
+        "zh-CN": "📍 地址与营业时间",
+    },
 }
 
 
@@ -171,6 +177,9 @@ def handoff_keyboard(org: OrgConfig, handoff: Handoff, language: str = "pt-BR") 
 
 def faq_keyboard(org: OrgConfig, reason: str, text: str, language: str = "pt-BR") -> dict | None:
     """Botão da FAQ pela razão que disparou (link principal da resposta)."""
+    if reason == "faq_saudacao":
+        # Saudação seca ganha os mesmos destinos do /start (Fase 2).
+        return start_keyboard(org, language)
     if org.org_id == "los_hombres":
         d = get_catalog().destinations
         if reason == "faq_horarios":
@@ -333,3 +342,23 @@ def fallback_keyboard(org: OrgConfig, language: str = "pt-BR") -> dict:
     if org.org_id == "los_hombres":
         return _kb([_btn("whatsapp", org.handoff_human_url, language)])
     return _kb([_btn("site_official", org.site_url, language)])
+
+
+# ------------------------------------------------- menu de contingência (Fase 2)
+# Quando a IA falha, a resposta ao cliente carrega este menu: os botões
+# de CONTEÚDO são callbacks "menu:" que o service responde com o texto
+# padronizado (sem IA); os de destino são URLs oficiais.
+
+def contingency_keyboard(org: OrgConfig, language: str = "pt-BR") -> dict:
+    """Menu de contingência do fallback de IA (plano híbrido, parte A)."""
+    if org.org_id == "los_hombres":
+        return _kb(
+            [{"text": label("techniques", language), "callback_data": "menu:tecnicas"}],
+            [{"text": label("book", language), "callback_data": "menu:agendar"}],
+            [{"text": label("address_hours", language), "callback_data": "menu:endereco"}],
+            [_btn("whatsapp", org.handoff_human_url, language)],
+        )
+    return _kb(
+        [{"text": label("vip", language), "callback_data": "menu:vip"}],
+        [_btn("site_official", org.site_url, language), _btn("channel", CANAL_JTM_URL, language)],
+    )
