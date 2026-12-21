@@ -185,6 +185,8 @@ _PT: dict[str, str] = {
         "Tenta de novo em alguns instantes — e o site oficial é https://jontattomasso.com/"
     ),
     "empty_text": "Pode me mandar sua dúvida em texto que eu te ajudo.",
+    "smalltalk_thanks": "Por nada! Se precisar de mais alguma coisa, é só me chamar por aqui. 😊",
+    "smalltalk_bye": "Até logo! Quando precisar, é só chamar por aqui. 👋",
     "agenda_header": "Para {unit}, as datas que combinam melhor com a agenda são (sugestão, a confirmação é do estúdio):",
     "agenda_line": "{marker} {date} — dia de {units} ({note})",
     "agenda_note_none": "sem compromissos registrados na agenda comum",
@@ -353,6 +355,8 @@ _EN: dict[str, str] = {
         "Try again in a few moments — and the official website is https://jontattomasso.com/"
     ),
     "empty_text": "Please send me your question in text and I'll help you.",
+    "smalltalk_thanks": "You're welcome! If you need anything else, just message me here. 😊",
+    "smalltalk_bye": "See you soon! Whenever you need me, just message here. 👋",
     "agenda_header": "For {unit}, the dates that best fit the schedule are (suggestion only — the studio confirms):",
     "agenda_line": "{marker} {date} — {units} day ({note})",
     "agenda_note_none": "no appointments registered in the shared calendar",
@@ -521,6 +525,8 @@ _ES: dict[str, str] = {
         "Inténtalo de nuevo en unos instantes — y el sitio oficial es https://jontattomasso.com/"
     ),
     "empty_text": "Envíame tu duda por texto y te ayudo.",
+    "smalltalk_thanks": "¡De nada! Si necesitas algo más, escríbeme por aquí. 😊",
+    "smalltalk_bye": "¡Hasta luego! Cuando me necesites, escríbeme por aquí. 👋",
     "agenda_header": "Para {unit}, las fechas que mejor encajan con la agenda son (sugerencia, la confirmación es del estudio):",
     "agenda_line": "{marker} {date} — día de {units} ({note})",
     "agenda_note_none": "sin compromisos registrados en la agenda común",
@@ -689,6 +695,8 @@ _FR: dict[str, str] = {
         "Réessayez dans quelques instants — et le site officiel est https://jontattomasso.com/"
     ),
     "empty_text": "Envoyez-moi votre question par écrit et je vous aiderai.",
+    "smalltalk_thanks": "Avec plaisir ! Si vous avez besoin d'autre chose, écrivez-moi ici. 😊",
+    "smalltalk_bye": "À bientôt ! Quand vous voulez, écrivez-moi ici. 👋",
     "agenda_header": "Pour {unit}, les dates qui correspondent le mieux à l'agenda sont (simple suggestion — le studio confirme) :",
     "agenda_line": "{marker} {date} — jour de {units} ({note})",
     "agenda_note_none": "aucun rendez-vous enregistré dans l'agenda commune",
@@ -857,6 +865,8 @@ _DE: dict[str, str] = {
         "Versuch es in ein paar Augenblicken erneut — und die offizielle Website ist https://jontattomasso.com/"
     ),
     "empty_text": "Schick mir deine Frage als Text, dann helfe ich dir.",
+    "smalltalk_thanks": "Gern geschehen! Wenn du noch etwas brauchst, schreib mir einfach hier. 😊",
+    "smalltalk_bye": "Bis bald! Schreib mir einfach hier, wenn du mich brauchst. 👋",
     "agenda_header": "Für {unit} passen diese Termine am besten in den Kalender (nur ein Vorschlag — das Studio bestätigt):",
     "agenda_line": "{marker} {date} — Tag von {units} ({note})",
     "agenda_note_none": "keine Termine im gemeinsamen Kalender eingetragen",
@@ -1025,6 +1035,8 @@ _IT: dict[str, str] = {
         "Riprova tra qualche istante — e il sito ufficiale è https://jontattomasso.com/"
     ),
     "empty_text": "Inviami la tua domanda per iscritto e ti aiuterò.",
+    "smalltalk_thanks": "Prego! Se ti serve altro, scrivimi pure qui. 😊",
+    "smalltalk_bye": "A presto! Quando vuoi, scrivimi qui. 👋",
     "agenda_header": "Per {unit}, le date che si adattano meglio all'agenda sono (solo un suggerimento — conferma lo studio):",
     "agenda_line": "{marker} {date} — giorno di {units} ({note})",
     "agenda_note_none": "nessun appuntamento registrato nell'agenda comune",
@@ -1193,6 +1205,8 @@ _FIL: dict[str, str] = {
         "Subukan ulit mamaya — at ang opisyal na website ay https://jontattomasso.com/"
     ),
     "empty_text": "Ipadala sa akin ang iyong tanong sa text at tutulungan kita.",
+    "smalltalk_thanks": "Walang anuman! Kung may kailangan ka pa, mag-message ka lang dito. 😊",
+    "smalltalk_bye": "Hanggang sa muli! Mag-message ka lang dito kapag kailangan mo ako. 👋",
     "agenda_header": "Para sa {unit}, ang mga petsang pinakaangkop sa agenda ay (mungkahi lang — ang studio ang nagkukumpirma):",
     "agenda_line": "{marker} {date} — araw ng {units} ({note})",
     "agenda_note_none": "walang appointment na nakarehistro sa karaniwang agenda",
@@ -1361,6 +1375,8 @@ _MS: dict[str, str] = {
         "Cuba lagi sebentar lagi — dan laman web rasmi ialah https://jontattomasso.com/"
     ),
     "empty_text": "Sila hantar soalan anda dalam teks dan saya akan membantu anda.",
+    "smalltalk_thanks": "Sama-sama! Kalau perlukan apa-apa lagi, mesej saja saya di sini. 😊",
+    "smalltalk_bye": "Jumpa lagi! Mesej saja di sini bila-bila anda perlukan. 👋",
     "agenda_header": "Untuk {unit}, tarikh yang paling sesuai dengan agenda ialah (cadangan sahaja — studio yang mengesahkan):",
     "agenda_line": "{marker} {date} — hari {units} ({note})",
     "agenda_note_none": "tiada temujanji direkodkan dalam agenda bersama",
@@ -1529,6 +1545,8 @@ _ID: dict[str, str] = {
         "Coba lagi beberapa saat lagi — dan situs web resmi adalah https://jontattomasso.com/"
     ),
     "empty_text": "Silakan kirim pertanyaan Anda dalam teks dan saya akan membantu Anda.",
+    "smalltalk_thanks": "Sama-sama! Kalau butuh apa-apa lagi, chat saja saya di sini. 😊",
+    "smalltalk_bye": "Sampai jumpa! Chat saja di sini kapan pun kamu butuh. 👋",
     "agenda_header": "Untuk {unit}, tanggal yang paling sesuai dengan agenda adalah (hanya saran — studio yang mengonfirmasi):",
     "agenda_line": "{marker} {date} — hari {units} ({note})",
     "agenda_note_none": "tidak ada janji temu tercatat di agenda bersama",
@@ -1697,6 +1715,8 @@ _ZU: dict[str, str] = {
         "Zama futhi ngemuva kwesikhashana — futhi iwebhusayithi esemthethweni ithi https://jontattomasso.com/"
     ),
     "empty_text": "Ngicela ungithumelele umbuzo wakho ngombhalo futhi ngizokusiza.",
+    "smalltalk_thanks": "Ngiyakwamukela! Uma udinga okunye, ngithumele umlayezo lapha. 😊",
+    "smalltalk_bye": "Sala kahle! Ngithumele umlayezo lapha noma nini lapho ungidinga. 👋",
     "agenda_header": "Ku-{unit}, izinsuku ezifanelana kangcono ne-ajenda yilezi (isiphakamiso kuphela — i-studio iyaqinisekisa):",
     "agenda_line": "{marker} {date} — usuku lwe-{units} ({note})",
     "agenda_note_none": "awekho ama-aphoyintimenti abhalisiwe ku-ajenda ehlanganyelwe",
@@ -1865,6 +1885,8 @@ _SW: dict[str, str] = {
         "Jaribu tena baada ya muda mfupi — na tovuti rasmi ni https://jontattomasso.com/"
     ),
     "empty_text": "Tafadhali nitumie swali lako kwa maandishi na nitakusaidia.",
+    "smalltalk_thanks": "Karibu! Ukihitaji kitu kingine, nitumie ujumbe hapa. 😊",
+    "smalltalk_bye": "Kwaheri! Nitumie ujumbe hapa wakati wowote unaponihitaji. 👋",
     "agenda_header": "Kwa {unit}, tarehe zinazofaa zaidi ajenda ni (pendekezo tu — studio inathibitisha):",
     "agenda_line": "{marker} {date} — siku ya {units} ({note})",
     "agenda_note_none": "hakuna miadi iliyosajiliwa katika ajenda ya pamoja",
@@ -2033,6 +2055,8 @@ _HA: dict[str, str] = {
         "Sake gwadawa bayan ɗan lokaci — kuma shafin hukuma shi ne https://jontattomasso.com/"
     ),
     "empty_text": "Don Allah aika mini tambayarka a rubuce kuma zan taimaka maka.",
+    "smalltalk_thanks": "Ba komai! Idan kana bukatar wani abu, aiko mini saƙo a nan. 😊",
+    "smalltalk_bye": "Sai an jima! Aiko mini saƙo a nan duk lokacin da kake bukata. 👋",
     "agenda_header": "Ga {unit}, kwanakin da suka fi dacewa da ajanda su ne (shawara ce kawai — studio ne ke tabbatarwa):",
     "agenda_line": "{marker} {date} — ranar {units} ({note})",
     "agenda_note_none": "babu ajiya da aka yi rijista a ajanda ta haɗin gwiwa",
@@ -2201,6 +2225,8 @@ _TH: dict[str, str] = {
         "ลองอีกครั้งในอีกสักครู่ — และเว็บไซต์อย่างเป็นทางการคือ https://jontattomasso.com/"
     ),
     "empty_text": "โปรดส่งคำถามของคุณมาเป็นข้อความ แล้วฉันจะช่วยเหลือคุณ",
+    "smalltalk_thanks": "ยินดีครับ! ถ้าต้องการอะไรเพิ่มเติม ทักมาที่นี่ได้เลย 😊",
+    "smalltalk_bye": "แล้วเจอกันครับ! ทักมาที่นี่ได้ทุกเมื่อที่ต้องการ 👋",
     "agenda_header": "สำหรับ {unit} วันที่เข้ากับตารางมากที่สุดคือ (เป็นเพียงข้อเสนอแนะ — สตูดิโอเป็นผู้ยืนยัน):",
     "agenda_line": "{marker} {date} — วันของ {units} ({note})",
     "agenda_note_none": "ไม่มีนัดหมายที่บันทึกไว้ในปฏิทินร่วม",
@@ -2369,6 +2395,8 @@ _HI: dict[str, str] = {
         "कुछ क्षणों में फिर से प्रयास करें — और आधिकारिक वेबसाइट है https://jontattomasso.com/"
     ),
     "empty_text": "कृपया अपना सवाल टेक्स्ट में भेजें और मैं आपकी मदद करूँगा।",
+    "smalltalk_thanks": "कोई बात नहीं! अगर कुछ और चाहिए तो यहीं मैसेज कर दीजिए। 😊",
+    "smalltalk_bye": "फिर मिलेंगे! जब भी ज़रूरत हो, यहीं मैसेज कर दीजिए। 👋",
     "agenda_header": "{unit} के लिए, एजेंडा से सबसे अच्छी तरह मेल खाने वाली तारीखें हैं (केवल सुझाव — स्टूडियो पुष्टि करता है):",
     "agenda_line": "{marker} {date} — {units} का दिन ({note})",
     "agenda_note_none": "साझा एजेंडा में कोई अपॉइंटमेंट दर्ज नहीं",
@@ -2537,6 +2565,8 @@ _AR: dict[str, str] = {
         "حاول مرة أخرى بعد لحظات — والموقع الرسمي هو https://jontattomasso.com/"
     ),
     "empty_text": "يرجى إرسال سؤالك نصيًا وسأساعدك.",
+    "smalltalk_thanks": "على الرحب والسعة! إذا احتجت أي شيء آخر، راسلني هنا. 😊",
+    "smalltalk_bye": "إلى اللقاء! راسلني هنا متى احتجتني. 👋",
     "agenda_header": "بالنسبة إلى {unit}، التواريخ التي تناسب الأجندة بشكل أفضل هي (اقتراح فقط — الاستوديو يؤكد):",
     "agenda_line": "{marker} {date} — يوم {units} ({note})",
     "agenda_note_none": "لا توجد مواعيد مسجلة في الأجندة المشتركة",
@@ -2705,6 +2735,8 @@ _RU: dict[str, str] = {
         "Попробуйте снова через несколько мгновений — а официальный сайт: https://jontattomasso.com/"
     ),
     "empty_text": "Пожалуйста, отправьте свой вопрос текстом, и я вам помогу.",
+    "smalltalk_thanks": "Пожалуйста! Если понадобится что-то ещё, просто напишите сюда. 😊",
+    "smalltalk_bye": "До встречи! Напишите сюда, когда понадоблюсь. 👋",
     "agenda_header": "Для {unit} даты, которые лучше всего подходят под расписание (только предложение — студия подтверждает):",
     "agenda_line": "{marker} {date} — день {units} ({note})",
     "agenda_note_none": "в общем календаре нет зарегистрированных записей",
@@ -2873,6 +2905,8 @@ _JA: dict[str, str] = {
         "しばらくしてからもう一度お試しください — 公式ウェブサイトは https://jontattomasso.com/ です"
     ),
     "empty_text": "ご質問をテキストでお送りください。お手伝いします。",
+    "smalltalk_thanks": "どういたしまして！他にも何かあれば、ここにメッセージしてください。😊",
+    "smalltalk_bye": "またね！必要なときはいつでもここにメッセージしてください。👋",
     "agenda_header": "{unit}については、カレンダーに最も合う日付はこちらです（提案のみ — スタジオが確認します）：",
     "agenda_line": "{marker} {date} — {units}の日（{note}）",
     "agenda_note_none": "共有カレンダーに登録された予約はありません",
@@ -3041,6 +3075,8 @@ _KO: dict[str, str] = {
         "잠시 후 다시 시도해 주세요 — 공식 웹사이트는 https://jontattomasso.com/입니다"
     ),
     "empty_text": "질문을 텍스트로 보내 주시면 도와드리겠습니다.",
+    "smalltalk_thanks": "천만에요! 다른 도움이 필요하시면 여기로 메시지 주세요. 😊",
+    "smalltalk_bye": "또 봐요! 필요하실 때 언제든 여기로 메시지 주세요. 👋",
     "agenda_header": "{unit}의 경우, 일정에 가장 잘 맞는 날짜는 다음과 같습니다 (제안일 뿐입니다 — 스튜디오가 확정합니다):",
     "agenda_line": "{marker} {date} — {units}의 날 ({note})",
     "agenda_note_none": "공유 일정에 등록된 예약이 없습니다",
@@ -3209,6 +3245,8 @@ _ZH: dict[str, str] = {
         "请稍后再试——官方网站是 https://jontattomasso.com/"
     ),
     "empty_text": "请将您的问题以文字形式发送给我，我会帮助您。",
+    "smalltalk_thanks": "不客气！如果还需要什么，就在这里给我发消息。😊",
+    "smalltalk_bye": "再见！需要时随时在这里给我发消息。👋",
     "agenda_header": "对于 {unit}，与日程最匹配的日期是（仅为建议——由工作室确认）：",
     "agenda_line": "{marker} {date} — {units} 的日子（{note}）",
     "agenda_note_none": "共享日历中没有登记的预约",
@@ -3377,6 +3415,8 @@ _BN: dict[str, str] = {
         "কিছুক্ষণ পরে আবার চেষ্টা করুন — এবং অফিসিয়াল ওয়েবসাইট হল https://jontattomasso.com/"
     ),
     "empty_text": "অনুগ্রহ করে আপনার প্রশ্নটি টেক্সটে পাঠান এবং আমি আপনাকে সাহায্য করব।",
+    "smalltalk_thanks": "আপনাকেও ধন্যবাদ! আর কিছু লাগলে এখানেই মেসেজ করুন। 😊",
+    "smalltalk_bye": "আবার দেখা হবে! প্রয়োজন হলে এখানেই মেসেজ করুন। 👋",
     "agenda_header": "{unit}-এর জন্য, এজেন্ডার সাথে সবচেয়ে ভালো মেলে এমন তারিখগুলি হল (শুধুমাত্র পরামর্শ — স্টুডিও নিশ্চিত করে):",
     "agenda_line": "{marker} {date} — {units}-এর দিন ({note})",
     "agenda_note_none": "শেয়ার করা এজেন্ডায় কোনো অ্যাপয়েন্টমেন্ট নথিভুক্ত নেই",
@@ -3545,6 +3585,8 @@ _UR: dict[str, str] = {
         "کچھ دیر بعد دوبارہ کوشش کریں — اور سرکاری ویب سائٹ ہے https://jontattomasso.com/"
     ),
     "empty_text": "براہ کرم اپنا سوال متن میں بھیجیں اور میں آپ کی مدد کروں گا۔",
+    "smalltalk_thanks": "خوش آمدید! اگر مزید کچھ چاہیے ہو تو یہیں پیغام بھیجیں۔ 😊",
+    "smalltalk_bye": "اللہ حافظ! جب بھی ضرورت ہو، یہیں پیغام بھیجیں۔ 👋",
     "agenda_header": "{unit} کے لیے، ایجنڈے سے بہترین میل کھانے والی تاریخیں ہیں (صرف تجویز — اسٹوڈیو تصدیق کرتا ہے):",
     "agenda_line": "{marker} {date} — {units} کا دن ({note})",
     "agenda_note_none": "مشترکہ ایجنڈے میں کوئی اپائنٹمنٹ درج نہیں",
@@ -3713,6 +3755,8 @@ _VI: dict[str, str] = {
         "Hãy thử lại sau ít phút — và trang web chính thức là https://jontattomasso.com/"
     ),
     "empty_text": "Vui lòng gửi câu hỏi của bạn bằng văn bản và tôi sẽ giúp bạn.",
+    "smalltalk_thanks": "Không có gì! Nếu cần thêm gì, cứ nhắn cho tôi ở đây. 😊",
+    "smalltalk_bye": "Hẹn gặp lại! Khi nào cần, cứ nhắn ở đây nhé. 👋",
     "agenda_header": "Đối với {unit}, các ngày phù hợp nhất với lịch trình là (chỉ là gợi ý — studio xác nhận):",
     "agenda_line": "{marker} {date} — ngày của {units} ({note})",
     "agenda_note_none": "không có lịch hẹn nào được ghi trong lịch chung",
@@ -3881,6 +3925,8 @@ _TR: dict[str, str] = {
         "Birkaç dakika sonra tekrar deneyin — ve resmi web sitesi https://jontattomasso.com/ adresidir"
     ),
     "empty_text": "Lütfen sorunuzu metin olarak gönderin, size yardımcı olayım.",
+    "smalltalk_thanks": "Rica ederim! Başka bir şeye ihtiyacınız olursa buradan yazmanız yeterli. 😊",
+    "smalltalk_bye": "Görüşmek üzere! İhtiyacınız olduğunda buradan yazın. 👋",
     "agenda_header": "{unit} için, takvime en uygun tarihler şunlardır (yalnızca öneri — stüdyo onaylar):",
     "agenda_line": "{marker} {date} — {units} günü ({note})",
     "agenda_note_none": "paylaşılan takvimde kayıtlı randevu yok",
@@ -4049,6 +4095,8 @@ _PA: dict[str, str] = {
         "ਕੁਝ ਪਲਾਂ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ — ਅਤੇ ਅਧਿਕਾਰਤ ਵੈੱਬਸਾਈਟ ਹੈ https://jontattomasso.com/"
     ),
     "empty_text": "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਸਵਾਲ ਟੈਕਸਟ ਵਿੱਚ ਭੇਜੋ ਅਤੇ ਮੈਂ ਤੁਹਾਡੀ ਮਦਦ ਕਰਾਂਗਾ।",
+    "smalltalk_thanks": "ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ! ਜੇ ਹੋਰ ਕੁਝ ਚਾਹੀਦਾ ਹੋਵੇ ਤਾਂ ਇੱਥੇ ਹੀ ਸੁਨੇਹਾ ਭੇਜੋ। 😊",
+    "smalltalk_bye": "ਫਿਰ ਮਿਲਾਂਗੇ! ਜਦੋਂ ਵੀ ਲੋੜ ਹੋਵੇ, ਇੱਥੇ ਸੁਨੇਹਾ ਭੇਜੋ। 👋",
     "agenda_header": "{unit} ਲਈ, ਏਜੰਡੇ ਨਾਲ ਸਭ ਤੋਂ ਵਧੀਆ ਮੇਲ ਖਾਂਦੀਆਂ ਤਾਰੀਖਾਂ ਹਨ (ਸਿਰਫ਼ ਸੁਝਾਅ — ਸਟੂਡੀਓ ਪੁਸ਼ਟੀ ਕਰਦਾ ਹੈ):",
     "agenda_line": "{marker} {date} — {units} ਦਾ ਦਿਨ ({note})",
     "agenda_note_none": "ਸਾਂਝੇ ਏਜੰਡੇ ਵਿੱਚ ਕੋਈ ਮੁਲਾਕਾਤ ਦਰਜ ਨਹੀਂ",
@@ -4217,6 +4265,8 @@ _TA: dict[str, str] = {
         "சில நொடிகளில் மீண்டும் முயற்சிக்கவும் — அதிகாரப்பூர்வ வலைத்தளம் https://jontattomasso.com/"
     ),
     "empty_text": "உங்கள் கேள்வியை உரையாக அனுப்புங்கள், நான் உங்களுக்கு உதவுவேன்.",
+    "smalltalk_thanks": "உங்களுக்கு நன்றி! வேறு ஏதாவது தேவைப்பட்டால் இங்கேயே செய்தி அனுப்புங்கள். 😊",
+    "smalltalk_bye": "மீண்டும் சந்திப்போம்! தேவைப்படும்போது இங்கே செய்தி அனுப்புங்கள். 👋",
     "agenda_header": "{unit} க்கு, நிகழ்ச்சி நிரலுடன் சிறப்பாகப் பொருந்தும் தேதிகள் (பரிந்துரை மட்டுமே — ஸ்டுடியோ உறுதிப்படுத்துகிறது):",
     "agenda_line": "{marker} {date} — {units} இன் நாள் ({note})",
     "agenda_note_none": "பகிரப்பட்ட நிகழ்ச்சி நிரலில் எந்த சந்திப்பும் பதிவு செய்யப்படவில்லை",
@@ -4385,6 +4435,8 @@ _FA: dict[str, str] = {
         "چند لحظه دیگر دوباره تلاش کنید — و وب‌سایت رسمی https://jontattomasso.com/ است"
     ),
     "empty_text": "لطفاً سؤال خود را به صورت متن ارسال کنید و من به شما کمک خواهم کرد.",
+    "smalltalk_thanks": "خواهش می‌کنم! اگر چیز دیگری نیاز داشتید، همینجا پیام بدهید. 😊",
+    "smalltalk_bye": "به امید دیدار! هر وقت نیاز داشتید همینجا پیام بدهید. 👋",
     "agenda_header": "برای {unit}، تاریخ‌هایی که بهترین تطابق را با برنامه دارند عبارتند از (فقط پیشنهاد — استودیو تأیید می‌کند):",
     "agenda_line": "{marker} {date} — روز {units} ({note})",
     "agenda_note_none": "هیچ قرار ملاقاتی در تقویم مشترک ثبت نشده است",
@@ -4553,6 +4605,8 @@ _MR: dict[str, str] = {
         "काही क्षणांत पुन्हा प्रयत्न करा — आणि अधिकृत वेबसाइट आहे https://jontattomasso.com/"
     ),
     "empty_text": "कृपया तुमचा प्रश्न मजकुरात पाठवा आणि मी तुम्हाला मदत करेन.",
+    "smalltalk_thanks": "तुमचं स्वागत आहे! आणखी काही हवं असल्यास इथेच संदेश पाठवा. 😊",
+    "smalltalk_bye": "पुन्हा भेटू! गरज असेल तेव्हा इथेच संदेश पाठवा. 👋",
     "agenda_header": "{unit} साठी, अजेंडाशी सर्वोत्तम जुळणाऱ्या तारखा आहेत (फक्त सूचना — स्टुडिओ निश्चित करतो):",
     "agenda_line": "{marker} {date} — {units} चा दिवस ({note})",
     "agenda_note_none": "सामायिक अजेंडामध्ये कोणतीही अपॉइंटमेंट नोंदवलेली नाही",
@@ -4721,6 +4775,8 @@ _TE: dict[str, str] = {
         "కొన్ని క్షణాల్లో మళ్లీ ప్రయత్నించండి — మరియు అధికారిక వెబ్‌సైట్ https://jontattomasso.com/"
     ),
     "empty_text": "దయచేసి మీ ప్రశ్నను టెక్స్ట్‌గా పంపండి మరియు నేను మీకు సహాయం చేస్తాను.",
+    "smalltalk_thanks": "పరవాలేదు! ఇంకేమైనా కావాలంటే ఇక్కడే సందేశం పంపండి. 😊",
+    "smalltalk_bye": "మళ్లీ కలుద్దాం! అవసరమైనప్పుడు ఇక్కడే సందేశం పంపండి. 👋",
     "agenda_header": "{unit} కోసం, ఎజెండాకు ఉత్తమంగా సరిపోయే తేదీలు (సూచన మాత్రమే — స్టూడియో నిర్ధారిస్తుంది):",
     "agenda_line": "{marker} {date} — {units} రోజు ({note})",
     "agenda_note_none": "భాగస్వామ్య ఎజెండాలో అపాయింట్‌మెంట్‌లు నమోదు కాలేదు",
@@ -4889,6 +4945,8 @@ _PL: dict[str, str] = {
         "Spróbuj ponownie za kilka chwil — a oficjalna strona to https://jontattomasso.com/"
     ),
     "empty_text": "Wyślij mi swoje pytanie tekstowo, a Ci pomogę.",
+    "smalltalk_thanks": "Nie ma za co! Jeśli będziesz czegoś jeszcze potrzebować, po prostu napisz tutaj. 😊",
+    "smalltalk_bye": "Do zobaczenia! Napisz tutaj, kiedy tylko będziesz mnie potrzebować. 👋",
     "agenda_header": "Dla {unit} daty, które najlepiej pasują do grafiku, to (tylko propozycja — studio potwierdza):",
     "agenda_line": "{marker} {date} — dzień {units} ({note})",
     "agenda_note_none": "brak zarejestrowanych wizyt we wspólnym grafiku",
@@ -5057,6 +5115,8 @@ _NL: dict[str, str] = {
         "Probeer het over een paar ogenblikken opnieuw — en de officiële website is https://jontattomasso.com/"
     ),
     "empty_text": "Stuur me je vraag in tekst en ik help je.",
+    "smalltalk_thanks": "Graag gedaan! Als je nog iets nodig hebt, stuur me hier gewoon een bericht. 😊",
+    "smalltalk_bye": "Tot snel! Stuur me hier een bericht wanneer je me nodig hebt. 👋",
     "agenda_header": "Voor {unit} zijn de datums die het beste bij de agenda passen (alleen een suggestie — de studio bevestigt):",
     "agenda_line": "{marker} {date} — dag van {units} ({note})",
     "agenda_note_none": "geen afspraken geregistreerd in de gedeelde agenda",
