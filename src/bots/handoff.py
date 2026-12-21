@@ -84,6 +84,11 @@ _JTM_SUPPORT = (
     r"\breembolso\b", r"dinheiro\s+de\s+volta", r"quero\s+meu\s+dinheiro",
     r"\bcancel(ar|amento|o|a)?\s+(minha\s+)?(assinatura|plano)\b", r"\bcancel my\b",
     r"erro\s+no\s+pagamento", r"erro\s+ao\s+pagar", r"erro.{0,15}pag", r"pagamento\s+falhou", r"n[ãa]o\s+entrou\s+o\s+acesso",
+    # Reforço de suporte básico (Fase 2 — híbrido, 21/12/2026): variações
+    # que caíam na IA sendo suporte padronizado de acesso ao grupo.
+    r"n[ãa]o\s+consigo\s+entrar", r"n[ãa]o\s+entrou\s+no\s+grupo",
+    r"grupo\s+n[ãa]o\s+aparece", r"cad[êe]\s+o\s+grupo",
+    r"n[ãa]o\s+consigo\s+acessar", r"sem\s+acesso\s+ao\s+grupo",
 )
 _JTM_TATTOO = (r"\btatuagem\b", r"\btattoo\b", r"\borçamento\b.*\btatu", r"\bfechar.*braço\b")
 
