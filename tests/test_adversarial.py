@@ -257,9 +257,14 @@ def c04():
     labels = _labels(out)
     dm = segunda.strftime("%d/%m")
     f.chk(bool(labels), "sem botões de horário")
-    if labels:
-        f.chk(labels[0] == f"seg {dm} às 10:30",
-              f"primeiro slot devia ser seg {dm} 10:30, veio {labels[0]!r}")
+    # Numa segunda-feira, o fluxo oferece os horários de HOJE antes dos
+    # da próxima segunda — o que se confere é o primeiro slot DO DIA do
+    # evento ocupado (19/12 era sábado e o caso assumia labels[0]; em
+    # 21/12, segunda, labels[0] é o slot de hoje, comportamento certo).
+    do_dia = [lb for lb in labels if dm in lb]
+    if do_dia:
+        f.chk(do_dia[0] == f"seg {dm} às 10:30",
+              f"primeiro slot de seg {dm} devia ser 10:30, veio {do_dia[0]!r}")
     for h in ("09:00", "09:30", "10:00"):
         f.chk(not any(f"{dm} às {h}" in lb for lb in labels), f"slot ocupado {h} foi ofertado")
     return ("CERTA" if not f.items else "ERRADA"), "; ".join(f.items)
