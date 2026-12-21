@@ -47,6 +47,172 @@ def _has(text: str, *patterns: str) -> bool:
     return any(re.search(p, text, re.IGNORECASE) for p in patterns)
 
 
+# ------------------------------------------- conversa básica (Fase 2 — híbrido)
+# Saudação seca ("oi", "bom dia", "hello"...), agradecimento e despedida
+# NÃO podem depender da IA: são resposta fixa, nos 30 idiomas via i18n
+# (a saudação reusa o texto do /start; agradecimento/despedida têm
+# templates próprios smalltalk_thanks/smalltalk_bye).
+# O casamento é por MENSAGEM INTEIRA: "oi, quanto custa?" NÃO é saudação
+# — é a pergunta que manda. Grafias latinas casam pela forma normalizada
+# (_norm tira acento/caixa); alfabetos não-latinos, pela forma crua
+# dobrada (caixa + pontuação das bordas).
+
+_GREETINGS_NORM = {
+    "oi", "ola", "oie", "oii", "oi oi", "eae", "e ai", "opa", "bom dia",
+    "boa tarde", "boa noite", "oi bom dia", "oi boa tarde", "oi boa noite",
+    "fala ai", "alo",
+    "hi", "hello", "hey", "hii", "heyy", "hello there", "hi there",
+    "good morning", "good afternoon", "good evening",
+    "hola", "buenas", "buenos dias", "buenas tardes", "buenas noches", "hola buenas",
+    "bonjour", "salut", "bonsoir", "coucou",
+    "hallo", "guten morgen", "guten tag", "guten abend", "servus",
+    "ciao", "buongiorno", "buonasera", "salve",
+    "kumusta", "kamusta", "hello po", "hi po",
+    "halo", "hai", "selamat pagi", "selamat siang", "selamat sore",
+    "selamat malam", "assalamualaikum", "salam sejahtera",
+    "sawubona", "sanibonani", "jambo", "habari", "mambo", "hujambo",
+    "sannu", "barka da zuwa",
+    "xin chao", "chao ban", "chao",
+    "merhaba", "selam", "iyi gunler", "gunaydin", "iyi aksamlar",
+    "czesc", "dzien dobry", "witaj", "hej", "hoi",
+    "goedemorgen", "goedemiddag", "goedenavond",
+    "namaste", "namaskar",
+}
+
+_THANKS_NORM = {
+    "obrigado", "obrigada", "muito obrigado", "muito obrigada", "brigado",
+    "brigada", "valeu", "vlw", "obg", "agradecido",
+    "thanks", "thank you", "thx", "thank you so much", "thanks a lot",
+    "gracias", "muchas gracias", "merci", "merci beaucoup",
+    "danke", "dankeschon", "danke schon", "vielen dank",
+    "grazie", "grazie mille",
+    "salamat", "maraming salamat",
+    "terima kasih", "makasih",
+    "ngiyabonga", "asante", "asante sana", "na gode",
+    "dziekuje", "dzieki", "bedankt", "dank je", "dankjewel", "dank u",
+    "tesekkurler", "tesekkur ederim", "sag ol",
+    "cam on", "cam on ban",
+}
+
+_BYE_NORM = {
+    "tchau", "ate logo", "ate mais", "ate amanha", "fui",
+    "bye", "goodbye", "see you", "see you later", "bye bye",
+    "adios", "hasta luego",
+    "au revoir", "a bientot",
+    "tschuss", "auf wiedersehen", "bis bald",
+    "arrivederci", "a presto",
+    "paalam",
+    "selamat tinggal", "dadah", "sampai jumpa",
+    "sala kahle", "hamba kahle", "kwaheri", "baadaye", "sai an jima",
+    "tam biet", "hosca kal", "gorusuruz", "bay bay",
+    "zegnaj", "do zobaczenia", "pa",
+    "doei", "tot ziens",
+}
+
+_GREETINGS_RAW = {
+    "привет", "здравствуйте", "здравствуй", "добрый день", "доброе утро", "добрый вечер",
+    "こんにちは", "こんばんは", "おはよう", "おはようございます", "やあ",
+    "你好", "您好", "早上好", "晚上好", "下午好",
+    "안녕하세요", "안녕", "여보세요",
+    "नमस्ते", "नमस्कार", "हैलो",
+    "হ্যালো", "আসসালামু আলাইকুম", "নমস্কার",
+    "السلام عليكم", "مرحبا", "مرحباً", "أهلا", "هلا",
+    "سلام", "درود", "صبح بخیر", "عصر بخیر", "السلام علیکم", "ہیلو", "آداب",
+    "สวัสดี", "สวัสดีครับ", "สวัสดีค่ะ", "หวัดดี",
+    "வணக்கம்", "ஹலோ", "నమస్కారం", "హలో", "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ", "ਹੈਲੋ",
+}
+
+_THANKS_RAW = {
+    "спасибо", "большое спасибо", "благодарю",
+    "ありがとう", "ありがとうございます", "ありがとうございました",
+    "谢谢", "多谢", "感谢",
+    "감사합니다", "감사해요", "고마워요", "고맙습니다",
+    "धन्यवाद", "शुक्रिया", "ধন্যবাদ",
+    "شكرا", "شكراً", "شكرا لك", "شکریہ", "ممنون", "متشکرم", "مرسی", "تشکر",
+    "ขอบคุณ", "ขอบคุณครับ", "ขอบคุณค่ะ",
+    "நன்றி", "ధన్యవాదాలు", "ਧੰਨਵਾਦ",
+}
+
+_BYE_RAW = {
+    "пока", "до свидания", "прощай",
+    "さようなら", "じゃあね", "またね", "バイバイ",
+    "再见", "拜拜", "回头见",
+    "안녕히 계세요", "안녕히 가세요", "잘 가요",
+    "अलविदा", "बाय", "বিদায়",
+    "مع السلامة", "إلى اللقاء", "باي", "خداحافظ", "خدانگهدار", "اللہ حافظ", "خدا حافظ",
+    "ลาก่อน", "บาย", "บ๊ายบาย",
+    "போய் வருகிறேன்", "వీడ్కోలు", "ਅਲਵਿਦਾ",
+}
+
+_GREETING_EMOJIS = set("👋😊🙂😀😄😁🤗😍☀🌞✌💪🖐")
+_THANKS_EMOJIS = set("🙏❤️💙💚💛🧡💜🤎🖤🤍👍❤")
+_EMOJI_GLUE = {"\uFE0F", "\u200D", " ", "\t"}  # variation selector, ZWJ, espaços
+
+_SMALLTALK_REASONS = {
+    "saudacao": "faq_saudacao",
+    "agradecimento": "faq_agradecimento",
+    "despedida": "faq_despedida",
+}
+
+
+def _fold_raw(text: str) -> str:
+    return (text or "").strip().casefold().strip(" \t\r\n!.,?~…").strip()
+
+
+def _smalltalk_kind(text: str) -> str | None:
+    """Classifica a mensagem como conversa básica pura, ou None.
+
+    saudacao | agradecimento | despedida. Só casa a mensagem INTEIRA
+    (saudação/agradecimento/despedida secos, ou só emojis do tema).
+    """
+    raw = (text or "").strip()
+    if raw:
+        chars = set(raw) - _EMOJI_GLUE
+        if chars and chars <= _GREETING_EMOJIS:
+            return "saudacao"
+        if chars and chars <= _THANKS_EMOJIS:
+            return "agradecimento"
+    norm = _norm(raw)
+    if norm:
+        if norm in _GREETINGS_NORM:
+            return "saudacao"
+        if norm in _THANKS_NORM:
+            return "agradecimento"
+        if norm in _BYE_NORM:
+            return "despedida"
+    folded = _fold_raw(raw)
+    if folded:
+        if folded in _GREETINGS_RAW:
+            return "saudacao"
+        if folded in _THANKS_RAW:
+            return "agradecimento"
+        if folded in _BYE_RAW:
+            return "despedida"
+    return None
+
+
+def _smalltalk_answer(org: OrgConfig, kind: str, language: str) -> str:
+    if kind == "saudacao":
+        return t("start_lh" if org.org_id == "los_hombres" else "start_jtm", language)
+    if kind == "agradecimento":
+        return t("smalltalk_thanks", language)
+    return t("smalltalk_bye", language)
+
+
+def menu_answer(org: OrgConfig, item: str, language: str = "pt-BR") -> str | None:
+    """Conteúdo padronizado dos botões do menu de contingência (Fase 2):
+    o que cada callback "menu:" responde, sem tocar na IA."""
+    if org.org_id == "los_hombres" and item == "endereco":
+        if language != "pt-BR":
+            # _LH_ENDERECO é texto pt-BR fixo: fora do pt, só o template
+            # localizado de horários (a trava de idioma da FAQ vale aqui).
+            return t("faq_horarios_lh", language)
+        return _LH_ENDERECO + "\n\n" + t("faq_horarios_lh", language)
+    if org.org_id == "jontattomasso" and item == "vip":
+        return _jtm_vip(org, "", language)
+    return None
+
+
 # ---------------------------------------------------------------- 18+ (P0-2)
 
 _AGE_PATTERNS = (
@@ -410,7 +576,9 @@ _ENTRIES: tuple[FaqEntry, ...] = (
     FaqEntry(
         "los_hombres", "pre",
         (r"(qual|quanto|como\s+funciona|precisa|tem\s+que|[ée]\s+preciso|valor\s+do).{0,40}\bsinal\b",
-         r"\bsinal\b.{0,30}(quanto|qual|valor|pra\s+reservar|para\s+reservar)"),
+         r"\bsinal\b.{0,30}(quanto|qual|valor|pra\s+reservar|para\s+reservar)",
+         r"tem\s+(algum\s+)?sinal", r"pede(m)?\s+(algum\s+)?sinal",
+         r"precisa\s+(de\s+|dar\s+)?sinal", r"sinal\s+(pra|para)\s+reservar"),
         _lh_sinal, "faq_sinal",
     ),
     # Reembolso JTM: FAQ informativa ANTES do handoff de suporte — o
@@ -427,7 +595,9 @@ _ENTRIES: tuple[FaqEntry, ...] = (
         (r"quanto\s+custa", r"quanto\s+[ée]\s+(o|a|pra|para)", r"quais\s+(os|s[ãa]o\s+os)\s+planos",
          r"pre[çc]o\s+do\s+vip", r"preco\s+do\s+vip", r"valor\s+(da\s+assinatura|do\s+vip)", r"planos\s+do\s+vip",
          r"how\s+much", r"cu[áa]nto\s+cuesta",
-         r"qnto\s+custa", r"qto\s+custa"),
+         r"qnto\s+custa", r"qto\s+custa", r"quantu\s+custa", r"qanto\s+custa",
+         r"pre[çc]o\s+da\s+assinatura", r"valor\s+do\s+grupo",
+         r"quanto\s+sai\s+(o\s+)?(vip|grupo|plano)\b"),
         _jtm_preco, "faq_preco_planos",
     ),
     FaqEntry(
@@ -438,7 +608,8 @@ _ENTRIES: tuple[FaqEntry, ...] = (
     FaqEntry(
         "jontattomasso", "pre",
         (r"o\s+que\s+[ée]\s+(esse|o)\s+vip", r"o\s+que\s+tem\s+no\s+(grupo|vip)",
-         r"como\s+[ée]\s+o\s+vip", r"o\s+que\s+rola\s+no\s+grupo"),
+         r"como\s+[ée]\s+o\s+vip", r"o\s+que\s+rola\s+no\s+grupo",
+         r"como\s+funciona\s+o\s+vip", r"o\s+que\s+eu\s+ganho\s+(com\s+|no\s+)?(o\s+)?vip"),
         _jtm_vip, "faq_o_que_e_vip",
     ),
     FaqEntry(
@@ -450,12 +621,17 @@ _ENTRIES: tuple[FaqEntry, ...] = (
     FaqEntry(
         "los_hombres", "post",
         (r"hor[áa]rio\s+de\s+(funcionamento|atendimento)", r"funcionam?\s+at[ée]\s+que\s+horas",
-         r"que\s+horas\b.{0,15}\b(abre|abrem|fecha|fecham|come[çc]a|termina)\b", r"\bdomingo\b"),
+         r"que\s+horas\b.{0,15}\b(abre|abrem|fecha|fecham|come[çc]a|termina)\b", r"\bdomingo\b",
+         r"que\s+horas\s+(voc[êe]s\s+)?(abre|abrem|fecha|fecham)",
+         r"\babre(m)?\s+hoje\b", r"\bfunciona(m)?\s+hoje\b", r"\batende(m)?\s+hoje\b"),
         _lh_horarios, "faq_horarios",
     ),
     FaqEntry(
         "los_hombres", "post",
-        (r"\bendere[çc]o\b", r"onde\s+fica", r"como\s+chego", r"fica\s+onde"),
+        (r"\bendere[çc]o\b", r"onde\s+fica", r"como\s+chego", r"fica\s+onde",
+         r"\blocaliza[çc][ãa]o\b", r"me\s+passa\s+o\s+endere[çc]o",
+         r"qual\s+[ée]\s+o\s+endere[çc]o", r"endere[çc]o\s+de\s+voc[êe]s",
+         r"onde\s+[ée]\s+(o\s+)?est[úu]dio"),
         _LH_ENDERECO, "faq_endereco",
     ),
     FaqEntry(
@@ -473,7 +649,10 @@ _ENTRIES: tuple[FaqEntry, ...] = (
     FaqEntry(
         "los_hombres", "post",
         (r"\btabela\b", r"quanto\s+custa", r"quanto\s+[ée]\s+(a|uma)\s+massagem",
-         r"pre[çc]os?\s+das?\s+massag", r"valores\s+das?\s+massag"),
+         r"pre[çc]os?\s+das?\s+massag", r"valores\s+das?\s+massag",
+         r"qto\s+custa", r"qnto\s+custa", r"quantu\s+custa",
+         r"pre[çc]o\s+da\s+massagem", r"valor\s+da\s+massagem",
+         r"quanto\s+sai\s+(a\s+|uma\s+)?massagem"),
         _lh_precos, "faq_precos",
     ),
     FaqEntry(
@@ -484,7 +663,9 @@ _ENTRIES: tuple[FaqEntry, ...] = (
     FaqEntry(
         "los_hombres", "post",
         (r"formas?\s+de\s+pagamento", r"aceita(m)?\s+(cart[ãa]o|pix|dinheiro)",
-         r"posso\s+pagar\s+(no|com|de)\s+(cart[ãa]o|pix|dinheiro)", r"pagar\s+no\s+(cart[ãa]o|pix)"),
+         r"posso\s+pagar\s+(no|com|de)\s+(cart[ãa]o|pix|dinheiro)", r"pagar\s+no\s+(cart[ãa]o|pix)",
+         r"como\s+(eu\s+)?(fa[çc]o\s+(pra|para)\s+|posso\s+)?pagar",
+         r"precisa\s+pagar\s+antes", r"pagamento\s+antecipado", r"paga\s+antes"),
         _LH_PAGAMENTO, "faq_pagamento",
     ),
     FaqEntry("los_hombres", "post", (r"\bcashback\b",), _LH_CASHBACK, "faq_cashback"),
@@ -551,6 +732,15 @@ def route_faq(org: OrgConfig, text: str, stage: str, language: str = "pt-BR") ->
     que são localizadas via i18n.
     """
     t = text or ""
+    if stage == "pre":
+        # Conversa básica pura (saudação/agradecimento/despedida) é
+        # resposta fixa ANTES de tudo — nunca depende da IA (Fase 2).
+        kind = _smalltalk_kind(t)
+        if kind is not None:
+            return FaqHit(
+                answer=_smalltalk_answer(org, kind, language),
+                reason=_SMALLTALK_REASONS[kind],
+            )
     for entry in _ENTRIES:
         if entry.org_id != org.org_id or entry.stage != stage:
             continue

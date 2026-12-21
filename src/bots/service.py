@@ -34,25 +34,26 @@ from .agenda import (
     today_sp,
 )
 from .ai import OpenAIClient
+from .ai_health import AIHealth, classify_ai_error
 from .booking import BookingFlow
 from .buttons import (
     agenda_keyboard,
     ai_keyboard,
-    fallback_keyboard,
+    contingency_keyboard,
     faq_keyboard,
     handoff_keyboard,
     schedule_keyboard,
     start_keyboard,
 )
 from .config import OrgConfig, ServiceConfig
-from .faq import route_faq
+from .faq import menu_answer, route_faq
 from .google_calendar import GoogleCalendarAdapter
 from .handoff import Handoff, route_handoff
 from .i18n import t
 from .language import LANGUAGE_NAMES, resolve_language
 from .langselect import SELECTOR_PROMPT, build_keyboard, parse_callback
 from .links import _norm
-from .notify import build_alert, safe_notify
+from .notify import build_ai_down_alert, build_ai_restored_alert, build_alert, safe_notify
 from .prompt import build_system_prompt
 from .rich import framed_html, welcome_html
 from .state import ConversationStateStore
@@ -156,6 +157,9 @@ class BotService:
         self.cfg = service_config
         self.telegram = TelegramClient(org.token)
         self.ai = ai or OpenAIClient(service_config)
+        # Saúde da IA (Fase 1): cada chamada registra sucesso/falha com
+        # classe do erro; o estado sai no /healthz e dispara os alertas.
+        self.ai_health = AIHealth(org.org_id)
         self._notify_fn = notify_fn
         self._history: dict[int, list[dict[str, str]]] = {}
         # Estado persistente compartilhado: preferência de idioma (chave
@@ -407,20 +411,41 @@ class BotService:
         )
         try:
             answer = self.ai.chat(messages)
-        except Exception:  # noqa: BLE001 — IA fora do ar nunca pode virar silêncio pro cliente
-            log.exception("Falha na IA de %s; respondendo fallback", self.org.org_id)
+        except Exception as exc:  # noqa: BLE001 — IA fora do ar nunca pode virar silêncio pro cliente
+            # Fase 1: registra a falha com a classe do erro; na transição
+            # para indisponível, avisa o Jonathan no Telegram (1x/episódio).
+            error_class = classify_ai_error(exc)
+            if self.ai_health.record_failure(error_class, now_sp()):
+                safe_notify(
+                    self._notify,
+                    build_ai_down_alert(
+                        self.org.display_name, error_class, self.ai_health.down_since
+                    ),
+                )
+            log.exception(
+                "Falha na IA de %s (classe %s); respondendo fallback",
+                self.org.org_id, error_class,
+            )
             log.info("rota=ia org=%s chat=%s (fallback)", self.org.org_id, chat_id)
+            # Fase 2: o fallback carrega o MENU DE CONTINGÊNCIA — o
+            # cliente se resolve no padronizado mesmo sem IA.
             if self.org.org_id == "los_hombres":
                 return OutgoingMessage(
                     t(
                         "ai_fallback_lh", language,
                         label=self.org.handoff_human_label, url=self.org.handoff_human_url,
                     ),
-                    reply_markup=fallback_keyboard(self.org, language),
+                    reply_markup=contingency_keyboard(self.org, language),
                 )
             return OutgoingMessage(
                 t("ai_fallback_jtm", language),
-                reply_markup=fallback_keyboard(self.org, language),
+                reply_markup=contingency_keyboard(self.org, language),
+            )
+        # Fase 1: sucesso após episódio alertado → aviso de restauração (1x).
+        if self.ai_health.record_success(now_sp()):
+            safe_notify(
+                self._notify,
+                build_ai_restored_alert(self.org.display_name, now_sp()),
             )
         history.extend(
             [{"role": "user", "content": text}, {"role": "assistant", "content": answer}]
@@ -439,8 +464,10 @@ class BotService:
         message_id: int | None = None,
         language_code: str | None = None,
     ) -> OutgoingMessage | None:
-        """Callback dos botões inline: fluxo de reserva (bk:) e seletor
-        de idioma (lang:)."""
+        """Callback dos botões inline: fluxo de reserva (bk:), menu de
+        contingência (menu:) e seletor de idioma (lang:)."""
+        if (data or "").startswith("menu:"):
+            return self._menu_reply(chat_id, data, callback_query_id, language_code)
         if (data or "").startswith("bk:"):
             if self.booking is None:
                 return None
@@ -473,6 +500,55 @@ class BotService:
             html_text=welcome_html(self.org.org_id, chosen, welcome),
             callback_answer=(callback_query_id, chosen) if callback_query_id else None,
         )
+
+    def _menu_reply(
+        self,
+        chat_id: int,
+        data: str,
+        callback_query_id: str = "",
+        language_code: str | None = None,
+    ) -> OutgoingMessage | None:
+        """Botões do menu de contingência (Fase 2): respondem o conteúdo
+        padronizado do item, sem IA. Item desconhecido → None (ignora)."""
+        language = self._resolve_language(chat_id, "", language_code)
+        item = data.split(":", 1)[1] if ":" in data else ""
+        answer = (callback_query_id, None) if callback_query_id else None
+        if self.org.org_id == "los_hombres":
+            if item == "tecnicas":
+                return OutgoingMessage(
+                    t("faq_precos_lh", language),
+                    reply_markup=faq_keyboard(self.org, "faq_precos", "", language),
+                    callback_answer=answer,
+                )
+            if item == "endereco":
+                return OutgoingMessage(
+                    menu_answer(self.org, "endereco", language)
+                    or t("faq_horarios_lh", language),
+                    reply_markup=faq_keyboard(self.org, "faq_endereco", "", language),
+                    callback_answer=answer,
+                )
+            if item == "agendar":
+                if self.booking is not None:
+                    started = self.booking.start(self.org.org_id, chat_id, "agendar")
+                    log.info("rota=flow:start org=%s chat=%s (menu)", self.org.org_id, chat_id)
+                    return OutgoingMessage(
+                        started.text,
+                        reply_markup=started.reply_markup,
+                        callback_answer=answer,
+                    )
+                return OutgoingMessage(
+                    t("faq_horarios_lh", language),
+                    reply_markup=schedule_keyboard(language),
+                    callback_answer=answer,
+                )
+            return None
+        if item == "vip":
+            return OutgoingMessage(
+                menu_answer(self.org, "vip", language) or "",
+                reply_markup=faq_keyboard(self.org, "faq_o_que_e_vip", "", language),
+                callback_answer=answer,
+            )
+        return None
 
     def deliver(self, chat_id: int, out: OutgoingMessage) -> None:
         """Entrega uma OutgoingMessage pela API (polling)."""
