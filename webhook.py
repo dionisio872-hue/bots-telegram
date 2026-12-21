@@ -122,6 +122,19 @@ class WebhookDispatcher:
         self.responders = responders
         self.secrets = secrets
 
+    def ai_health(self) -> dict:
+        """Estado da IA por bot para o /healthz (Fase 1 do plano híbrido).
+
+        Formato por org_id: {"status": "ok"|"indisponivel",
+        "last_error_class": "401"|"429"|"5xx"|"timeout"|"outro"|None,
+        "last_failure_at": ISO-8601|None, "last_success_at": ISO-8601|None,
+        "down_since": ISO-8601|None, "consecutive_failures": int}.
+        """
+        return {
+            org_id: responder.service.ai_health.snapshot()
+            for org_id, responder in self.responders.items()
+        }
+
     def handle(self, org_id: str, headers: dict, body: bytes, defer: bool = True) -> WebhookResult:
         if org_id not in self.responders:
             return WebhookResult(404, {"ok": False, "error": "rota desconhecida"})

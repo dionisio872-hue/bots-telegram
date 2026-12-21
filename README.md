@@ -12,7 +12,7 @@ tocar no site Los Hombres.
 |---|---|
 | `POST /telegram/loshombres` | @LosHombresIA_bot |
 | `POST /telegram/jontattomasso` | @JontattomassoIA_bot |
-| `GET /healthz` | health check (`{"ok": true}`) |
+| `GET /healthz` | health check + estado da IA por bot (abaixo) |
 
 Cada rota valida o header `X-Telegram-Bot-Api-Secret-Token` com um secret
 próprio por bot; sem o secret correto, responde 403.
@@ -33,6 +33,29 @@ Ordem do roteamento (`BotService.reply`), do mais específico ao mais geral:
 7. **Agenda por semana padrão** (sugestão de datas, sem agenda real).
 8. **IA** com a base de conhecimento da organização — e, se a IA falhar,
    um **fallback** com o canal oficial (o bot nunca fica em silêncio).
+
+## Híbrido e alerta de IA indisponível (21/12/2026)
+
+- **Conversa básica é determinística**: saudação seca ("oi", "hello",
+  "こんにちは"...), agradecimento e despedida são FAQ fixa nos 30
+  idiomas — não chamam a IA. O padronizado (preços, endereço, horários,
+  políticas, suporte básico) também responde antes da IA.
+- **IA fora do ar**: a resposta de conversa livre vira o fallback COM o
+  **menu de contingência** — botões de conteúdo (`menu:tecnicas`,
+  `menu:agendar`, `menu:endereco`, `menu:vip`) que respondem o
+  padronizado por callback, sem IA, mais os destinos oficiais em URL.
+- **Detecção**: cada chamada de IA registra sucesso/falha com a classe
+  do erro (401/429/5xx/timeout/outro). IA indisponível = 1 falha dura
+  (401/429) ou 2 seguidas. O bot avisa o Jonathan no Telegram 1x por
+  episódio (máx. 1/hora) e 1x na restauração.
+- **`/healthz`** devolve `{"ok": true, "ai": {"los_hombres": {...},
+  "jontattomasso": {...}}}`; por bot: `status`
+  (`ok`|`indisponivel`), `last_error_class`, `last_failure_at`,
+  `last_success_at`, `down_since` (ISO-8601) e `consecutive_failures`.
+  É essa seção que a vigia do Muse lê para o alerta de WhatsApp.
+- Prova: `tests/test_sem_ia.py` roda as baterias com a IA desligada
+  (stub que levanta 429) — relatório em
+  `~/workspace/telegram-plano/bateria-sem-ia-2026-12-21.md`.
 
 Mensagens **sem texto** (foto, áudio, vídeo, sticker, documento) recebem
 resposta padrão por tipo: comprovante orienta pro WhatsApp oficial, áudio
