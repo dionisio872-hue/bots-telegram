@@ -120,7 +120,11 @@ class SmalltalkTest(unittest.TestCase):
         self.assertEqual(
             svc.reply(104, "thanks", language_code="en"), t("smalltalk_thanks", "en")
         )
-        self.assertEqual(svc.reply(104, "🙏"), t("smalltalk_thanks", "pt-BR"))
+        # Ajuste 22/12/2026 (seletor 1x): a mensagem em inglês acima
+        # SALVOU "en" como preferência provisória do chat 104 (regra
+        # nova) — o emoji sozinho, sem language_code, seguiria em
+        # inglês nesse chat. O caso "emoji = pt-BR" usa um chat novo.
+        self.assertEqual(svc.reply(114, "🙏"), t("smalltalk_thanks", "pt-BR"))
         self.assertEqual(ai.calls, [])
 
     def test_emoji_de_saudacao(self):
@@ -272,9 +276,13 @@ class FallbackInvisivelTest(unittest.TestCase):
         ):
             ai = SwitchableAI(failing=True)
             svc = make_service(org_id, ai=ai)
-            for lang in TEXTS:
+            # Ajuste 22/12/2026 (seletor 1x): chat NOVO por idioma — no
+            # mesmo chat, a 1ª mensagem em outro idioma salvaria a
+            # preferência provisória (regra nova) e as seguintes
+            # seguiriam nela, o que não é o que esta varredura mede.
+            for i, lang in enumerate(TEXTS):
                 out = svc.reply_full(
-                    500, "me indica um filme bom pra hoje", language_code=lang
+                    500 + i, "me indica um filme bom pra hoje", language_code=lang
                 )
                 self.assertEqual(out.text, t(key, lang), f"{org_id}/{lang}")
                 low = out.text.lower()

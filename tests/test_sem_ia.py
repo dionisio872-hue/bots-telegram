@@ -101,6 +101,21 @@ def _menu_ok(org_id: str, out) -> bool:
     )
 
 
+def _seletor_ok(out) -> bool:
+    """Teclado do seletor de idioma anexado (callbacks lang:set:)."""
+    return any(cb.startswith("lang:set:") for cb in _callbacks(out))
+
+
+def _menu_ou_seletor(org_id: str, out, lang: str) -> bool:
+    # Ajuste 22/12/2026 (seletor 1x): na PRIMEIRA mensagem em idioma
+    # ≠ pt-BR, o teclado que acompanha a resposta é o SELETOR de
+    # idioma (regra nova do Jonathan), não o menu de contingência —
+    # os dois valem como "resposta acompanhada"; em pt-BR segue o menu.
+    if _menu_ok(org_id, out):
+        return True
+    return lang != "pt-BR" and _seletor_ok(out)
+
+
 # ------------------------------------------------------------ conversacional
 
 def run_conversacional_sem_ia() -> list[dict]:
@@ -137,7 +152,7 @@ def run_conversacional_sem_ia() -> list[dict]:
             ok = (
                 ai_called
                 and out.text == _fallback_esperado(org_id, lang)
-                and _menu_ok(org_id, out)
+                and _menu_ou_seletor(org_id, out, lang)
             )
             entry["veredito"] = "CONTINGÊNCIA OK" if ok else "ERRADA"
             if not ok:
@@ -248,12 +263,16 @@ def run_saudacoes_sem_ia() -> list[dict]:
                 "veredito": "CERTA" if ok else "ERRADA",
                 **({} if ok else {"motivo": f"resposta={out.text[:90]!r}"}),
             })
-            # Conversa livre no mesmo idioma: fallback localizado + menu.
+            # Conversa livre no mesmo idioma: fallback localizado +
+            # menu de contingência — ou o SELETOR, quando é a primeira
+            # mensagem do usuário naquele idioma ≠ pt-BR (regra 22/12).
             chat_seq += 1
             out = svc.reply_full(
                 chat_seq, "me indica um filme bom pra hoje", language_code=tg_code
             )
-            ok = out.text == _fallback_esperado(org_id, lang) and _menu_ok(org_id, out)
+            ok = out.text == _fallback_esperado(org_id, lang) and _menu_ou_seletor(
+                org_id, out, lang
+            )
             results.append({
                 "bateria": "saudacoes", "id": f"contingencia_{lang}_{org_id}",
                 "bot": org_id, "esperado": "fallback+menu",
