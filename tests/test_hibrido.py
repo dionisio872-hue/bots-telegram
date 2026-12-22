@@ -213,7 +213,15 @@ class EscapeHibridoTest(unittest.TestCase):
         self._ate_tecnica(svc, chat)
         out = svc.reply_full(chat, "quanto custa a tântrica?")
         # Resposta da FAQ de preços + etapa reapresentada COM botões.
-        self.assertIn("R$", out.text)
+        # Ajuste 22/12/2026 (mega-bateria, BUG 5): "tântrica" agora
+        # ACHA a técnica (apelido derivado do token único de
+        # "Tântrica Casal") e a resposta é o CARTÃO dela — "Valor
+        # sob consulta", o tratamento oficial da técnica sem preço
+        # publicado (correção D2). A expectativa antiga ("R$" da
+        # lista-resumo genérica) codificava o comportamento bugado:
+        # a técnica nomeada não era encontrada e caía no resumo.
+        self.assertIn("Tântrica Casal", out.text)
+        self.assertIn("Valor sob consulta", out.text)
         self.assertIn("Continuando seu agendamento", out.text)
         self.assertIn("bk:t:1", callbacks_of(out.reply_markup))
         # Estado preservado: a resposta da etapa continua o fluxo.
