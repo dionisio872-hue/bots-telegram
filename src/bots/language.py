@@ -235,10 +235,18 @@ def _detect_by_script(text: str) -> str | None:
 # ---------------------------------------------------------------------------
 # Heurística de texto — alfabeto latino (stopwords)
 # ---------------------------------------------------------------------------
+# Correção 22/12/2026 (bateria sem IA): textos curtos pt-BR caíam como
+# HOLANDÊS porque "me" só existia na lista nl — "me passa o link do
+# site", "ninguém vai me responder??" e "me machuquei durante a sessão"
+# pontuavam 1×0 pro nl. "me" e "passa" entraram na lista pt-BR (são
+# palavras portuguesas de verdade): no empate, o desempate pró-pt-BR
+# decide. Inglês curto com typo ("speak germany", "speack") ganhou
+# marcadores próprios em en ("speak", "speack", "german", "germany").
 
 _STOPWORDS: dict[str, tuple[str, ...]] = {
     "en": ("thanks", "want", "how", "much", "price", "schedule", "book", "massage",
-           "where", "when", "you", "the", "please", "hello", "have", "what", "is"),
+           "where", "when", "you", "the", "please", "hello", "have", "what", "is",
+           "are", "speak", "speack", "german", "germany", "english"),
     "es": ("gracias", "quiero", "cuánto", "cuanto", "cuesta", "precio", "horario", "reservar",
            "masaje", "dónde", "donde", "usted", "hola", "tiene", "qué", "grupo"),
     "fr": ("merci", "veux", "combien", "prix", "horaire", "réserver", "reserver",
@@ -251,7 +259,7 @@ _STOPWORDS: dict[str, tuple[str, ...]] = {
     "pt-BR": ("obrigado", "obrigada", "quero", "quanto", "custa", "preço", "preco", "horário", "horario",
               "agendar", "reservar", "massagem", "você", "voce", "onde", "fica", "para", "com",
               "vocês", "funcionamento", "posso", "pra", "pro", "sinal", "não", "nao", "está",
-              "estou", "também", "fazer", "preciso", "consigo"),
+              "estou", "também", "fazer", "preciso", "consigo", "me", "passa"),
     "fil": ("kumusta", "ano", "ang", "ng", "magkano", "gusto", "kong", "paano", "ako",
             "ninyo", "anong", "nasa", "oras", "operasyon", "masahe", "magbabayad", "grupo"),
     "ms": ("apakah", "berapakah", "urutan", "menempah", "kandungan", "kumpulan", "melanggan",

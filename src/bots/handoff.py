@@ -61,6 +61,15 @@ _LH_PROBLEMAS = (
 _LH_RECLAMACAO = (
     r"\breclama", r"\binsatisfeit", r"quero\s+reclamar", r"\bp[ée]ssim[oa]\s+atendimento",
     r"atendimento\s+(foi\s+)?(ruim|p[ée]ssimo|horr[íi]vel)",
+    # Correção 22/12/2026 (D3): a reclamação por FORMA VERBAL não
+    # escalava — "vocês atrasaram 40 minutos, quero meu dinheiro de
+    # volta" caía no fallback, sem handoff e sem alerta (bateria sem
+    # IA, caso 57). Atraso DO ESTÚDIO (atrasaram/atrasou/demorou) e
+    # pedido de devolução entram aqui; "atrasado/atraso" continua
+    # sendo o cliente atrasado (_LH_ATRASO, não-crítico).
+    r"\batrasaram\b", r"\batrasou\b", r"\bdemorou\b", r"\bdemoraram\b",
+    r"esperando\s+h[áa]\b",
+    r"quero\s+meu\s+dinheiro\s+de\s+volta", r"dinheiro\s+de\s+volta",
 )
 _LH_NAO_APARECEU = (
     r"profissional\s+n[ãa]o\s+(apareceu|chegou|veio)", r"n[ãa]o\s+tem\s+ningu[ée]m",
@@ -89,6 +98,15 @@ _JTM_SUPPORT = (
     r"n[ãa]o\s+consigo\s+entrar", r"n[ãa]o\s+entrou\s+no\s+grupo",
     r"grupo\s+n[ãa]o\s+aparece", r"cad[êe]\s+o\s+grupo",
     r"n[ãa]o\s+consigo\s+acessar", r"sem\s+acesso\s+ao\s+grupo",
+    # Correção 22/12/2026 (C3): problema para ASSISTIR não escalava —
+    # "não consigo ver os vídeos" caía no fallback (bateria sem IA,
+    # caso 33). Vídeos que não carregam/não abrem = suporte.
+    r"n[ãa]o\s+consigo\s+(ver|assistir)\s+(os\s+)?v[íi]deos",
+    r"n[ãa]o\s+(abre|abrem|carrega|carregam)\s+(os\s+)?v[íi]deos",
+    r"v[íi]deos?\s+n[ãa]o\s+(carrega|carregam|abre|abrem|funciona|funcionam|roda|rodam)",
+    r"v[íi]deos?\s+n\s+(carrega|carregam|abre|abrem)",
+    r"os\s+v[íi]deos\s+n[ãa]o",
+    r"tela\s+preta",
 )
 # Correção 21/12/2026: "quero tatuar" (verbo) NÃO casava — só
 # "tatuagem"/"tattoo" estavam cobertos, e a forma curta caía na IA.

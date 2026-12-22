@@ -14,6 +14,12 @@ Idioma (v2): a preferência salva no seletor manda; depois o
 language_code que o Telegram entrega em toda mensagem; a heurística
 de texto é só o fallback. Respostas prontas saem do i18n (30 idiomas)
 — nunca texto pt-BR fixo para quem não fala pt-BR.
+
+Seletor automático 1x (regra do Jonathan, 22/12/2026): usuário SEM
+idioma salvo que escreve em idioma ≠ pt-BR recebe a resposta no
+idioma detectado COM o teclado do seletor junto — uma única vez por
+usuário (flag "<org>#selector" no state). O idioma detectado vira
+preferência provisória (salva); o toque no seletor sobrescreve.
 """
 from __future__ import annotations
 
@@ -114,7 +120,9 @@ _UNIT_RE = {
     "Savassi": re.compile(r"\bsavassi\b", re.IGNORECASE),
     "Betim": re.compile(r"\bbetim\b", re.IGNORECASE),
 }
-_BOOKING_RE = re.compile(r"\bagendar\b|\bhor[aá]rio\b|\bvaga\b|\breservar\b|\bbook\b|\bschedule\b", re.IGNORECASE)
+# Correção 22/12/2026 (D5): "horari" (typo comum, sem a sílaba final)
+# entra no gatilho da agenda — "horari hj tem?" caía no fallback.
+_BOOKING_RE = re.compile(r"\bagendar\b|\bhor[aá]rio\b|\bhorari\b|\bvaga\b|\breservar\b|\bbook\b|\bschedule\b", re.IGNORECASE)
 
 
 _MEDIA_KIND_KEY = {
@@ -215,6 +223,18 @@ class BotService:
     def _save_language(self, chat_id: int, language: str) -> None:
         self.state.set(self._lang_org_key(), chat_id, {"language": language})
 
+    # ---------- seletor de idioma: exibido 1x (regra 22/12/2026) ----------
+
+    def _selector_org_key(self) -> str:
+        return f"{self.org.org_id}#selector"
+
+    def _selector_shown(self, chat_id: int) -> bool:
+        state = self.state.get(self._selector_org_key(), chat_id)
+        return bool(state and state.get("shown"))
+
+    def _mark_selector_shown(self, chat_id: int) -> None:
+        self.state.set(self._selector_org_key(), chat_id, {"shown": True})
+
     def _resolve_language(self, chat_id: int, text: str, language_code: str | None) -> str:
         return resolve_language(text, language_code, self.saved_language(chat_id))
 
@@ -249,6 +269,17 @@ class BotService:
         text = (text or "").strip()
         saved = self.saved_language(chat_id)
         language = resolve_language(text, language_code, saved)
+        # Seletor 1x (regra do Jonathan, 22/12/2026): usuário SEM idioma
+        # salvo cuja mensagem resolve pra idioma ≠ pt-BR recebe a
+        # resposta NO IDIOMA DETECTADO com o teclado do seletor junto —
+        # uma única vez (flag no state). O idioma detectado é salvo como
+        # preferência provisória; tocar num idioma do seletor salva a
+        # escolha por cima. pt-BR nunca recebe.
+        pending_selector = (
+            saved is None
+            and language != "pt-BR"
+            and not self._selector_shown(chat_id)
+        )
 
         if text.startswith("/start"):
             if saved:
@@ -260,8 +291,10 @@ class BotService:
                     reply_markup=start_keyboard(self.org, language),
                     html_text=framed_html(self.org.org_id, welcome),
                 )
+            self._mark_selector_shown(chat_id)
             return OutgoingMessage(SELECTOR_PROMPT, reply_markup=build_keyboard(0))
         if text.startswith("/idioma") or text.startswith("/language"):
+            self._mark_selector_shown(chat_id)
             return OutgoingMessage(SELECTOR_PROMPT, reply_markup=build_keyboard(0))
         if text.startswith("/help") or text.startswith("/ajuda"):
             help_text = t(_help_key(self.org.org_id), language)
@@ -313,7 +346,23 @@ class BotService:
                         flow_answer.text, reply_markup=flow_answer.reply_markup
                     )
 
-        return self._answer_normal(chat_id, text, language)
+        out = self._answer_normal(chat_id, text, language)
+        if pending_selector:
+            # Primeira mensagem em outro idioma: anexa o seletor à
+            # resposta (que já saiu no idioma detectado) e salva a
+            # preferência provisória. Dentro do fluxo de reserva o
+            # seletor NÃO é anexado (não rouba os botões da etapa) e a
+            # flag fica pendente pra próxima mensagem fora do fluxo.
+            self._save_language(chat_id, language)
+            self._mark_selector_shown(chat_id)
+            log.info(
+                "rota=seletor-1x org=%s chat=%s (provisório: %s)",
+                self.org.org_id, chat_id, language,
+            )
+            return OutgoingMessage(
+                out.text, reply_markup=build_keyboard(0), html_text=out.html_text
+            )
+        return out
 
     # ---------- escape híbrido ----------
 
@@ -477,6 +526,8 @@ class BotService:
         parsed = parse_callback(data or "")
         if parsed is None:
             return None
+        # Qualquer toque no seletor conta como "já viu" (regra 22/12/2026).
+        self._mark_selector_shown(chat_id)
         kind, value = parsed
         if kind == "page":
             markup = build_keyboard(int(value))

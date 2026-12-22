@@ -208,6 +208,15 @@ def faq_keyboard(org: OrgConfig, reason: str, text: str, language: str = "pt-BR"
             return _kb([_btn("schedule", d["agendamento"], language)])
         if reason == "faq_pagamento":
             return _kb([_btn("book", d["agendamento"], language)])
+        # Correção 22/12/2026: cartão de preço por técnica (D2) ganha
+        # agendar + tabela; FAQ de site (D4) ganha o botão do site.
+        if reason == "faq_tecnica_preco":
+            return _kb(
+                [_btn("book", d["agendamento"], language)],
+                [_btn("table", d["tabela"], language)],
+            )
+        if reason == "faq_site":
+            return _kb([_btn("site", d["site"], language)])
         return None
     # jontattomasso
     if reason in ("faq_preco_planos", "faq_o_que_e_vip", "faq_privacidade"):
@@ -222,7 +231,9 @@ def faq_keyboard(org: OrgConfig, reason: str, text: str, language: str = "pt-BR"
         return _kb([{"text": label("instagram", language), "url": IG_DIONISIO_URL}])
     if reason == "faq_massagem_cruzado":
         return _kb([_btn("lh_bot", LH_BOT_URL, language)])
-    if reason in ("faq_golpe", "faq_perfil_falso"):
+    # Correção 22/12/2026: emergência (C1) e site (C2) do JTM ganham o
+    # botão do site oficial, como golpe/perfil falso.
+    if reason in ("faq_golpe", "faq_perfil_falso", "faq_emergencia", "faq_site"):
         return _kb([_btn("site_official", org.site_url, language)])
     if reason == "faq_identidade":
         return _kb([_btn("vip", MADBOT_URL, language)])

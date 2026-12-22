@@ -66,6 +66,14 @@ _ALIASES: dict[str, str] = {
     "casal": "nuru casal",
     "hot": "hot",
     "burn": "burn",
+    # Correção 22/12/2026: o cliente escreve o nome por extenso
+    # ("Tântrica para Casais") e o nome do catálogo é "Tântrica Casal" —
+    # sem o alias, find_technique devolvia None e a pergunta de preço
+    # caía no fallback (bateria sem IA, casos 46/48 e conversacional).
+    "tantrica casal": "tantrica casal",
+    "tantrica para casais": "tantrica casal",
+    "tantrica casais": "tantrica casal",
+    "tantrica para casal": "tantrica casal",
 }
 
 

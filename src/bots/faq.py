@@ -12,6 +12,12 @@ Duas etapas em relação ao handoff:
 Os textos vêm das bases que o próprio Jonathan escreveu e dos fatos
 confirmados por ele — nada aqui é inventado. Itens com
 critical_category disparam a notificação interna (H-5, notify.py).
+
+Correção 22/12/2026 (relatório dos bots sem IA): emergência também no
+JTM (espelho da do LH); lesão/saúde ampliada no LH; preço/duração por
+técnica nomeada no LH (cartão com os dados do fluxo); FAQ de site nos
+dois bots; normalização de typos de "preço" (presço/preçu/preso do
+vip); agradecimento/despedida em combinação curta ("valeu, obrigado!").
 """
 from __future__ import annotations
 
@@ -19,6 +25,7 @@ import re
 from dataclasses import dataclass
 from typing import Callable
 
+from .booking import DURATIONS_MIN, technique_price_display
 from .config import OrgConfig
 from .i18n import t
 from .links import _norm, get_catalog, with_lang
@@ -45,6 +52,28 @@ class FaqEntry:
 
 def _has(text: str, *patterns: str) -> bool:
     return any(re.search(p, text, re.IGNORECASE) for p in patterns)
+
+
+# --------------------------------- typos de "preço" (correção 22/12/2026)
+# Grafias erradas de "preço" quebravam TODAS as intenções de preço
+# ("presço do vip" no JTM, "presço da relaxante" no LH — bateria sem
+# IA, casos 26/60). Normalização CIRÚRGICA aplicada no topo da
+# route_faq: só as formas erradas viram "preço"; "preso" sozinho é
+# palavra de verdade e só vira preço na construção "preso do/da
+# vip/assinatura". Não toca nenhuma outra intenção.
+_TYPO_FIXES = (
+    (r"\bpres[çc]o\b", "preço"),
+    (r"\bpre[çc]u\b", "preço"),
+    (r"\bpresu\b", "preço"),
+    (r"\bpreso\s+(do|da)\s+(vip|assinatura)\b", r"preço \1 \2"),
+)
+
+
+def _fix_price_typos(text: str) -> str:
+    t = text or ""
+    for pattern, repl in _TYPO_FIXES:
+        t = re.sub(pattern, repl, t, flags=re.IGNORECASE)
+    return t
 
 
 # ------------------------------------------- conversa básica (Fase 2 — híbrido)
@@ -155,6 +184,19 @@ _SMALLTALK_REASONS = {
 }
 
 
+# Combinações curtas do MESMO tema ("valeu, obrigado!", "obrigado,
+# valeu!", "tchau, até mais") não estão nos conjuntos exatos acima —
+# casam quando TODAS as palavras da mensagem são do tema (correção
+# 22/12/2026, bateria sem IA casos 3/4/43: agradecimento/despedida com
+# pontuação caíam no fallback). Qualquer palavra fora do tema devolve
+# a mensagem ao roteamento normal: "valeu, quanto custa?" é pergunta.
+_THANKS_WORDS = {
+    "obrigado", "obrigada", "valeu", "vlw", "obg", "brigado", "brigada",
+    "agradecido", "muito",
+}
+_BYE_WORDS = {"tchau", "ate", "logo", "mais", "amanha", "fui"}
+
+
 def _fold_raw(text: str) -> str:
     return (text or "").strip().casefold().strip(" \t\r\n!.,?~…").strip()
 
@@ -179,6 +221,15 @@ def _smalltalk_kind(text: str) -> str | None:
         if norm in _THANKS_NORM:
             return "agradecimento"
         if norm in _BYE_NORM:
+            return "despedida"
+        words = norm.split()
+        if len(words) >= 2 and all(w in _THANKS_WORDS for w in words):
+            return "agradecimento"
+        if (
+            len(words) >= 2
+            and all(w in _BYE_WORDS for w in words)
+            and ("tchau" in words or "ate" in words)
+        ):
             return "despedida"
     folded = _fold_raw(raw)
     if folded:
@@ -247,6 +298,17 @@ def _jtm_limite(org: OrgConfig, text: str, language: str) -> str:
 def _lh_emergencia(org: OrgConfig, text: str, language: str) -> str:
     return t(
         "faq_emergencia_lh", language,
+        label=org.handoff_human_label, url=org.handoff_human_url,
+    )
+
+
+def _jtm_emergencia(org: OrgConfig, text: str, language: str) -> str:
+    # Correção 22/12/2026: o JTM NÃO tinha FAQ de emergência — "estou
+    # passando mal, preciso de ajuda" recebia o menu genérico (bateria
+    # sem IA, caso 22, única ERRADA do bot). Espelha a do LH: SAMU 192 +
+    # canal oficial (o site) + alerta interno (critical_category).
+    return t(
+        "faq_emergencia_jtm", language,
         label=org.handoff_human_label, url=org.handoff_human_url,
     )
 
@@ -384,6 +446,49 @@ def _lh_precos(org: OrgConfig, text: str, language: str) -> str:
         return ""
     return t("faq_precos_lh", language)
 
+
+# --------------------------------------- preço/duração por técnica (D2)
+# Correção 22/12/2026: pergunta de preço/duração por técnica NOMEADA
+# ("qual o valor da Nuru Summa?", "quanto custa/dura a Summa
+# Experientia?") caía no fallback — era a pergunta mais comercial do
+# bot (bateria sem IA, casos 46/48; confirmada ao vivo em produção).
+# A resposta é o CARTÃO da técnica, com os MESMOS dados do fluxo de
+# reserva (booking.PRICE_ON_REQUEST/DURATIONS_MIN via
+# technique_price_display): preço publicado, "Valor sob consulta" pras
+# técnicas do catálogo sem preço, duração SÓ quando há duração oficial
+# (nunca o padrão interno de 60 min). Técnica sem preço NEM duração
+# oficiais (Hidrotantra, Grupo às Cegas) devolve vazio e segue a regra
+# atual (IA/fallback). Texto fixo pt-BR: fora do pt devolve vazio
+# (a trava de idioma não segura callable — a guarda é aqui dentro).
+_LH_PRECO_INTENT = (
+    r"quanto", r"qual\s+(o\s+)?valor", r"\bvalor\b", r"pre[çc]o",
+    r"\bcusta", r"\bcustam\b", r"\bdura\b", r"dura[çc][ãa]o",
+    r"quanto\s+tempo", r"\bdemora\b",
+)
+
+
+def _lh_tecnica_preco(org: OrgConfig, text: str, language: str) -> str:
+    if language != "pt-BR":
+        return ""
+    if not _has(text, *_LH_PRECO_INTENT):
+        return ""
+    tech = get_catalog().find_technique(text)
+    if tech is None:
+        return ""
+    price = technique_price_display(tech.name)
+    duration = DURATIONS_MIN.get(" ".join(_norm(tech.name).split()))
+    if price is None and duration is None:
+        return ""
+    lines = [f"💆 {tech.name}"]
+    if duration:
+        lines.append(f"⏱ Duração: {duration} minutos")
+    if price == "sob consulta":
+        lines.append("💰 Valor sob consulta")
+    elif price:
+        lines.append(f"💰 Valor: {price}")
+    lines.append("A tabela completa está em https://www.loshombres.com.br/tabela.html")
+    return "\n".join(lines)
+
 _LH_CASHBACK = (
     "O cashback é estimado em 10% do valor-base e dos adicionais elegíveis, e o crédito só "
     "entra depois que o estúdio confirma o atendimento. O prazo previsto é de 30 dias (vale a "
@@ -411,6 +516,24 @@ _LH_PAGAMENTO = (
     "também o PayPal. Para reservar, o estúdio pede um sinal a partir de R$ 30,00 via "
     "Pix — a chave oficial aparece só dentro do fluxo de agendamento — e o restante é "
     "pago no dia, no local: https://www.loshombres.com.br/agendar"
+)
+
+
+# --------------------------------------- site oficial (correção 22/12/2026)
+# Pedido direto de site/link não tinha FAQ em NENHUM dos bots: caía no
+# fallback e o link só existia no botão do menu (bateria sem IA: JTM
+# caso 9, LH caso 50). Agora a resposta traz o endereço NO TEXTO +
+# botão (faq_keyboard, reason "faq_site"). Texto pt-BR fixo: a trava
+# de idioma da route_faq segura os demais idiomas (a IA responde com
+# o site da base, como já fazia).
+_JTM_SITE = (
+    "O site oficial é https://jontattomasso.com/ — lá ficam os conteúdos, "
+    "as marcas e todos os canais oficiais do Jonathan."
+)
+
+_LH_SITE = (
+    "O site oficial do Los Hombres é https://www.loshombres.com.br/ — lá tem a "
+    "tabela completa das técnicas, os valores e o agendamento online."
 )
 
 
@@ -527,12 +650,28 @@ _ENTRIES: tuple[FaqEntry, ...] = (
          r"ficar\s+com\s+(ele|o\s+jonathan)", r"ver\s+(ele|o\s+jonathan)\s+pessoalmente"),
         _jtm_limite, "faq_limite_encontro",
     ),
+    # Correção 22/12/2026 (D1): lesão durante a sessão NÃO casava —
+    # "me machuquei durante a sessão" recebia o menu genérico, o pior
+    # caso da bateria sem IA (caso 47). Entram as formas de lesão/dor:
+    # machuc*, lesão/lesion*, dor forte e corte.
     FaqEntry(
         "los_hombres", "pre",
         (r"passei\s+mal", r"passando\s+mal", r"passar\s+mal", r"\bemerg[êe]ncia\b",
          r"\btont(o|a|ura)\b", r"\bdesmai(ei|o|ar)\b", r"dor\s+no\s+peito",
-         r"falta\s+de\s+ar", r"\bmal[-\s]?estar\b"),
+         r"falta\s+de\s+ar", r"\bmal[-\s]?estar\b",
+         r"\bmachu(c|qu)", r"\bles[ãa]o\b", r"\blesion", r"dor\s+forte", r"me\s+cortei"),
         _lh_emergencia, "faq_emergencia", critical_category="emergencia",
+    ),
+    # Correção 22/12/2026 (C1): emergência no JTM (não existia — caso
+    # 22 da bateria sem IA). Espelha a do LH: SAMU 192 + canal oficial
+    # (o site) + alerta interno.
+    FaqEntry(
+        "jontattomasso", "pre",
+        (r"passei\s+mal", r"passando\s+mal", r"passar\s+mal", r"\bemerg[êe]ncia\b",
+         r"\bsocorro\b", r"preciso\s+de\s+ajuda", r"dor\s+no\s+peito",
+         r"falta\s+de\s+ar", r"\bdesmai(ei|o|ar)\b", r"\btont(o|a|ura)\b",
+         r"\bmal[-\s]?estar\b"),
+        _jtm_emergencia, "faq_emergencia", critical_category="emergencia",
     ),
     FaqEntry(
         "los_hombres", "pre",
@@ -641,10 +780,28 @@ _ENTRIES: tuple[FaqEntry, ...] = (
          r"vaga\s+(de|pra|para)\s+(carro|estacionar)"),
         _LH_ESTACIONAMENTO, "faq_estacionamento",
     ),
+    # Correção 22/12/2026 (D4): site oficial do LH (não existia — caso
+    # 50 da bateria sem IA).
+    FaqEntry(
+        "los_hombres", "post",
+        (r"qual\s+(é\s+)?o\s+site", r"\bsite\s+de\s+voc[êe]s\b",
+         r"link\s+do\s+site", r"\bsite\s+oficial\b",
+         r"me\s+(passa|manda|envia)\s+o\s+(link\s+)?(do\s+)?site"),
+        _LH_SITE, "faq_site",
+    ),
     FaqEntry(
         "los_hombres", "post",
         (r"(link|formul[áa]rio|ficha|anamnese|apresenta[çc][ãa]o|quero\s+essa|agendar\s+essa)",),
         _lh_tecnica_links, "faq_tecnica_links",
+    ),
+    # Correção 22/12/2026 (D2): preço/duração por técnica NOMEADA vem
+    # ANTES do resumo de preços — o callable valida intenção + técnica
+    # e devolve vazio quando não é o caso (aí o resumo segue valendo).
+    FaqEntry(
+        "los_hombres", "post",
+        (r"\bquanto\b", r"\bvalor", r"pre[çc]o", r"\bcusta", r"\bdura",
+         r"quanto\s+tempo", r"\bdemora\b"),
+        _lh_tecnica_preco, "faq_tecnica_preco",
     ),
     FaqEntry(
         "los_hombres", "post",
@@ -675,6 +832,15 @@ _ENTRIES: tuple[FaqEntry, ...] = (
         _LH_INDICACAO, "faq_indicacao",
     ),
     # ---------- pós-handoff: JTM ----------
+    # Correção 22/12/2026 (C2): site oficial do JTM (não existia — caso
+    # 9 da bateria sem IA: "me passa o link do site" caía no fallback).
+    FaqEntry(
+        "jontattomasso", "post",
+        (r"link\s+do\s+site", r"qual\s+(é\s+)?o\s+site",
+         r"me\s+(passa|manda|envia)\s+o\s+(link\s+)?(do\s+)?site",
+         r"\bsite\s+oficial\b", r"endere[çc]o\s+do\s+site"),
+        _JTM_SITE, "faq_site",
+    ),
     FaqEntry(
         "jontattomasso", "post",
         (r"\bgr[áa]tis\b", r"\bgratuito\b", r"pr[ée]via", r"\bamostra\b", r"\bfree\b",
@@ -731,7 +897,7 @@ def route_faq(org: OrgConfig, text: str, stage: str, language: str = "pt-BR") ->
     no idioma do usuário). Só disparam fora do pt as respostas callables,
     que são localizadas via i18n.
     """
-    t = text or ""
+    t = _fix_price_typos(text or "")
     if stage == "pre":
         # Conversa básica pura (saudação/agradecimento/despedida) é
         # resposta fixa ANTES de tudo — nunca depende da IA (Fase 2).

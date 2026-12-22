@@ -86,6 +86,7 @@ _PT: dict[str, str] = {
         "tatuagem (Tauroo Tattoo), fotografia (Dionisio Fotografia) e massagem (Los Hombres) — "
         "cada um pelo seu canal oficial."
     ),
+    "faq_emergencia_jtm": "Sinto muito que você esteja passando por isso. Se os sintomas forem fortes ou persistirem, procure atendimento médico ou uma urgência agora (SAMU: 192) — não espere resposta por aqui. Se precisar falar com a equipe, o canal oficial é o {label}: {url}. Já deixei seu aviso registrado com a equipe.",
     "faq_emergencia_lh": (
         "Sinto muito que você esteja passando por isso. Se os sintomas forem fortes ou "
         "persistirem, procure atendimento médico ou uma urgência agora (SAMU: 192) — "
@@ -251,6 +252,7 @@ _EN: dict[str, str] = {
         "tattoos (Tauroo Tattoo), photography (Dionisio Fotografia) and massage (Los Hombres) — "
         "each through its official channel."
     ),
+    "faq_emergencia_jtm": "I'm sorry you're going through this. If the symptoms are strong or persist, seek medical care or an emergency room now (SAMU: 192) — don't wait for a reply here. If you need to reach the team, the official channel is {label}: {url}. I've already registered your message with the team.",
     "faq_emergencia_lh": (
         "I'm sorry you're going through this. If the symptoms are strong or "
         "persist, seek medical care or an emergency room now (SAMU: 192) — "
@@ -415,6 +417,7 @@ _ES: dict[str, str] = {
         "tatuajes (Tauroo Tattoo), fotografía (Dionisio Fotografia) y masajes (Los Hombres) — "
         "cada uno por su canal oficial."
     ),
+    "faq_emergencia_jtm": "Lamento que estés pasando por esto. Si los síntomas son fuertes o persisten, busca atención médica o una urgencia ahora (SAMU: 192) — no esperes respuesta por aquí. Si necesitas hablar con el equipo, el canal oficial es {label}: {url}. Ya dejé tu aviso registrado con el equipo.",
     "faq_emergencia_lh": (
         "Lamento que estés pasando por esto. Si los síntomas son fuertes o "
         "persisten, busca atención médica o una urgencia ahora (SAMU: 192) — "
@@ -579,6 +582,7 @@ _FR: dict[str, str] = {
         "tatouage (Tauroo Tattoo), photographie (Dionisio Fotografia) et massage (Los Hombres) — "
         "chacun par son canal officiel."
     ),
+    "faq_emergencia_jtm": "Je suis désolé que vous traversiez cela. Si les symptômes sont forts ou persistent, consultez un médecin ou rendez-vous aux urgences maintenant (SAMU : 192) — n'attendez pas de réponse ici. Si vous devez joindre l'équipe, le canal officiel est {label} : {url}. J'ai déjà transmis votre message à l'équipe.",
     "faq_emergencia_lh": (
         "Je suis désolé que vous traversiez cela. Si les symptômes sont forts ou "
         "persistent, consultez un médecin ou rendez-vous aux urgences maintenant (SAMU : 192) — "
@@ -743,6 +747,7 @@ _DE: dict[str, str] = {
         "Tattoo (Tauroo Tattoo), Fotografie (Dionisio Fotografia) und Massage (Los Hombres) — "
         "jeweils über den offiziellen Kanal."
     ),
+    "faq_emergencia_jtm": "Es tut mir leid, dass du das durchmachst. Wenn die Symptome stark sind oder anhalten, suche jetzt ärztliche Hilfe oder eine Notaufnahme auf (SAMU: 192) — warte nicht auf eine Antwort hier. Wenn du das Team erreichen musst, ist der offizielle Kanal {label}: {url}. Ich habe deine Nachricht bereits an das Team weitergegeben.",
     "faq_emergencia_lh": (
         "Es tut mir leid, dass du das durchmachst. Wenn die Symptome stark sind oder "
         "anhalten, suche jetzt ärztliche Hilfe oder eine Notaufnahme auf (SAMU: 192) — "
@@ -907,6 +912,7 @@ _IT: dict[str, str] = {
         "tatuaggi (Tauroo Tattoo), fotografia (Dionisio Fotografia) e massaggi (Los Hombres) — "
         "ognuno tramite il suo canale ufficiale."
     ),
+    "faq_emergencia_jtm": "Mi dispiace che tu stia passando questo. Se i sintomi sono forti o persistono, cerca assistenza medica o vai al pronto soccorso ora (SAMU: 192) — non aspettare una risposta qui. Se devi contattare il team, il canale ufficiale è {label}: {url}. Ho già registrato il tuo messaggio per il team.",
     "faq_emergencia_lh": (
         "Mi dispiace che tu stia passando questo. Se i sintomi sono forti o "
         "persistono, cerca assistenza medica o vai al pronto soccorso ora (SAMU: 192) — "
@@ -1071,6 +1077,7 @@ _FIL: dict[str, str] = {
         "tattoo (Tauroo Tattoo), photography (Dionisio Fotografia) at masahe (Los Hombres) — "
         "bawat isa sa opisyal nitong channel."
     ),
+    "faq_emergencia_jtm": "Ikinalulungkot ko ang pinagdadaanan mo. Kung malakas ang mga sintomas o nagpapatuloy, humingi ng tulong medikal o pumunta sa emergency ngayon (SAMU: 192) — huwag maghintay ng sagot dito. Kung kailangan mong makipag-ugnayan sa team, ang opisyal na channel ay {label}: {url}. Nairehistro ko na ang iyong mensahe sa team.",
     "faq_emergencia_lh": (
         "Ikinalulungkot ko ang pinagdadaanan mo. Kung malakas ang mga sintomas o "
         "nagpapatuloy, humingi ng tulong medikal o pumunta sa emergency ngayon (SAMU: 192) — "
@@ -1235,6 +1242,7 @@ _MS: dict[str, str] = {
         "tatu (Tauroo Tattoo), fotografi (Dionisio Fotografia) dan urutan (Los Hombres) — "
         "masing-masing melalui saluran rasminya."
     ),
+    "faq_emergencia_jtm": "Saya minta maaf anda melalui ini. Jika gejala kuat atau berterusan, dapatkan rawatan perubatan atau pergi ke kecemasan sekarang (SAMU: 192) — jangan tunggu balasan di sini. Jika anda perlu menghubungi pasukan, saluran rasmi ialah {label}: {url}. Saya telah merekodkan mesej anda kepada pasukan.",
     "faq_emergencia_lh": (
         "Saya minta maaf anda melalui ini. Jika gejala kuat atau "
         "berterusan, dapatkan rawatan perubatan atau pergi ke kecemasan sekarang (SAMU: 192) — "
@@ -1399,6 +1407,7 @@ _ID: dict[str, str] = {
         "tato (Tauroo Tattoo), fotografi (Dionisio Fotografia) dan pijat (Los Hombres) — "
         "masing-masing melalui saluran resminya."
     ),
+    "faq_emergencia_jtm": "Saya turut prihatin Anda mengalami ini. Jika gejalanya kuat atau berlanjut, cari bantuan medis atau ke UGD sekarang (SAMU: 192) — jangan menunggu balasan di sini. Jika Anda perlu menghubungi tim, saluran resminya adalah {label}: {url}. Saya sudah mencatat pesan Anda ke tim.",
     "faq_emergencia_lh": (
         "Saya turut prihatin Anda mengalami ini. Jika gejalanya kuat atau "
         "berlanjut, cari bantuan medis atau ke UGD sekarang (SAMU: 192) — "
@@ -1563,6 +1572,7 @@ _ZU: dict[str, str] = {
         "i-tattoo (Tauroo Tattoo), izithombe (Dionisio Fotografia) nokubhucunga (Los Hombres) — "
         "ngasinye ngesiteshi saso esisemthethweni."
     ),
+    "faq_emergencia_jtm": "Ngiyaxolisa ukuthi ubhekene nalokhu. Uma izimpawu zinamandla noma ziqhubeka, funa usizo lwezokwelapha noma uye egunjini lezimo eziphuthumayo manje (SAMU: 192) — ungalindi impendulo lapha. Uma udinga ukufinyelela ethimbeni, isiteshi esisemthethweni ngu {label}: {url}. Sengiwubhalisile umyalezo wakho ethimbeni.",
     "faq_emergencia_lh": (
         "Ngiyaxolisa ukuthi ubhekene nalokhu. Uma izimpawu zinamandla noma "
         "ziqhubeka, funa usizo lwezokwelapha noma uye egunjini lezimo eziphuthumayo manje (SAMU: 192) — "
@@ -1727,6 +1737,7 @@ _SW: dict[str, str] = {
         "tattoo (Tauroo Tattoo), upigaji picha (Dionisio Fotografia) na masaji (Los Hombres) — "
         "kila moja kupitia chaneli yake rasmi."
     ),
+    "faq_emergencia_jtm": "Pole kwa unayopitia. Ikiwa dalili ni kali au zinaendelea, tafuta huduma ya matibabu au nenda chumba cha dharura sasa (SAMU: 192) — usisubiri jibu hapa. Ikiwa unahitaji kuwasiliana na timu, kituo rasmi ni {label}: {url}. Tayari nimeandika ujumbe wako kwa timu.",
     "faq_emergencia_lh": (
         "Pole kwa unayopitia. Ikiwa dalili ni kali au "
         "zinaendelea, tafuta huduma ya matibabu au nenda chumba cha dharura sasa (SAMU: 192) — "
@@ -1891,6 +1902,7 @@ _HA: dict[str, str] = {
         "tattoo (Tauroo Tattoo), daukar hoto (Dionisio Fotografia) da tausa (Los Hombres) — "
         "kowanne ta tashar sa ta hukuma."
     ),
+    "faq_emergencia_jtm": "Ina juyayin abin da kake ciki. Idan alamun suna da ƙarfi ko suna ci gaba, nemi kulawar likita ko je ɗakin gaggawa yanzu (SAMU: 192) — kada ka jira amsa a nan. Idan kana bukatar tuntuɓar tawagar, tashar hukuma ita ce {label}: {url}. Na riga na yi rijistar saƙonka ga tawagar.",
     "faq_emergencia_lh": (
         "Ina juyayin abin da kake ciki. Idan alamun suna da ƙarfi ko "
         "suna ci gaba, nemi kulawar likita ko je ɗakin gaggawa yanzu (SAMU: 192) — "
@@ -2055,6 +2067,7 @@ _TH: dict[str, str] = {
         "รอยสัก (Tauroo Tattoo), การถ่ายภาพ (Dionisio Fotografia) และนวด (Los Hombres) — "
         "แต่ละอย่างผ่านช่องทางอย่างเป็นทางการของตน"
     ),
+    "faq_emergencia_jtm": "ฉันเสียใจที่คุณกำลังเผชิญเรื่องนี้ หากอาการรุนแรงหรือยังคงอยู่ โปรดไปพบแพทย์หรือไปห้องฉุกเฉินตอนนี้ (SAMU: 192) — อย่ารอคำตอบที่นี่ หากต้องการติดต่อทีมงาน ช่องทางอย่างเป็นทางการคือ {label}: {url} ฉันได้บันทึกข้อความของคุณให้ทีมงานแล้ว",
     "faq_emergencia_lh": (
         "ฉันเสียใจที่คุณกำลังเผชิญเรื่องนี้ หากอาการรุนแรงหรือ "
         "ยังคงอยู่ โปรดไปพบแพทย์หรือไปห้องฉุกเฉินตอนนี้ (SAMU: 192) — "
@@ -2219,6 +2232,7 @@ _HI: dict[str, str] = {
         "टैटू (Tauroo Tattoo), फ़ोटोग्राफ़ी (Dionisio Fotografia) और मालिश (Los Hombres) — "
         "प्रत्येक अपने आधिकारिक चैनल के माध्यम से।"
     ),
+    "faq_emergencia_jtm": "मुझे खेद है कि आप इससे गुज़र रहे हैं। यदि लक्षण तेज़ हैं या बने रहते हैं, तो अभी चिकित्सा सहायता लें या आपातकालीन कक्ष में जाएँ (SAMU: 192) — यहाँ जवाब का इंतज़ार न करें। यदि आपको टीम से संपर्क करना है, तो आधिकारिक चैनल है {label}: {url}। मैंने आपका संदेश पहले ही टीम के पास दर्ज कर दिया है।",
     "faq_emergencia_lh": (
         "मुझे खेद है कि आप इससे गुज़र रहे हैं। यदि लक्षण तेज़ हैं या "
         "बने रहते हैं, तो अभी चिकित्सा सहायता लें या आपातकालीन कक्ष में जाएँ (SAMU: 192) — "
@@ -2383,6 +2397,7 @@ _AR: dict[str, str] = {
         "الوشم (Tauroo Tattoo) والتصوير (Dionisio Fotografia) والتدليك (Los Hombres) — "
         "كل منها عبر قناتها الرسمية."
     ),
+    "faq_emergencia_jtm": "أنا آسف لما تمر به. إذا كانت الأعراض قوية أو مستمرة، فاطلب الرعاية الطبية أو اذهب إلى غرفة الطوارئ الآن (SAMU: 192) — لا تنتظر ردًا هنا. إذا احتجت إلى التواصل مع الفريق، فالقناة الرسمية هي {label}: {url}. لقد سجلت رسالتك لدى الفريق بالفعل.",
     "faq_emergencia_lh": (
         "أنا آسف لما تمر به. إذا كانت الأعراض قوية أو "
         "مستمرة، فاطلب الرعاية الطبية أو اذهب إلى غرفة الطوارئ الآن (SAMU: 192) — "
@@ -2547,6 +2562,7 @@ _RU: dict[str, str] = {
         "татуировки (Tauroo Tattoo), фотография (Dionisio Fotografia) и массаж (Los Hombres) — "
         "каждая через свой официальный канал."
     ),
+    "faq_emergencia_jtm": "Мне жаль, что вы через это проходите. Если симптомы сильные или сохраняются, обратитесь за медицинской помощью или в отделение неотложной помощи сейчас (SAMU: 192) — не ждите ответа здесь. Если нужно связаться с командой, официальный канал — {label}: {url}. Я уже зарегистрировал ваше сообщение в команде.",
     "faq_emergencia_lh": (
         "Мне жаль, что вы через это проходите. Если симптомы сильные или "
         "сохраняются, обратитесь за медицинской помощью или в отделение неотложной помощи сейчас (SAMU: 192) — "
@@ -2711,6 +2727,7 @@ _JA: dict[str, str] = {
         "タトゥー（Tauroo Tattoo）、写真（Dionisio Fotografia）、マッサージ（Los Hombres） — "
         "それぞれ公式チャンネルを通じて行われます。"
     ),
+    "faq_emergencia_jtm": "そのような状況で大変な思いをされていること、お見舞い申し上げます。症状が強い場合や続く場合は、今すぐ医療機関を受診するか救急外来に行ってください（SAMU：192） — ここでの返信を待たないでください。チームに連絡する必要がある場合は、公式チャネルは{label}: {url} です。あなたのメッセージはすでにチームに登録しました。",
     "faq_emergencia_lh": (
         "そのような状況で大変な思いをされていること、お見舞い申し上げます。症状が強い場合や"
         "続く場合は、今すぐ医療機関を受診するか救急外来に行ってください（SAMU：192） — "
@@ -2875,6 +2892,7 @@ _KO: dict[str, str] = {
         "타투(Tauroo Tattoo), 사진(Dionisio Fotografia), 마사지(Los Hombres) — "
         "각각 공식 채널을 통해 제공됩니다."
     ),
+    "faq_emergencia_jtm": "그런 일을 겪고 계시다니 안타깝습니다. 증상이 심하거나 지속되면 지금 바로 의료 도움을 받거나 응급실로 가세요(SAMU: 192) — 여기서 답변을 기다리지 마세요. 팀에 연락해야 한다면 공식 채널은 {label}: {url}입니다. 이미 팀에 메시지를 등록했습니다.",
     "faq_emergencia_lh": (
         "그런 일을 겪고 계시다니 안타깝습니다. 증상이 심하거나 "
         "지속되면 지금 바로 의료 도움을 받거나 응급실로 가세요(SAMU: 192) — "
@@ -3039,6 +3057,7 @@ _ZH: dict[str, str] = {
         "纹身 (Tauroo Tattoo)、摄影 (Dionisio Fotografia) 和按摩 (Los Hombres)——"
         "每个都通过其官方渠道提供。"
     ),
+    "faq_emergencia_jtm": "很抱歉您正在经历这些。如果症状严重或持续存在，请立即就医或前往急诊室 (SAMU: 192)——不要在这里等待回复。如需联系团队，官方渠道是 {label}: {url}。我已将您的消息登记给团队。",
     "faq_emergencia_lh": (
         "很抱歉您正在经历这些。如果症状严重或"
         "持续存在，请立即就医或前往急诊室 (SAMU: 192)——"
@@ -3203,6 +3222,7 @@ _BN: dict[str, str] = {
         "ট্যাটু (Tauroo Tattoo), ফটোগ্রাফি (Dionisio Fotografia) এবং ম্যাসাজ (Los Hombres) — "
         "প্রতিটি তার অফিসিয়াল চ্যানেলের মাধ্যমে।"
     ),
+    "faq_emergencia_jtm": "আপনি যা অতিক্রম করছেন তার জন্য আমি দুঃখিত। যদি লক্ষণগুলি শক্তিশালী হয় বা অব্যাহত থাকে, এখনই চিকিৎসা সহায়তা নিন বা জরুরি বিভাগে যান (SAMU: 192) — এখানে উত্তরের জন্য অপেক্ষা করবেন না। আপনার যদি টিমের সাথে যোগাযোগ করতে হয়, অফিসিয়াল চ্যানেল হলো {label}: {url}। আমি ইতিমধ্যে আপনার বার্তা টিমের কাছে নথিভুক্ত করেছি।",
     "faq_emergencia_lh": (
         "আপনি যা অতিক্রম করছেন তার জন্য আমি দুঃখিত। যদি লক্ষণগুলি শক্তিশালী হয় বা "
         "অব্যাহত থাকে, এখনই চিকিৎসা সহায়তা নিন বা জরুরি বিভাগে যান (SAMU: 192) — "
@@ -3367,6 +3387,7 @@ _UR: dict[str, str] = {
         "ٹیٹو (Tauroo Tattoo)، فوٹوگرافی (Dionisio Fotografia) اور مساج (Los Hombres) — "
         "ہر ایک اپنے سرکاری چینل کے ذریعے۔"
     ),
+    "faq_emergencia_jtm": "مجھے افسوس ہے کہ آپ اس سے گزر رہے ہیں۔ اگر علامات شدید ہیں یا برقرار رہتی ہیں، تو ابھی طبی مدد حاصل کریں یا ایمرجنسی روم جائیں (SAMU: 192) — یہاں جواب کا انتظار نہ کریں۔ اگر آپ کو ٹیم سے رابطہ کرنا ہے تو سرکاری چینل ہے {label}: {url}۔ میں نے آپ کا پیغام پہلے ہی ٹیم کے پاس درج کر دیا ہے۔",
     "faq_emergencia_lh": (
         "مجھے افسوس ہے کہ آپ اس سے گزر رہے ہیں۔ اگر علامات شدید ہیں یا "
         "برقرار رہتی ہیں، تو ابھی طبی مدد حاصل کریں یا ایمرجنسی روم جائیں (SAMU: 192) — "
@@ -3531,6 +3552,7 @@ _VI: dict[str, str] = {
         "hình xăm (Tauroo Tattoo), nhiếp ảnh (Dionisio Fotografia) và massage (Los Hombres) — "
         "mỗi dịch vụ qua kênh chính thức của nó."
     ),
+    "faq_emergencia_jtm": "Tôi rất tiếc vì bạn đang trải qua điều này. Nếu các triệu chứng mạnh hoặc kéo dài, hãy tìm kiếm chăm sóc y tế hoặc đến phòng cấp cứu ngay bây giờ (SAMU: 192) — đừng chờ trả lời ở đây. Nếu bạn cần liên hệ với đội ngũ, kênh chính thức là {label}: {url}. Tôi đã ghi lại tin nhắn của bạn cho đội ngũ.",
     "faq_emergencia_lh": (
         "Tôi rất tiếc vì bạn đang trải qua điều này. Nếu các triệu chứng mạnh hoặc "
         "kéo dài, hãy tìm kiếm chăm sóc y tế hoặc đến phòng cấp cứu ngay bây giờ (SAMU: 192) — "
@@ -3695,6 +3717,7 @@ _TR: dict[str, str] = {
         "dövme (Tauroo Tattoo), fotoğrafçılık (Dionisio Fotografia) ve masaj (Los Hombres) — "
         "her biri resmi kanalı üzerinden."
     ),
+    "faq_emergencia_jtm": "Bunu yaşadığınız için üzgünüm. Belirtiler güçlüyse veya devam ediyorsa, şimdi tıbbi yardım alın veya acil servise gidin (SAMU: 192) — burada yanıt beklemeyin. Ekibe ulaşmanız gerekirse, resmi kanal {label}: {url}. Mesajınızı ekibe zaten kaydettim.",
     "faq_emergencia_lh": (
         "Bunu yaşadığınız için üzgünüm. Belirtiler güçlüyse veya "
         "devam ediyorsa, şimdi tıbbi yardım alın veya acil servise gidin (SAMU: 192) — "
@@ -3859,6 +3882,7 @@ _PA: dict[str, str] = {
         "ਟੈਟੂ (Tauroo Tattoo), ਫੋਟੋਗ੍ਰਾਫੀ (Dionisio Fotografia) ਅਤੇ ਮਾਲਸ਼ (Los Hombres) — "
         "ਹਰ ਇੱਕ ਆਪਣੇ ਅਧਿਕਾਰਤ ਚੈਨਲ ਰਾਹੀਂ।"
     ),
+    "faq_emergencia_jtm": "ਮੈਨੂੰ ਅਫ਼ਸੋਸ ਹੈ ਕਿ ਤੁਸੀਂ ਇਸ ਵਿੱਚੋਂ ਲੰਘ ਰਹੇ ਹੋ। ਜੇ ਲੱਛਣ ਤੇਜ਼ ਹਨ ਜਾਂ ਜਾਰੀ ਰਹਿੰਦੇ ਹਨ, ਤਾਂ ਹੁਣੇ ਡਾਕਟਰੀ ਸਹਾਇਤਾ ਲਓ ਜਾਂ ਐਮਰਜੈਂਸੀ ਰੂਮ ਵਿੱਚ ਜਾਓ (SAMU: 192) — ਇੱਥੇ ਜਵਾਬ ਦੀ ਉਡੀਕ ਨਾ ਕਰੋ। ਜੇ ਤੁਹਾਨੂੰ ਟੀਮ ਨਾਲ ਸੰਪਰਕ ਕਰਨਾ ਹੈ, ਤਾਂ ਅਧਿਕਾਰਤ ਚੈਨਲ ਹੈ {label}: {url}। ਮੈਂ ਪਹਿਲਾਂ ਹੀ ਤੁਹਾਡਾ ਸੁਨੇਹਾ ਟੀਮ ਕੋਲ ਦਰਜ ਕਰ ਦਿੱਤਾ ਹੈ।",
     "faq_emergencia_lh": (
         "ਮੈਨੂੰ ਅਫ਼ਸੋਸ ਹੈ ਕਿ ਤੁਸੀਂ ਇਸ ਵਿੱਚੋਂ ਲੰਘ ਰਹੇ ਹੋ। ਜੇ ਲੱਛਣ ਤੇਜ਼ ਹਨ ਜਾਂ "
         "ਜਾਰੀ ਰਹਿੰਦੇ ਹਨ, ਤਾਂ ਹੁਣੇ ਡਾਕਟਰੀ ਸਹਾਇਤਾ ਲਓ ਜਾਂ ਐਮਰਜੈਂਸੀ ਰੂਮ ਵਿੱਚ ਜਾਓ (SAMU: 192) — "
@@ -4023,6 +4047,7 @@ _TA: dict[str, str] = {
         "பச்சை குத்துதல் (Tauroo Tattoo), புகைப்படம் (Dionisio Fotografia) மற்றும் மசாஜ் (Los Hombres) — "
         "ஒவ்வொன்றும் அதன் அதிகாரப்பூர்வ சேனல் வழியாக."
     ),
+    "faq_emergencia_jtm": "நீங்கள் இதை அனுபவிப்பதற்கு வருந்துகிறேன். அறிகுறிகள் வலுவாக இருந்தால் அல்லது தொடர்ந்தால், இப்போதே மருத்துவ உதவியை நாடுங்கள் அல்லது அவசர அறைக்குச் செல்லுங்கள் (SAMU: 192) — இங்கே பதிலுக்காகக் காத்திருக்காதீர்கள். நீங்கள் குழுவைத் தொடர்பு கொள்ள வேண்டுமானால், அதிகாரப்பூர்வ சேனல் {label}: {url}. நான் ஏற்கனவே உங்கள் செய்தியை குழுவிடம் பதிவு செய்துவிட்டேன்.",
     "faq_emergencia_lh": (
         "நீங்கள் இதை அனுபவிப்பதற்கு வருந்துகிறேன். அறிகுறிகள் வலுவாக இருந்தால் அல்லது "
         "தொடர்ந்தால், இப்போதே மருத்துவ உதவியை நாடுங்கள் அல்லது அவசர அறைக்குச் செல்லுங்கள் (SAMU: 192) — "
@@ -4187,6 +4212,7 @@ _FA: dict[str, str] = {
         "تاتو (Tauroo Tattoo)، عکاسی (Dionisio Fotografia) و ماساژ (Los Hombres) — "
         "هر کدام از طریق کانال رسمی خود."
     ),
+    "faq_emergencia_jtm": "متأسفم که این را تجربه می‌کنید. اگر علائم شدید هستند یا ادامه دارند، همین حالا به دنبال مراقبت پزشکی باشید یا به اورژانس بروید (SAMU: 192) — منتظر پاسخ اینجا نمانید. اگر نیاز دارید با تیم در تماس باشید، کانال رسمی {label}: {url} است. من قبلاً پیام شما را نزد تیم ثبت کرده‌ام.",
     "faq_emergencia_lh": (
         "متأسفم که این را تجربه می‌کنید. اگر علائم شدید هستند یا "
         "ادامه دارند، همین حالا به دنبال مراقبت پزشکی باشید یا به اورژانس بروید (SAMU: 192) — "
@@ -4351,6 +4377,7 @@ _MR: dict[str, str] = {
         "टॅटू (Tauroo Tattoo), छायाचित्रण (Dionisio Fotografia) आणि मसाज (Los Hombres) — "
         "प्रत्येक त्याच्या अधिकृत चॅनेलद्वारे."
     ),
+    "faq_emergencia_jtm": "तुम्ही यातून जात आहात याबद्दल मला खेद आहे. जर लक्षणे तीव्र असतील किंवा कायम राहिली, तर आताच वैद्यकीय मदत घ्या किंवा आपत्कालीन कक्षात जा (SAMU: 192) — येथे उत्तराची वाट पाहू नका. तुम्हाला टीमशी संपर्क साधायचा असल्यास, अधिकृत चॅनेल आहे {label}: {url}. मी तुमचा संदेश आधीच टीमकडे नोंदवला आहे.",
     "faq_emergencia_lh": (
         "तुम्ही यातून जात आहात याबद्दल मला खेद आहे. जर लक्षणे तीव्र असतील किंवा "
         "कायम राहिली, तर आताच वैद्यकीय मदत घ्या किंवा आपत्कालीन कक्षात जा (SAMU: 192) — "
@@ -4515,6 +4542,7 @@ _TE: dict[str, str] = {
         "టాటూ (Tauroo Tattoo), ఫోటోగ్రఫీ (Dionisio Fotografia) మరియు మసాజ్ (Los Hombres) — "
         "ప్రతి ఒక్కటి దాని అధికారిక ఛానెల్ ద్వారా."
     ),
+    "faq_emergencia_jtm": "మీరు దీనిని ఎదుర్కొంటున్నందుకు నేను చింతిస్తున్నాను. లక్షణాలు బలంగా ఉంటే లేదా కొనసాగితే, ఇప్పుడే వైద్య సహాయం పొందండి లేదా అత్యవసర గదికి వెళ్లండి (SAMU: 192) — ఇక్కడ సమాధానం కోసం వేచి ఉండకండి. మీరు బృందాన్ని సంప్రదించాల్సి వస్తే, అధికారిక ఛానెల్ {label}: {url}. నేను ఇప్పటికే మీ సందేశాన్ని బృందానికి నమోదు చేశాను.",
     "faq_emergencia_lh": (
         "మీరు దీనిని ఎదుర్కొంటున్నందుకు నేను చింతిస్తున్నాను. లక్షణాలు బలంగా ఉంటే లేదా "
         "కొనసాగితే, ఇప్పుడే వైద్య సహాయం పొందండి లేదా అత్యవసర గదికి వెళ్లండి (SAMU: 192) — "
@@ -4679,6 +4707,7 @@ _PL: dict[str, str] = {
         "tatuaż (Tauroo Tattoo), fotografia (Dionisio Fotografia) i masaż (Los Hombres) — "
         "każda przez swój oficjalny kanał."
     ),
+    "faq_emergencia_jtm": "Przykro mi, że przez to przechodzisz. Jeśli objawy są silne lub utrzymują się, poszukaj pomocy medycznej lub udaj się na izbę przyjęć teraz (SAMU: 192) — nie czekaj na odpowiedź tutaj. Jeśli musisz skontaktować się z zespołem, oficjalny kanał to {label}: {url}. Już zarejestrowałem Twoją wiadomość w zespole.",
     "faq_emergencia_lh": (
         "Przykro mi, że przez to przechodzisz. Jeśli objawy są silne lub "
         "utrzymują się, poszukaj pomocy medycznej lub udaj się na izbę przyjęć teraz (SAMU: 192) — "
@@ -4843,6 +4872,7 @@ _NL: dict[str, str] = {
         "tatoeage (Tauroo Tattoo), fotografie (Dionisio Fotografia) en massage (Los Hombres) — "
         "elk via zijn officiële kanaal."
     ),
+    "faq_emergencia_jtm": "Het spijt me dat je dit meemaakt. Als de symptomen sterk zijn of aanhouden, zoek dan nu medische hulp of ga naar de spoedeisende hulp (SAMU: 192) — wacht hier niet op een antwoord. Als je het team moet bereiken, is het officiële kanaal {label}: {url}. Ik heb je bericht al bij het team geregistreerd.",
     "faq_emergencia_lh": (
         "Het spijt me dat je dit meemaakt. Als de symptomen sterk zijn of "
         "aanhouden, zoek dan nu medische hulp of ga naar de spoedeisende hulp (SAMU: 192) — "
