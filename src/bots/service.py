@@ -28,6 +28,15 @@ uma única vez por usuário (flag "<org>#selector" no state). Sem
 preferência salva, o idioma resolvido vira provisória (salva); o
 toque no seletor sobrescreve. Com salvo diferente, o seletor
 acompanha a resposta mas o salvo NÃO é tocado.
+
+Busca por nome no seletor (22/12/2026): o botão "🔎 Buscar idioma"
+(callback lang:search) grava pendência ("<org>#lang_search") e pede
+o nome digitado; a PRÓXIMA mensagem de texto é tratada como busca
+ANTES do pipeline normal — 1 match aplica o idioma (mesmo caminho
+do toque), vários mostram teclado só com os matches, 0 avisa e
+reexibe o seletor. Comando ou qualquer callback limpa a pendência,
+e dentro do fluxo de reserva a busca NÃO sequestra a mensagem. Sem
+pendência, nome de idioma digitado é conversa normal.
 """
 from __future__ import annotations
 
@@ -64,8 +73,14 @@ from .faq import menu_answer, route_faq
 from .google_calendar import GoogleCalendarAdapter
 from .handoff import Handoff, route_handoff
 from .i18n import t
-from .language import LANGUAGE_NAMES, resolve_language
-from .langselect import SELECTOR_PROMPT, build_keyboard, parse_callback
+from .language import LANGUAGE_NAMES, resolve_language, search_languages
+from .langselect import (
+    SEARCH_CALLBACK,
+    SELECTOR_PROMPT,
+    build_keyboard,
+    build_matches_keyboard,
+    parse_callback,
+)
 from .links import _norm
 from .notify import build_alert, safe_notify
 from .prompt import build_system_prompt
@@ -243,6 +258,64 @@ class BotService:
     def _mark_selector_shown(self, chat_id: int) -> None:
         self.state.set(self._selector_org_key(), chat_id, {"shown": True})
 
+    # ---------- busca por nome no seletor (22/12/2026) ----------
+
+    def _lang_search_org_key(self) -> str:
+        return f"{self.org.org_id}#lang_search"
+
+    def _lang_search_pending(self, chat_id: int) -> bool:
+        state = self.state.get(self._lang_search_org_key(), chat_id)
+        return bool(state and state.get("pending"))
+
+    def _set_lang_search_pending(self, chat_id: int) -> None:
+        self.state.set(self._lang_search_org_key(), chat_id, {"pending": True})
+
+    def _clear_lang_search_pending(self, chat_id: int) -> None:
+        self.state.clear(self._lang_search_org_key(), chat_id)
+
+    def _lang_search_reply(
+        self, chat_id: int, text: str, language: str
+    ) -> OutgoingMessage:
+        """A mensagem com a pendência de busca ativa É o nome do
+        idioma: 1 match aplica (mesmo caminho do toque no seletor),
+        vários viram teclado só com os matches, 0 avisa + reexibe o
+        seletor. A pendência é limpa em TODOS os desfechos — a busca
+        nunca prende o usuário."""
+        matches = search_languages(text)
+        self._clear_lang_search_pending(chat_id)
+        if len(matches) == 1:
+            log.info("rota=busca-idioma org=%s chat=%s (1 match: %s)",
+                     self.org.org_id, chat_id, matches[0])
+            return self._language_applied_reply(chat_id, matches[0])
+        if matches:
+            log.info("rota=busca-idioma org=%s chat=%s (%d matches)",
+                     self.org.org_id, chat_id, len(matches))
+            return OutgoingMessage(
+                t("lang_search_choose", language),
+                reply_markup=build_matches_keyboard(matches),
+            )
+        log.info("rota=busca-idioma org=%s chat=%s (sem match)", self.org.org_id, chat_id)
+        self._mark_selector_shown(chat_id)
+        return OutgoingMessage(
+            t("lang_search_not_found", language),
+            reply_markup=build_keyboard(0),
+        )
+
+    def _language_applied_reply(
+        self, chat_id: int, code: str, callback_answer=None
+    ) -> OutgoingMessage:
+        """Aplica o idioma escolhido (toque no seletor OU busca por
+        nome): salva a preferência e segue o atendimento nele."""
+        self._save_language(chat_id, code)
+        chosen = t("lang_chosen", code, name=LANGUAGE_NAMES[code])
+        welcome = t(_start_key(self.org.org_id), code)
+        return OutgoingMessage(
+            f"{chosen}\n\n{welcome}",
+            reply_markup=start_keyboard(self.org, code),
+            html_text=welcome_html(self.org.org_id, chosen, welcome),
+            callback_answer=callback_answer,
+        )
+
     def _resolve_language(self, chat_id: int, text: str, language_code: str | None) -> str:
         return resolve_language(text, language_code, self.saved_language(chat_id))
 
@@ -275,6 +348,10 @@ class BotService:
     ) -> OutgoingMessage:
         """Decide a resposta completa (texto + teclado/efeitos, se houver)."""
         text = (text or "").strip()
+        if text.startswith("/"):
+            # Comando (/start, /idioma, /help...) cancela a busca de
+            # idioma pendente: a próxima mensagem volta a ser conversa.
+            self._clear_lang_search_pending(chat_id)
         saved = self.saved_language(chat_id)
         language = resolve_language(text, language_code, saved)
         # Seletor 1x (regra do Jonathan, 22/12/2026): a primeira vez
@@ -314,6 +391,17 @@ class BotService:
             )
         if not text:
             return OutgoingMessage(t("empty_text", language))
+
+        # Busca de idioma pendente (botão 🔎 do seletor): a mensagem é
+        # o nome do idioma e é tratada ANTES do pipeline normal —
+        # EXCETO dentro do fluxo de reserva, onde a busca NÃO pode
+        # sequestrar a resposta da etapa.
+        in_booking_flow = (
+            self.booking is not None
+            and self.booking.in_flow(self.org.org_id, chat_id)
+        )
+        if not in_booking_flow and self._lang_search_pending(chat_id):
+            return self._lang_search_reply(chat_id, text, language)
 
         # Fluxo de reserva em andamento — modo HÍBRIDO (19/12/2026):
         # segurança interrompe como antes; resposta plausível da etapa é
@@ -522,6 +610,10 @@ class BotService:
     ) -> OutgoingMessage | None:
         """Callback dos botões inline: fluxo de reserva (bk:), menu de
         contingência (menu:) e seletor de idioma (lang:)."""
+        if (data or "") != SEARCH_CALLBACK:
+            # Qualquer callback cancela a busca de idioma pendente —
+            # menos o próprio botão de busca, que a CRIA.
+            self._clear_lang_search_pending(chat_id)
         if (data or "").startswith("menu:"):
             return self._menu_reply(chat_id, data, callback_query_id, language_code)
         if (data or "").startswith("bk:"):
@@ -541,6 +633,15 @@ class BotService:
         # Qualquer toque no seletor conta como "já viu" (regra 22/12/2026).
         self._mark_selector_shown(chat_id)
         kind, value = parsed
+        if kind == "search":
+            # Botão 🔎: grava a pendência e pede o nome do idioma no
+            # idioma resolvido atual do usuário, com exemplos.
+            self._set_lang_search_pending(chat_id)
+            language = self._resolve_language(chat_id, "", language_code)
+            answer = (callback_query_id, None) if callback_query_id else None
+            return OutgoingMessage(
+                t("lang_search_ask", language), callback_answer=answer
+            )
         if kind == "page":
             markup = build_keyboard(int(value))
             answer = (callback_query_id, None) if callback_query_id else None
@@ -549,13 +650,9 @@ class BotService:
             return OutgoingMessage(SELECTOR_PROMPT, reply_markup=markup, callback_answer=answer)
         # kind == "set": salva a preferência e segue o atendimento no idioma.
         code = value if value in LANGUAGE_NAMES else "pt-BR"
-        self._save_language(chat_id, code)
         chosen = t("lang_chosen", code, name=LANGUAGE_NAMES[code])
-        welcome = t(_start_key(self.org.org_id), code)
-        return OutgoingMessage(
-            f"{chosen}\n\n{welcome}",
-            reply_markup=start_keyboard(self.org, code),
-            html_text=welcome_html(self.org.org_id, chosen, welcome),
+        return self._language_applied_reply(
+            chat_id, code,
             callback_answer=(callback_query_id, chosen) if callback_query_id else None,
         )
 

@@ -33,6 +33,7 @@ ko, bn, ur, it, vi, tr, pa, ta, fa, sw, mr, te, ha, pl, nl.
 from __future__ import annotations
 
 import re
+import unicodedata
 
 # Os 30 idiomas do plugin (GET /capacidades, plugin 0.5.40, 18/12/2026).
 LANGUAGE_CODES: tuple[str, ...] = (
@@ -84,6 +85,110 @@ LANGUAGE_FLAGS: dict[str, str] = {
     "tr": "🇹🇷", "pa": "🇮🇳", "ta": "🇮🇳", "fa": "🇮🇷", "sw": "🇰🇪",
     "mr": "🇮🇳", "te": "🇮🇳", "ha": "🇳🇬", "pl": "🇵🇱", "nl": "🇳🇱",
 }
+
+# ---------------------------------------------------------------------------
+# Busca de idioma por nome (seletor com busca, 22/12/2026)
+# ---------------------------------------------------------------------------
+# O usuário digita o nome do idioma ("Polski", "Türkçe", "한국어",
+# "turco", "mandarin"...) e o bot reconhece. Índice por código: nome
+# nativo (LANGUAGE_NAMES), nome em inglês, nome em português, o
+# próprio código ("pt", "en", "zh-cn") e apelidos comuns. Casamento
+# com normalização (minúsculas, sem acentos/marcas combinantes):
+# exato > começa com > contém; desempate pela ordem de LANGUAGE_CODES.
+
+# Nome em inglês de cada idioma.
+LANGUAGE_NAMES_EN: dict[str, str] = {
+    "pt-BR": "Portuguese", "en": "English", "es": "Spanish",
+    "fil": "Filipino", "th": "Thai", "de": "German", "fr": "French",
+    "hi": "Hindi", "zh-CN": "Chinese", "ar": "Arabic", "ms": "Malay",
+    "zu": "Zulu", "ru": "Russian", "ja": "Japanese", "id": "Indonesian",
+    "ko": "Korean", "bn": "Bengali", "ur": "Urdu", "it": "Italian",
+    "vi": "Vietnamese", "tr": "Turkish", "pa": "Punjabi", "ta": "Tamil",
+    "fa": "Persian", "sw": "Swahili", "mr": "Marathi", "te": "Telugu",
+    "ha": "Hausa", "pl": "Polish", "nl": "Dutch",
+}
+
+# Nome em português de cada idioma.
+LANGUAGE_NAMES_PT: dict[str, str] = {
+    "pt-BR": "português", "en": "inglês", "es": "espanhol",
+    "fil": "filipino", "th": "tailandês", "de": "alemão", "fr": "francês",
+    "hi": "hindi", "zh-CN": "chinês", "ar": "árabe", "ms": "malaio",
+    "zu": "zulu", "ru": "russo", "ja": "japonês", "id": "indonésio",
+    "ko": "coreano", "bn": "bengali", "ur": "urdu", "it": "italiano",
+    "vi": "vietnamita", "tr": "turco", "pa": "punjabi", "ta": "tâmil",
+    "fa": "persa", "sw": "suaíli", "mr": "marati", "te": "télugo",
+    "ha": "hauçá", "pl": "polonês", "nl": "holandês",
+}
+
+# Apelidos e grafias alternativas que o usuário realmente digita.
+LANGUAGE_SEARCH_ALIASES: dict[str, tuple[str, ...]] = {
+    "pt-BR": ("português brasileiro", "brazilian portuguese", "brasileiro"),
+    "es": ("castelhano", "castilian", "español"),
+    "fil": ("tagalog", "tagalo"),
+    "zh-CN": ("mandarin", "mandarim", "mandarin chinese", "chinês simplificado"),
+    "fa": ("farsi",),
+    "ko": ("hangul",),
+    "pa": ("panjabi",),
+    "bn": ("bangla",),
+    "nl": ("neerlandês",),
+    "ja": ("nihongo",),
+}
+
+
+def _normalize_search(text: str) -> str:
+    """Minúsculas, sem acentos nem marcas combinantes, só alfanumérico
+    separado por espaços. Aplicada IGUAL na consulta e nos termos do
+    índice — escritas com marcas próprias (devanágari, tâmil, hangul)
+    casam porque os dois lados passam pela mesma normalização."""
+    decomposed = unicodedata.normalize("NFD", (text or "").lower())
+    stripped = "".join(
+        ch for ch in decomposed if unicodedata.category(ch) not in ("Mn", "Me")
+    )
+    return " ".join(
+        "".join(ch if ch.isalnum() else " " for ch in stripped).split()
+    )
+
+
+def _search_terms(code: str) -> tuple[str, ...]:
+    terms = [
+        LANGUAGE_NAMES[code],
+        LANGUAGE_NAMES_EN[code],
+        LANGUAGE_NAMES_PT[code],
+        code,
+        code.split("-")[0],
+        *LANGUAGE_SEARCH_ALIASES.get(code, ()),
+    ]
+    return tuple(dict.fromkeys(_normalize_search(t) for t in terms if t))
+
+
+_SEARCH_INDEX: dict[str, tuple[str, ...]] = {
+    code: _search_terms(code) for code in LANGUAGE_CODES
+}
+
+
+def search_languages(query: str) -> list[str]:
+    """Códigos que casam com o nome digitado, do casamento mais forte
+    pro mais fraco (exato > começa com > contém; contém só com
+    consulta de 3+ letras, pra "en"/"pt" não pescarem substrings).
+    Lista vazia = nada encontrado."""
+    q = _normalize_search(query)
+    if not q:
+        return []
+    scored: list[tuple[int, int, str]] = []
+    for position, code in enumerate(LANGUAGE_CODES):
+        best = 0
+        for term in _SEARCH_INDEX[code]:
+            if term == q:
+                best = max(best, 3)
+            elif term.startswith(q):
+                best = max(best, 2)
+            elif len(q) >= 3 and (q in term or (len(term) >= 3 and term in q)):
+                best = max(best, 1)
+        if best:
+            scored.append((-best, position, code))
+    scored.sort()
+    return [code for _, _, code in scored]
+
 
 # ---------------------------------------------------------------------------
 # Normalização do language_code do Telegram
