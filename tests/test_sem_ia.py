@@ -263,15 +263,21 @@ def run_saudacoes_sem_ia() -> list[dict]:
                 "veredito": "CERTA" if ok else "ERRADA",
                 **({} if ok else {"motivo": f"resposta={out.text[:90]!r}"}),
             })
-            # Conversa livre no mesmo idioma: fallback localizado +
-            # menu de contingência — ou o SELETOR, quando é a primeira
-            # mensagem do usuário naquele idioma ≠ pt-BR (regra 22/12).
+            # Conversa livre: fallback + menu de contingência — ou o
+            # SELETOR, quando é a primeira mensagem do usuário em
+            # idioma ≠ pt-BR (regra 22/12).
+            # Ajuste 22/12/2026 (a fala manda): a frase simulada é
+            # pt-BR CONFIANTE, então resolve pt-BR qualquer que seja o
+            # language_code do app — o esperado é o fallback em pt-BR
+            # com o menu. A varredura do fallback localizado nos 30
+            # idiomas segue na suíte de idiomas e no
+            # FallbackInvisivelTest (test_contingencia).
             chat_seq += 1
             out = svc.reply_full(
                 chat_seq, "me indica um filme bom pra hoje", language_code=tg_code
             )
-            ok = out.text == _fallback_esperado(org_id, lang) and _menu_ou_seletor(
-                org_id, out, lang
+            ok = out.text == _fallback_esperado(org_id, "pt-BR") and _menu_ou_seletor(
+                org_id, out, "pt-BR"
             )
             results.append({
                 "bateria": "saudacoes", "id": f"contingencia_{lang}_{org_id}",

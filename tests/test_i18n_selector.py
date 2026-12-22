@@ -193,8 +193,13 @@ class SelectorFlowTest(unittest.TestCase):
         self.assertIsNone(self.lh.state.get("los_hombres", 42))
 
     def test_salvo_vence_language_code(self):
+        # Ajuste 22/12/2026 (a fala manda): "How much is the VIP?" é
+        # inglês CONFIANTE e agora vence até o salvo (cenário (d) de
+        # test_resolucao_fala). Pra isolar salvo × language_code, o
+        # texto aqui é propositalmente NÃO confiante ("preço" sozinho
+        # não decide idioma) — e dispara a mesma FAQ de preço.
         self.jtm.handle_callback(7, "lang:set:de")
-        r = self.jtm.reply(7, "How much is the VIP?", language_code="en")
+        r = self.jtm.reply(7, "preço do vip", language_code="en")
         self.assertEqual(r, i18n.t("faq_preco_jtm", "de",
                                    plans="Monthly $29.90 · Quarterly $53.99 · Semiannual $107.99",
                                    alt="Mensal R$ 59,90 · Trimestral R$ 89,98 · Semestral R$ 149,99",
@@ -206,7 +211,12 @@ class LocalizedDeterministicTest(unittest.TestCase):
         self.lh, self.jtm, self.ai = make_services()
 
     def test_handoff_jtm_em_frances_via_language_code(self):
-        r = self.jtm.reply(9, "I want to subscribe to the VIP", language_code="fr")
+        # Ajuste 22/12/2026 (a fala manda): "I want to subscribe to
+        # the VIP" é inglês confiante e agora responderia em inglês.
+        # O texto aqui é francês CURTO sem evidência bastante ("veux"
+        # sozinho não é confiante) — quem decide é o language_code,
+        # que é o que este teste mede.
+        r = self.jtm.reply(9, "je veux le VIP", language_code="fr")
         expected = i18n.t(
             "handoff_generic", "fr",
             target="bot de vendas @Jontattomasso_bot — https://t.me/Jontattomasso_bot",

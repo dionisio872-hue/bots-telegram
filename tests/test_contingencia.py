@@ -280,10 +280,16 @@ class FallbackInvisivelTest(unittest.TestCase):
             # mesmo chat, a 1ª mensagem em outro idioma salvaria a
             # preferência provisória (regra nova) e as seguintes
             # seguiriam nela, o que não é o que esta varredura mede.
+            # Ajuste 22/12/2026 (a fala manda): a frase antiga ("me
+            # indica um filme bom pra hoje") é pt-BR CONFIANTE e agora
+            # resolve pt-BR qualquer que seja o language_code. Pra
+            # varrer o template de fallback de cada idioma, a
+            # preferência é fixada pelo seletor e o texto é neutro
+            # (gibberish não é confiante em idioma nenhum).
             for i, lang in enumerate(TEXTS):
-                out = svc.reply_full(
-                    500 + i, "me indica um filme bom pra hoje", language_code=lang
-                )
+                chat = 500 + i
+                svc.handle_callback(chat, f"lang:set:{lang}", "cq", 1)
+                out = svc.reply_full(chat, "asdf qwer", language_code=lang)
                 self.assertEqual(out.text, t(key, lang), f"{org_id}/{lang}")
                 low = out.text.lower()
                 for proibido in self.PROIBIDOS:
