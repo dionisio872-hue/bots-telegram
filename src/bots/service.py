@@ -27,19 +27,25 @@ a resposta no idioma resolvido COM o teclado do seletor junto —
 uma única vez por usuário (flag "<org>#selector" no state). Sem
 preferência salva, o idioma resolvido vira provisória (salva); o
 toque no seletor sobrescreve. Com salvo diferente, o seletor
-acompanha a resposta mas o salvo NÃO é tocado.
+acompanha a resposta mas o salvo NÃO é tocado. Exceção
+anti-envenenamento (mega-bateria, BUG 3): detecção por texto com
+margem ≤1 sobre o 2º colocado NÃO fixa a provisória — responde no
+vencedor + seletor, sem salvar.
 
 Busca por nome no seletor (22/12/2026): o botão "🔎 Buscar idioma"
 (callback lang:search) grava pendência ("<org>#lang_search") e pede
 o nome digitado; a PRÓXIMA mensagem de texto é tratada como busca
-ANTES do pipeline normal — 1 match aplica o idioma (mesmo caminho
-do toque), vários mostram teclado só com os matches, 0 avisa e
-reexibe o seletor. Comando ou qualquer callback limpa a pendência,
-e dentro do fluxo de reserva a busca NÃO sequestra a mensagem. Sem
-pendência, nome de idioma digitado é conversa normal. Sem match
-exato, a busca tolera erro de digitação (fuzzy Damerau-Levenshtein
-em language.py): 1 candidato a distância 1 aplica direto; vários ou
-distância 2 viram "você quis dizer…?" com teclado de candidatos.
+ANTES do pipeline normal — match EXATO único aplica o idioma (mesmo
+caminho do toque), vários mostram teclado só com os matches, 0
+avisa e reexibe o seletor. Comando ou qualquer callback limpa a
+pendência, e dentro do fluxo de reserva a busca NÃO sequestra a
+mensagem. Sem pendência, nome de idioma digitado é conversa normal.
+Sem match exato, a busca tolera erro de digitação (fuzzy
+Damerau-Levenshtein em language.py): 1 candidato a distância ≤1
+aplica direto; vários ou distância 2 viram "você quis dizer…?" com
+teclado de candidatos. Match único FRACO (prefixo/contém) NUNCA
+aplica direto (mega-bateria, BUG 1: "Thi"→marati, "Tail"→tailandês
+em silêncio) — vira candidato ou é resgatado pelo fuzzy.
 """
 from __future__ import annotations
 
@@ -78,9 +84,10 @@ from .handoff import Handoff, route_handoff
 from .i18n import t
 from .language import (
     LANGUAGE_NAMES,
+    detect_language_margin,
     resolve_language,
-    search_languages,
     search_languages_fuzzy,
+    search_languages_scored,
 )
 from .langselect import (
     SEARCH_CALLBACK,
@@ -292,35 +299,73 @@ class BotService:
 
         Sem match exato, entra a tolerância a erro de digitação
         (22/12/2026, caso "Wnglish" do Jonathan): fuzzy por distância
-        de Damerau-Levenshtein. UM candidato a distância 1 é erro
+        de Damerau-Levenshtein. UM candidato a distância ≤1 é erro
         óbvio de uma tecla → aplica direto; vários candidatos OU
         distância 2 → "você quis dizer…?" com os candidatos em
-        teclado (o toque resolve) + botão de buscar de novo."""
-        matches = search_languages(text)
+        teclado (o toque resolve) + botão de buscar de novo.
+
+        Correção 22/12/2026 (mega-bateria, BUG 1 — o mais sério):
+        match ÚNICO por PREFIXO/CONTÉM aplicava o idioma ERRADO em
+        silêncio — "Thi" casava por contém dentro de "marathi" (mr)
+        e "Tail" por prefixo de "tailandes" (th). Aplicação direta
+        agora SÓ com: casamento EXATO (força 3 em
+        search_languages_scored) ou fuzzy de distância ≤1 com
+        vencedor único/claro. Match fraco (prefixo/contém) vira
+        candidato no teclado — e o fuzzy pode RESGATAR a consulta:
+        é ele que faz "Thi"→th e "Tail"→ta (o idioma certo) em vez
+        do desvio silencioso."""
+        scored = search_languages_scored(text)
         self._clear_lang_search_pending(chat_id)
-        if len(matches) == 1:
-            log.info("rota=busca-idioma org=%s chat=%s (1 match: %s)",
-                     self.org.org_id, chat_id, matches[0])
-            return self._language_applied_reply(chat_id, matches[0])
-        if matches:
-            log.info("rota=busca-idioma org=%s chat=%s (%d matches)",
-                     self.org.org_id, chat_id, len(matches))
+        exact = [code for code, strength in scored if strength == 3]
+        if len(exact) == 1:
+            log.info("rota=busca-idioma org=%s chat=%s (1 match exato: %s)",
+                     self.org.org_id, chat_id, exact[0])
+            return self._language_applied_reply(chat_id, exact[0])
+        if len(exact) > 1:
+            log.info("rota=busca-idioma org=%s chat=%s (%d matches exatos)",
+                     self.org.org_id, chat_id, len(exact))
             return OutgoingMessage(
                 t("lang_search_choose", language),
-                reply_markup=build_matches_keyboard(matches),
+                reply_markup=build_matches_keyboard(exact),
             )
         fuzzy = search_languages_fuzzy(text)
-        if len(fuzzy) == 1 and fuzzy[0][1] == 1:
-            log.info("rota=busca-idioma org=%s chat=%s (fuzzy d=1: %s)",
-                     self.org.org_id, chat_id, fuzzy[0][0])
+        if len(fuzzy) == 1 and fuzzy[0][1] <= 1:
+            # Vencedor fuzzy ÚNICO a distância ≤1: erro óbvio de uma
+            # tecla — aplica. É o resgate de "Thi"→th e "Tail"→ta:
+            # o match fraco dizia mr/th, o fuzzy diz o idioma certo.
+            log.info("rota=busca-idioma org=%s chat=%s (fuzzy d=%d: %s)",
+                     self.org.org_id, chat_id, fuzzy[0][1], fuzzy[0][0])
             return self._language_applied_reply(chat_id, fuzzy[0][0])
+        weak = [code for code, _strength in scored]
+        fuzzy_codes = [code for code, _dist in fuzzy]
+        if len(weak) > 1 and not any(c not in weak for c in fuzzy_codes):
+            # Vários matches fracos e o fuzzy não traz idioma NOVO:
+            # é o caso "bahasa" (ms × id) — teclado de escolha com
+            # os matches, como sempre foi.
+            log.info("rota=busca-idioma org=%s chat=%s (%d matches fracos)",
+                     self.org.org_id, chat_id, len(weak))
+            return OutgoingMessage(
+                t("lang_search_choose", language),
+                reply_markup=build_matches_keyboard(weak),
+            )
         if fuzzy:
-            codes = [code for code, _dist in fuzzy]
+            # Fuzzy com vários candidatos (ou distância 2): "você
+            # quis dizer…?" — em "Hasa", o fuzzy coloca o hauçá
+            # (distância 1 de "hausa") NA FRENTE dos fracos ms/id.
             log.info("rota=busca-idioma org=%s chat=%s (fuzzy: %s)",
-                     self.org.org_id, chat_id, codes)
+                     self.org.org_id, chat_id, fuzzy_codes)
             return OutgoingMessage(
                 t("lang_search_did_you_mean", language),
-                reply_markup=build_matches_keyboard(codes, with_search=True),
+                reply_markup=build_matches_keyboard(fuzzy_codes, with_search=True),
+            )
+        if weak:
+            # Só match fraco (prefixo/contém) e fuzzy vazio: NADA é
+            # aplicado — os fracos viram candidatos pra confirmação.
+            log.info("rota=busca-idioma org=%s chat=%s (matches fracos: %s)",
+                     self.org.org_id, chat_id, weak)
+            return OutgoingMessage(
+                t("lang_search_did_you_mean", language),
+                reply_markup=build_matches_keyboard(weak, with_search=True),
             )
         log.info("rota=busca-idioma org=%s chat=%s (sem match)", self.org.org_id, chat_id)
         self._mark_selector_shown(chat_id)
@@ -481,7 +526,22 @@ class BotService:
             # o seletor NÃO é anexado (não rouba os botões da etapa) e
             # a flag fica pendente pra próxima mensagem fora do fluxo.
             if saved is None:
-                self._save_language(chat_id, language)
+                # Anti-envenenamento (mega-bateria 22/12/2026, BUG 3):
+                # detecção por TEXTO com margem fina (≤1 marcador
+                # sobre o 2º colocado — o empate técnico ms × id) NÃO
+                # fixa a provisória: a resposta sai no vencedor e o
+                # seletor acompanha, mas a próxima mensagem ainda
+                # pode corrigir o rumo. Margem None = idioma veio do
+                # language_code (sem detecção de texto) → salva como
+                # sempre; escrita decisiva vale margem 99 → salva.
+                margin = detect_language_margin(text)
+                if margin is None or margin > 1:
+                    self._save_language(chat_id, language)
+                else:
+                    log.info(
+                        "rota=seletor-1x org=%s chat=%s (provisório NÃO fixado: margem %d)",
+                        self.org.org_id, chat_id, margin,
+                    )
             self._mark_selector_shown(chat_id)
             log.info(
                 "rota=seletor-1x org=%s chat=%s (provisório: %s)",

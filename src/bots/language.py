@@ -178,11 +178,18 @@ _SEARCH_INDEX: dict[str, tuple[str, ...]] = {
 }
 
 
-def search_languages(query: str) -> list[str]:
-    """Códigos que casam com o nome digitado, do casamento mais forte
-    pro mais fraco (exato > começa com > contém; contém só com
-    consulta de 3+ letras, pra "en"/"pt" não pescarem substrings).
-    Lista vazia = nada encontrado."""
+def search_languages_scored(query: str) -> list[tuple[str, int]]:
+    """Códigos que casam com o nome digitado, COM a força do
+    casamento: [(código, força)] — 3 = termo inteiro/código exato,
+    2 = prefixo de um termo, 1 = contém (substring). Ordenado da
+    força maior pra menor, desempate pela ordem de LANGUAGE_CODES.
+
+    A força importa (mega-bateria 22/12/2026, BUG 1): match ÚNICO
+    fraco aplicava o idioma ERRADO em silêncio — "Thi" casava por
+    CONTÉM dentro de "marathi" (mr) e "Tail" por PREFIXO de
+    "tailandes" (th), e o fluxo aplicava direto. Quem chama decide
+    pela força: direto só com exato (3); prefixo/contém (2/1) viram
+    candidatos pra confirmação, salvo resgate do fuzzy."""
     q = _normalize_search(query)
     if not q:
         return []
@@ -199,7 +206,15 @@ def search_languages(query: str) -> list[str]:
         if best:
             scored.append((-best, position, code))
     scored.sort()
-    return [code for _, _, code in scored]
+    return [(code, -neg) for neg, _pos, code in scored]
+
+
+def search_languages(query: str) -> list[str]:
+    """Códigos que casam com o nome digitado, do casamento mais forte
+    pro mais fraco (exato > começa com > contém; contém só com
+    consulta de 3+ letras, pra "en"/"pt" não pescarem substrings).
+    Lista vazia = nada encontrado."""
+    return [code for code, _strength in search_languages_scored(query)]
 
 
 # ---------------------------------------------------------------------------
@@ -249,11 +264,19 @@ def _dl_distance(a: str, b: str, limit: int) -> int:
 
 
 def _fuzzy_terms(code: str) -> tuple[str, ...]:
-    """Termos do índice + palavras individuais deles (≥2 letras)."""
+    """Termos do índice + palavras individuais deles (≥3 letras).
+
+    Correção 22/12/2026 (mega-bateria, BUG 1): os CÓDIGOS de 2
+    letras ("hi", "ko", "pl"...) saíram do índice fuzzy — uma
+    consulta de 3 letras fica a distância 1 de vários códigos e o
+    ruído empatava o vencedor claro ("Thi" empatava th × hi pelo
+    código "hi"; o tailandês é via "thai", distância 1, único).
+    Código é pra casamento EXATO (search_languages), não pra fuzzy."""
     terms: list[str] = []
     for term in _SEARCH_INDEX[code]:
-        terms.append(term)
-        terms.extend(w for w in term.split() if len(w) >= 2)
+        if len(term) >= 3:
+            terms.append(term)
+        terms.extend(w for w in term.split() if len(w) >= 3)
     return tuple(dict.fromkeys(terms))
 
 
@@ -533,23 +556,55 @@ _STOPWORDS: dict[str, tuple[str, ...]] = {
     "es": ("gracias", "quiero", "cuánto", "cuanto", "cuesta", "precio", "horario", "reservar",
            "masaje", "dónde", "donde", "usted", "hola", "tiene", "qué", "grupo"),
     "fr": ("merci", "veux", "combien", "prix", "horaire", "réserver", "reserver",
-           "massage", "où", "vous", "bonjour", "avez", "quel", "contenu"),
+           "massage", "où", "vous", "bonjour", "avez", "quel", "contenu",
+           # Correção 22/12/2026 (BUG 6): "coûte" faltava — "Combien
+           # coûte le VIP?" pontuava 1 marcador só e não detectava.
+           "coûte", "coute"),
     "it": ("grazie", "voglio", "quanto", "costa", "prezzo", "orario", "orari", "prenotare",
            "massaggio", "dove", "ciao", "avete", "vorrei", "quali", "sono", "vostri",
-           "apertura", "contenuti", "gruppo", "abbonarmi", "pago", "cos"),
+           "apertura", "contenuti", "gruppo", "abbonarmi", "pago", "cos",
+           # Correção 22/12/2026 (BUG 6): "il" (artigo italiano) —
+           # "Quanto costa il VIP?" parava em 2 × 1 pro pt ("quanto"
+           # é marcador dos dois) e a folga exigida não fechava.
+           "il"),
+    # Correção 22/12/2026 (mega-bateria, BUG 2): o alemão NÃO detectava
+    # nas frases mais comuns de cliente — "Guten Tag, haben Sie
+    # samstags geöffnet?", "Hallo, was kostet eine
+    # Entspannungsmassage?", "Gibt es jede Woche neue Videos?" —
+    # porque faltavam as stopwords básicas (was, kostet, sie, gibt,
+    # es, ist, der, die, das, ein, eine, und, sind, geöffnet...) e o
+    # placar ficava em 1 marcador, abaixo do limiar. "was" também
+    # existe em nl, mas nl NÃO tem "was" na lista dele (tem "wat"):
+    # o desempate é pelo CONJUNTO (kostet/sie/geöffnet são só de).
     "de": ("danke", "möchte", "moechte", "wie", "viel", "preis", "termin", "buchen",
-           "massage", "wo", "hallo", "haben", "ich", "welche", "inhalte", "gruppe"),
+           "massage", "wo", "hallo", "haben", "ich", "welche", "inhalte", "gruppe",
+           "was", "kostet", "sie", "gibt", "es", "ist", "der", "die", "das",
+           "ein", "eine", "und", "sind", "für", "auch", "bitte", "guten", "tag",
+           "jede", "jeden", "woche", "neue", "samstags", "geöffnet", "geoffnet",
+           "offen"),
     "pt-BR": ("obrigado", "obrigada", "quero", "quanto", "custa", "preço", "preco", "horário", "horario",
               "agendar", "reservar", "massagem", "você", "voce", "onde", "fica", "para", "com",
               "vocês", "funcionamento", "posso", "pra", "pro", "sinal", "não", "nao", "está",
               "estou", "também", "fazer", "preciso", "consigo", "me", "passa"),
     "fil": ("kumusta", "ano", "ang", "ng", "magkano", "gusto", "kong", "paano", "ako",
             "ninyo", "anong", "nasa", "oras", "operasyon", "masahe", "magbabayad", "grupo"),
+    # Correção 22/12/2026 (mega-bateria, BUG 3): indonésio era lido
+    # como MALAIO ("Halo! Apakah ada video baru tiap minggu?" →
+    # ms 2 × id 0) e o provisório errado envenenava a conversa.
+    # ms ganha reforços que são malaio de verdade (selamat petang,
+    # baharu = "novo" na grafia malaia, setiap, urut); id ganha os
+    # marcadores coloquiais indonésios (tiap — o "setiap" coloquial,
+    # banget, nggak, kok, sih, dong, deh, biaya) e os compartilhados
+    # que faltavam (apakah, ada, halo — usados nos dois idiomas, mas
+    # sem eles o id nem pontuava nas próprias frases).
     "ms": ("apakah", "berapakah", "urutan", "menempah", "kandungan", "kumpulan", "melanggan",
            "waktu", "operasi", "anda", "saya", "ingin", "apa", "itu", "bagaimana", "cara",
-           "membayar", "harga", "dalam", "halo"),
+           "membayar", "harga", "dalam", "halo",
+           "selamat", "baharu", "setiap", "urut"),
     "id": ("berapa", "pijat", "operasionalnya", "memesan", "konten", "saja", "yang", "grup",
-           "berlangganan", "membayarnya", "jam", "saya", "ingin", "apa", "itu", "bagaimana", "cara"),
+           "berlangganan", "membayarnya", "jam", "saya", "ingin", "apa", "itu", "bagaimana", "cara",
+           "apakah", "ada", "halo", "tiap", "biaya",
+           "banget", "nggak", "enggak", "kok", "sih", "dong", "deh"),
     "zu": ("sawubona", "yiziphi", "izikhathi", "zokuvula", "kwakho", "kubiza", "malini",
            "ukubhucunga", "ngifuna", "ukubhukha", "iyini", "yikuphi", "okuqukethwe",
            "okukhona", "eqenjini", "ukubhalisela", "ngikhokha", "kanjani"),
@@ -574,6 +629,33 @@ _STOPWORDS: dict[str, tuple[str, ...]] = {
 }
 
 
+def _latin_scores(words: list[str]) -> dict[str, int]:
+    """Placar de stopwords dos idiomas latinos sobre os tokens.
+
+    Correção 22/12/2026 (mega-bateria, BUG 2): alemão compõe
+    palavras — "massage" dentro de "Entspannungsmassage" (e
+    "inhalte" dentro de "Videoinhalte") NÃO casava por palavra
+    inteira. Agora, um token que TERMINA num marcador longo (≥5
+    letras) do idioma conta 1 ponto — MAS só quando o idioma já tem
+    pelo menos 1 marcador EXATO no texto (o composto confirma um
+    idioma já indicado; sozinho, não indica nada)."""
+    scores = {
+        lang: sum(1 for w in words if w in stops)
+        for lang, stops in _STOPWORDS.items()
+    }
+    for lang, stops in _STOPWORDS.items():
+        if scores[lang] < 1:
+            continue
+        long_stops = tuple(s for s in stops if len(s) >= 5)
+        scores[lang] += sum(
+            1
+            for w in words
+            if w not in stops
+            and any(len(w) > len(s) + 2 and w.endswith(s) for s in long_stops)
+        )
+    return scores
+
+
 def detect_language(text: str, default: str = "pt-BR") -> str:
     """Retorna o código (um dos 30) do idioma provável do texto."""
     if not text or not text.strip():
@@ -584,7 +666,7 @@ def detect_language(text: str, default: str = "pt-BR") -> str:
     words = re.findall(r"[^\W\d_]+", text.lower())
     if not words:
         return default
-    scores = {lang: sum(1 for w in words if w in stops) for lang, stops in _STOPWORDS.items()}
+    scores = _latin_scores(words)
     # Empate: pt-BR vence — é o idioma da casa; palavras curtas e
     # compartilhadas ("pago", "quanto", "reservar") não podem virar a
     # conversa de um brasileiro para it/es por ordem de dicionário.
@@ -626,7 +708,7 @@ def detect_language_confident(text: str) -> str | None:
     words = re.findall(r"[^\W\d_]+", text.lower())
     if not words:
         return None
-    scores = {lang: sum(1 for w in words if w in stops) for lang, stops in _STOPWORDS.items()}
+    scores = _latin_scores(words)
     best = max(scores, key=lambda k: (scores[k], k == "pt-BR"))
     top = scores[best]
     if top < 2:
@@ -639,3 +721,30 @@ def detect_language_confident(text: str) -> str | None:
     if pt and top < max(3, pt + 2):
         return None  # frase mista com pt: outro idioma só vence com folga
     return best
+
+
+def detect_language_margin(text: str) -> int | None:
+    """Margem do idioma CONFIANTE sobre o 2º colocado; None quando
+    não há detecção confiante.
+
+    Escrita decisiva (kana, hangul, cirílico...) vale margem grande
+    (99): a escrita não é palpite. No alfabeto latino, é a diferença
+    de placar entre o vencedor e o melhor dos outros.
+
+    Uso (mega-bateria 22/12/2026, BUG 3): o service só fixa o idioma
+    PROVISÓRIO de uma detecção por texto quando a margem é > 1 —
+    vitória apertada (ex.: ms × id por 1 marcador) responde no
+    vencedor e mostra o seletor, mas NÃO fixa: a próxima mensagem
+    do usuário ainda pode corrigir o rumo."""
+    confident = detect_language_confident(text)
+    if confident is None:
+        return None
+    if _detect_by_script(text) is not None:
+        return 99
+    words = re.findall(r"[^\W\d_]+", text.lower())
+    scores = _latin_scores(words)
+    top = scores[confident]
+    second = max(
+        (s for lang, s in scores.items() if lang != confident), default=0
+    )
+    return top - second

@@ -70,6 +70,18 @@ _LH_RECLAMACAO = (
     r"\batrasaram\b", r"\batrasou\b", r"\bdemorou\b", r"\bdemoraram\b",
     r"esperando\s+h[áa]\b",
     r"quero\s+meu\s+dinheiro\s+de\s+volta", r"dinheiro\s+de\s+volta",
+    # Correção 22/12/2026 (mega-bateria, BUG 4): o pedido de falar
+    # com o DONO/responsável e a indignação ("isso aqui é um
+    # absurdo", "que vergonha") não casavam NENHUM gatilho — cliente
+    # irritado recebia o menu genérico, sem handoff e sem alerta
+    # (mesmo formato do caso Marcelo B da triagem). "vergonha" só
+    # entra em construção de reclamação ("que vergonha", "uma
+    # vergonha", "vergonha esse atendimento") — "sem vergonha"
+    # solto pode ser brincadeira do cliente e NÃO escala.
+    r"falar\s+com\s+o\s+dono", r"falar\s+com\s+o\s+respons[áa]vel",
+    r"\babsurdo\b",
+    r"que\s+vergonha", r"\buma\s+vergonha\b",
+    r"vergonha\s+(esse|essa|isso|desse|dessa|do\s+atendimento|no\s+atendimento)",
 )
 _LH_NAO_APARECEU = (
     r"profissional\s+n[ãa]o\s+(apareceu|chegou|veio)", r"n[ãa]o\s+tem\s+ningu[ée]m",
@@ -107,6 +119,19 @@ _JTM_SUPPORT = (
     r"v[íi]deos?\s+n\s+(carrega|carregam|abre|abrem)",
     r"os\s+v[íi]deos\s+n[ãa]o",
     r"tela\s+preta",
+)
+# Correção 22/12/2026 (mega-bateria, BUG 4): o JTM não tinha
+# NENHUM gatilho de reclamação — "falar com o dono", "absurdo",
+# "que vergonha" caíam na IA/fallback, sem escalonamento nem
+# alerta. Os mesmos gatilhos da LH entram aqui e viram handoff
+# CRÍTICO pro bot de vendas (contexto de suporte) + alerta interno.
+_JTM_RECLAMACAO = (
+    r"\breclama", r"\binsatisfeit", r"quero\s+reclamar", r"\bp[ée]ssim[oa]\s+atendimento",
+    r"atendimento\s+(foi\s+)?(ruim|p[ée]ssimo|horr[íi]vel)",
+    r"falar\s+com\s+o\s+dono", r"falar\s+com\s+o\s+respons[áa]vel",
+    r"\babsurdo\b",
+    r"que\s+vergonha", r"\buma\s+vergonha\b",
+    r"vergonha\s+(esse|essa|isso|desse|dessa|do\s+atendimento|no\s+atendimento)",
 )
 # Correção 21/12/2026: "quero tatuar" (verbo) NÃO casava — só
 # "tatuagem"/"tattoo" estavam cobertos, e a forma curta caía na IA.
@@ -157,6 +182,14 @@ def route_handoff(org: OrgConfig, text: str) -> Handoff | None:
                 target_label="WhatsApp do estúdio de tatuagem (31) 99126-6270",
                 target_url=org.tattoo_whatsapp,
                 reason="orcamento_tatuagem_so_pelo_whatsapp_do_estudio",
+            )
+        if _has(t, *_JTM_RECLAMACAO):
+            return Handoff(
+                target_label=f"bot de vendas {org.sales_bot}",
+                target_url=f"https://t.me/{org.sales_bot.lstrip('@')}",
+                reason="reclamacao",
+                critical=True,
+                category="reclamacao",
             )
         if _has(t, *_JTM_SUPPORT):
             return Handoff(

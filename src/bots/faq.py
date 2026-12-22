@@ -736,7 +736,27 @@ _ENTRIES: tuple[FaqEntry, ...] = (
          r"how\s+much", r"cu[áa]nto\s+cuesta",
          r"qnto\s+custa", r"qto\s+custa", r"quantu\s+custa", r"qanto\s+custa",
          r"pre[çc]o\s+da\s+assinatura", r"valor\s+do\s+grupo",
-         r"quanto\s+sai\s+(o\s+)?(vip|grupo|plano)\b"),
+         r"quanto\s+sai\s+(o\s+)?(vip|grupo|plano)\b",
+         # Correção 22/12/2026 (BUG 6, achado AO VIVO em produção):
+         # a intenção de preço só era reconhecida em pt/en/es —
+         # "Hallo, wie viel kostet das VIP?" era detectado como
+         # alemão mas caía no handoff genérico de VIP (que dispara
+         # por "\bvip\b" antes de qualquer preço), numa frase mista
+         # alemão/português e SEM os planos. A FAQ é "pre" (antes do
+         # handoff) e o template faq_preco_jtm existe nos 30
+         # idiomas: faltava o GATILHO. Entram os idiomas europeus
+         # principais: de (kostet/wie viel/preis), fr (combien/
+         # prix/coûte), it (quanto costa/prezzo), nl (hoeveel kost/
+         # prijs/kost), pl (ile kosztuje/kosztuje/jaka cena — "cena"
+         # sozinha é palavra portuguesa, só entra na construção
+         # polonesa). Intenção de COMPRA sem preço ("quero assinar",
+         # "ich möchte abonnieren") NÃO casa nada daqui e segue pro
+         # handoff/MadBot, como sempre.
+         r"wie\s+viel\s+kostet", r"\bkostet\b", r"\bpreis\b",
+         r"\bcombien\b", r"\bprix\b", r"co[ûu]te\b",
+         r"quanto\s+costa", r"\bprezzo\b",
+         r"hoeveel\s+kost", r"\bprijs\b", r"\bkost\b",
+         r"ile\s+kosztuje", r"\bkosztuje\b", r"jaka\s+(jest\s+)?cena"),
         _jtm_preco, "faq_preco_planos",
     ),
     FaqEntry(
