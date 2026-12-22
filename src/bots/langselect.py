@@ -62,9 +62,17 @@ def build_keyboard(page: int = 0) -> dict:
     return {"inline_keyboard": rows}
 
 
-def build_matches_keyboard(codes) -> dict:
-    """Teclado só com os idiomas achados na busca por nome."""
-    return {"inline_keyboard": _language_rows(list(codes))}
+def build_matches_keyboard(codes, with_search: bool = False) -> dict:
+    """Teclado só com os idiomas achados na busca por nome.
+
+    `with_search=True` (sugestões do fuzzy "você quis dizer…?")
+    acrescenta a linha 🔎 Buscar idioma no fim: se nenhum candidato
+    for o idioma da pessoa, ela tenta outro nome sem precisar
+    reabrir o seletor."""
+    rows = _language_rows(list(codes))
+    if with_search:
+        rows.append([{"text": _SEARCH_LABEL, "callback_data": SEARCH_CALLBACK}])
+    return {"inline_keyboard": rows}
 
 
 def parse_callback(data: str) -> tuple[str, str] | None:

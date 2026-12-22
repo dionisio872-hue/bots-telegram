@@ -34,6 +34,7 @@ _PT: dict[str, str] = {
     "lang_search_ask": "🔎 Digite o nome do idioma que você quer (ex.: Polski, Türkçe, 한국어, português):",
     "lang_search_choose": "Achei mais de um idioma com esse nome — toque no seu:",
     "lang_search_not_found": "🤔 Não encontrei esse idioma. Confere a lista abaixo ou toque em 🔎 Buscar idioma e tente outro nome:",
+    "lang_search_did_you_mean": "🤔 Você quis dizer um destes idiomas? Toque no seu — ou em 🔎 Buscar idioma pra tentar outro nome:",
     "start_lh": (
         "Olá! Bem-vindo ao Los Hombres. Posso ajudar com técnicas, valores, "
         "unidades (Savassi e Betim) e agendamento. Como posso ajudar?\n\n"
@@ -203,6 +204,7 @@ _EN: dict[str, str] = {
     "lang_search_ask": "🔎 Type the name of the language you want (e.g., Polski, Türkçe, 한국어, English):",
     "lang_search_choose": "I found more than one language with that name — tap yours:",
     "lang_search_not_found": "🤔 I could not find that language. Check the list below or tap 🔎 Language search and try another name:",
+    "lang_search_did_you_mean": "🤔 Did you mean one of these languages? Tap yours — or 🔎 Language search to try another name:",
     "start_lh": (
         "Hello! Welcome to Los Hombres. I can help with techniques, prices, "
         "locations (Savassi and Betim) and booking. How can I help?\n\n"
@@ -371,6 +373,7 @@ _ES: dict[str, str] = {
     "lang_search_ask": "🔎 Escribe el nombre del idioma que quieres (ej.: Polski, Türkçe, 한국어, español):",
     "lang_search_choose": "Encontré más de un idioma con ese nombre: toca el tuyo:",
     "lang_search_not_found": "🤔 No encontré ese idioma. Revisa la lista de abajo o toca 🔎 Buscar idioma y prueba con otro nombre:",
+    "lang_search_did_you_mean": "🤔 ¿Quisiste decir uno de estos idiomas? Toca el tuyo — o 🔎 Buscar idioma para probar otro nombre:",
     "start_lh": (
         "¡Hola! Bienvenido a Los Hombres. Puedo ayudarte con técnicas, precios, "
         "sucursales (Savassi y Betim) y reservas. ¿Cómo puedo ayudarte?\n\n"
@@ -539,6 +542,7 @@ _FR: dict[str, str] = {
     "lang_search_ask": "🔎 Tape le nom de la langue que tu veux (ex. : Polski, Türkçe, 한국어, français) :",
     "lang_search_choose": "J'ai trouvé plus d'une langue avec ce nom — touche la tienne :",
     "lang_search_not_found": "🤔 Je n'ai pas trouvé cette langue. Regarde la liste ci-dessous ou touche 🔎 Rechercher et essaie un autre nom :",
+    "lang_search_did_you_mean": "🤔 Voulais-tu dire l'une de ces langues ? Touche la tienne — ou 🔎 Rechercher pour essayer un autre nom :",
     "start_lh": (
         "Bonjour ! Bienvenue chez Los Hombres. Je peux vous aider avec les techniques, les prix, "
         "les adresses (Savassi et Betim) et les rendez-vous. Comment puis-je vous aider ?\n\n"
@@ -707,6 +711,7 @@ _DE: dict[str, str] = {
     "lang_search_ask": "🔎 Tippe den Namen der gewünschten Sprache ein (z. B. Polski, Türkçe, 한국어, Deutsch):",
     "lang_search_choose": "Ich habe mehr als eine Sprache mit diesem Namen gefunden — tippe auf deine:",
     "lang_search_not_found": "🤔 Diese Sprache habe ich nicht gefunden. Sieh dir die Liste unten an oder tippe auf 🔎 Suche und versuche einen anderen Namen:",
+    "lang_search_did_you_mean": "🤔 Meintest du eine dieser Sprachen? Tippe auf deine — oder auf 🔎 Suche, um einen anderen Namen zu versuchen:",
     "start_lh": (
         "Hallo! Willkommen bei Los Hombres. Ich helfe dir mit Techniken, Preisen, "
         "Standorten (Savassi und Betim) und Terminbuchung. Wie kann ich helfen?\n\n"
@@ -875,6 +880,7 @@ _IT: dict[str, str] = {
     "lang_search_ask": "🔎 Digita il nome della lingua che vuoi (es. Polski, Türkçe, 한국어, Italiano):",
     "lang_search_choose": "Ho trovato più di una lingua con quel nome — tocca la tua:",
     "lang_search_not_found": "🤔 Non ho trovato quella lingua. Guarda l'elenco qui sotto o tocca 🔎 Cerca e prova un altro nome:",
+    "lang_search_did_you_mean": "🤔 Intendevi una di queste lingue? Tocca la tua — oppure 🔎 Cerca per provare un altro nome:",
     "start_lh": (
         "Ciao! Benvenuto da Los Hombres. Posso aiutarti con tecniche, prezzi, "
         "sedi (Savassi e Betim) e prenotazioni. Come posso aiutarti?\n\n"
@@ -1043,6 +1049,7 @@ _FIL: dict[str, str] = {
     "lang_search_ask": "🔎 I-type ang pangalan ng wikang gusto mo (hal., Polski, Türkçe, 한국어, Filipino):",
     "lang_search_choose": "Mahigit sa isang wika ang nahanap ko sa pangalang iyan — i-tap ang sa iyo:",
     "lang_search_not_found": "🤔 Hindi ko mahanap ang wikang iyan. Tingnan ang listahan sa ibaba o i-tap ang 🔎 Maghanap at sumubok ng ibang pangalan:",
+    "lang_search_did_you_mean": "🤔 Ito ba ang ibig mong sabihin? I-tap ang sa iyo — o ang 🔎 Maghanap para sumubok ng ibang pangalan:",
     "start_lh": (
         "Kumusta! Maligayang pagdating sa Los Hombres. Matutulungan kita sa mga teknik, presyo, "
         "lokasyon (Savassi at Betim) at pag-book. Paano kita matutulungan?\n\n"
@@ -1211,6 +1218,7 @@ _MS: dict[str, str] = {
     "lang_search_ask": "🔎 Taip nama bahasa yang anda mahu (cth., Polski, Türkçe, 한국어, Bahasa Melayu):",
     "lang_search_choose": "Saya menemui lebih daripada satu bahasa dengan nama itu — ketuk bahasa anda:",
     "lang_search_not_found": "🤔 Saya tidak jumpa bahasa itu. Semak senarai di bawah atau ketuk 🔎 Cari dan cuba nama lain:",
+    "lang_search_did_you_mean": "🤔 Maksud anda salah satu bahasa ini? Ketuk bahasa anda — atau 🔎 Cari untuk mencuba nama lain:",
     "start_lh": (
         "Halo! Selamat datang ke Los Hombres. Saya boleh membantu dengan teknik, harga, "
         "lokasi (Savassi dan Betim) dan tempahan. Bagaimana saya boleh membantu?\n\n"
@@ -1379,6 +1387,7 @@ _ID: dict[str, str] = {
     "lang_search_ask": "🔎 Ketik nama bahasa yang Anda inginkan (mis., Polski, Türkçe, 한국어, Bahasa Indonesia):",
     "lang_search_choose": "Saya menemukan lebih dari satu bahasa dengan nama itu — ketuk bahasa Anda:",
     "lang_search_not_found": "🤔 Saya tidak menemukan bahasa itu. Periksa daftar di bawah atau ketuk 🔎 Cari dan coba nama lain:",
+    "lang_search_did_you_mean": "🤔 Maksudmu salah satu bahasa ini? Ketuk bahasamu — atau 🔎 Cari untuk mencoba nama lain:",
     "start_lh": (
         "Halo! Selamat datang di Los Hombres. Saya bisa membantu dengan teknik, harga, "
         "lokasi (Savassi dan Betim) dan pemesanan. Bagaimana saya bisa membantu?\n\n"
@@ -1547,6 +1556,7 @@ _ZU: dict[str, str] = {
     "lang_search_ask": "🔎 Thayipha igama lolimi olufunayo (isib., Polski, Türkçe, 한국어, isiZulu):",
     "lang_search_choose": "Ngithole izilimi ezingaphezu kweyodwa ngalelo gama — thepha olwakho:",
     "lang_search_not_found": "🤔 Angilutholanga lolo limi. Bheka uhlu olungezansi noma uthephe 🔎 Sesha bese uzama elinye igama:",
+    "lang_search_did_you_mean": "🤔 Ubusho olunye lwalezi zilimi? Thepha olwakho — noma 🔎 Sesha bese uzama elinye igama:",
     "start_lh": (
         "Sawubona! Siyakwamukela kwa-Los Hombres. Ngingakusiza ngamasu, amanani, "
         "izindawo (i-Savassi ne-Betim) nokubhukha. Ngingakusiza ngani?\n\n"
@@ -1715,6 +1725,7 @@ _SW: dict[str, str] = {
     "lang_search_ask": "🔎 Andika jina la lugha unayotaka (k.m. Polski, Türkçe, 한국어, Kiswahili):",
     "lang_search_choose": "Nimepata lugha zaidi ya moja yenye jina hilo — gusa yako:",
     "lang_search_not_found": "🤔 Sikupata lugha hiyo. Angalia orodha iliyo hapa chini au gusa 🔎 Tafuta na ujaribu jina lingine:",
+    "lang_search_did_you_mean": "🤔 Ulimaanisha mojawapo ya lugha hizi? Gusa yako — au 🔎 Tafuta ujaribu jina lingine:",
     "start_lh": (
         "Jambo! Karibu Los Hombres. Ninaweza kukusaidia na mbinu, bei, "
         "maeneo (Savassi na Betim) na kuhifadhi. Naweza kukusaidia vipi?\n\n"
@@ -1883,6 +1894,7 @@ _HA: dict[str, str] = {
     "lang_search_ask": "🔎 Rubuta sunan harshen da kuke so (misali, Polski, Türkçe, 한국어, Hausa):",
     "lang_search_choose": "Na samu harsuna fiye da ɗaya da wannan suna — taɓa naku:",
     "lang_search_not_found": "🤔 Ban sami wannan harshen ba. Duba jerin da ke ƙasa ko taɓa 🔎 Bincika ku gwada wani suna:",
+    "lang_search_did_you_mean": "🤔 Kana nufin ɗayan waɗannan harsuna? Taɓa naka — ko 🔎 Bincika ka gwada wani suna:",
     "start_lh": (
         "Sannu! Barka da zuwa Los Hombres. Zan iya taimaka maka da dabaru, farashi, "
         "wurare (Savassi da Betim) da yin ajiya. Ta yaya zan taimaka maka?\n\n"
@@ -2051,6 +2063,7 @@ _TH: dict[str, str] = {
     "lang_search_ask": "🔎 พิมพ์ชื่อภาษาที่คุณต้องการ (เช่น Polski, Türkçe, 한국어, ไทย):",
     "lang_search_choose": "ฉันพบมากกว่าหนึ่งภาษาที่มีชื่อนั้น — แตะภาษาของคุณ:",
     "lang_search_not_found": "🤔 ไม่พบภาษานั้น ลองดูรายการด้านล่างหรือแตะ 🔎 ค้นหา แล้วลองชื่ออื่น:",
+    "lang_search_did_you_mean": "🤔 คุณหมายถึงภาษาใดภาษาหนึ่งเหล่านี้ใช่ไหม แตะภาษาของคุณ — หรือ 🔎 ค้นหา เพื่อลองชื่ออื่น:",
     "start_lh": (
         "สวัสดีครับ! ยินดีต้อนรับสู่ Los Hombres ฉันช่วยเรื่องเทคนิค ราคา "
         "สาขา (Savassi และ Betim) และการจองได้ ช่วยอะไรได้บ้างครับ?\n\n"
@@ -2219,6 +2232,7 @@ _HI: dict[str, str] = {
     "lang_search_ask": "🔎 अपनी पसंद की भाषा का नाम लिखें (जैसे Polski, Türkçe, 한국어, हिन्दी):",
     "lang_search_choose": "मुझे इस नाम की एक से ज़्यादा भाषाएँ मिलीं — अपनी भाषा पर टैप करें:",
     "lang_search_not_found": "🤔 मुझे वह भाषा नहीं मिली। नीचे दी गई सूची देखें या 🔎 खोजें पर टैप करके कोई और नाम आज़माएँ:",
+    "lang_search_did_you_mean": "🤔 क्या आपका मतलब इनमें से किसी भाषा से था? अपनी भाषा पर टैप करें — या 🔎 खोजें पर टैप करके कोई और नाम आज़माएँ:",
     "start_lh": (
         "नमस्ते! Los Hombres में आपका स्वागत है। मैं तकनीकों, कीमतों, "
         "स्थानों (Savassi और Betim) और बुकिंग में मदद कर सकता हूँ। मैं आपकी क्या मदद कर सकता हूँ?\n\n"
@@ -2387,6 +2401,7 @@ _AR: dict[str, str] = {
     "lang_search_ask": "🔎 اكتب اسم اللغة التي تريدها (مثال: Polski، Türkçe، 한국어، العربية):",
     "lang_search_choose": "وجدت أكثر من لغة بهذا الاسم — اضغط على لغتك:",
     "lang_search_not_found": "🤔 لم أجد هذه اللغة. راجع القائمة أدناه أو اضغط 🔎 بحث وجرّب اسمًا آخر:",
+    "lang_search_did_you_mean": "🤔 هل كنت تقصد إحدى هذه اللغات؟ اضغط لغتك — أو 🔎 بحث لتجربة اسم آخر:",
     "start_lh": (
         "مرحباً! أهلاً بك في Los Hombres. يمكنني مساعدتك في التقنيات والأسعار "
         "والمواقع (Savassi وBetim) والحجز. كيف يمكنني مساعدتك؟\n\n"
@@ -2555,6 +2570,7 @@ _RU: dict[str, str] = {
     "lang_search_ask": "🔎 Введите название нужного языка (например, Polski, Türkçe, 한국어, Русский):",
     "lang_search_choose": "Я нашёл больше одного языка с таким названием — нажмите на свой:",
     "lang_search_not_found": "🤔 Я не нашёл такой язык. Посмотрите список ниже или нажмите 🔎 Поиск и попробуйте другое название:",
+    "lang_search_did_you_mean": "🤔 Вы имели в виду один из этих языков? Нажмите на свой — или 🔎 Поиск, чтобы попробовать другое название:",
     "start_lh": (
         "Здравствуйте! Добро пожаловать в Los Hombres. Я могу помочь с техниками, ценами, "
         "адресами (Savassi и Betim) и бронированием. Чем могу помочь?\n\n"
@@ -2723,6 +2739,7 @@ _JA: dict[str, str] = {
     "lang_search_ask": "🔎 ご希望の言語名を入力してください（例：Polski、Türkçe、한국어、日本語）：",
     "lang_search_choose": "その名前の言語が複数見つかりました — あなたの言語をタップしてください：",
     "lang_search_not_found": "🤔 その言語が見つかりませんでした。下のリストを確認するか、🔎 検索 をタップして別の名前でお試しください：",
+    "lang_search_did_you_mean": "🤔 もしかして、これらの言語のどれかですか？ ご希望の言語をタップしてください — または 🔎 検索 で別の名前をお試しください：",
     "start_lh": (
         "こんにちは！Los Hombresへようこそ。テクニック、料金、"
         "店舗（SavassiとBetim）、ご予約についてお手伝いできます。どのようなご用件でしょうか？\n\n"
@@ -2891,6 +2908,7 @@ _KO: dict[str, str] = {
     "lang_search_ask": "🔎 원하는 언어의 이름을 입력하세요 (예: Polski, Türkçe, 한국어):",
     "lang_search_choose": "그 이름의 언어가 여러 개 있어요 — 본인의 언어를 탭하세요:",
     "lang_search_not_found": "🤔 그 언어를 찾지 못했어요. 아래 목록을 확인하거나 🔎 검색을 탭하고 다른 이름으로 시도해 보세요:",
+    "lang_search_did_you_mean": "🤔 혹시 이 언어 중 하나인가요? 원하시는 언어를 탭하세요 — 또는 🔎 검색을 탭하고 다른 이름으로 시도해 보세요:",
     "start_lh": (
         "안녕하세요! Los Hombres에 오신 것을 환영합니다. 테크닉, 가격, "
         "지점(Savassi 및 Betim) 및 예약에 대해 도와드릴 수 있습니다. 무엇을 도와드릴까요?\n\n"
@@ -3059,6 +3077,7 @@ _ZH: dict[str, str] = {
     "lang_search_ask": "🔎 输入你想要的语言名称（例如 Polski、Türkçe、한국어、中文）：",
     "lang_search_choose": "我找到了不止一种这个名称的语言——点选你的：",
     "lang_search_not_found": "🤔 没有找到这种语言。请查看下面的列表，或点击 🔎 搜索 再试一个名称：",
+    "lang_search_did_you_mean": "🤔 你是想找这些语言中的一种吗？点击你的语言 — 或点击 🔎 搜索 再试一个名称：",
     "start_lh": (
         "您好！欢迎来到 Los Hombres。我可以为您提供技术、价格、"
         "门店（Savassi 和 Betim）以及预约方面的帮助。有什么可以帮您的？\n\n"
@@ -3227,6 +3246,7 @@ _BN: dict[str, str] = {
     "lang_search_ask": "🔎 আপনি যে ভাষা চান তার নাম লিখুন (যেমন Polski, Türkçe, 한국어, বাংলা):",
     "lang_search_choose": "আমি এই নামের একাধিক ভাষা পেয়েছি — আপনারটিতে ট্যাপ করুন:",
     "lang_search_not_found": "🤔 আমি সেই ভাষাটি খুঁজে পাইনি। নিচের তালিকা দেখুন অথবা 🔎 খুঁজুন-এ ট্যাপ করে অন্য নাম চেষ্টা করুন:",
+    "lang_search_did_you_mean": "🤔 আপনি কি এই ভাষাগুলির একটির কথা বলতে চেয়েছিলেন? আপনারটিতে ট্যাপ করুন — অথবা 🔎 খুঁজুন-এ ট্যাপ করে অন্য নাম চেষ্টা করুন:",
     "start_lh": (
         "হ্যালো! Los Hombres-এ স্বাগতম। আমি কৌশল, মূল্য, "
         "অবস্থান (Savassi এবং Betim) এবং বুকিংয়ে সাহায্য করতে পারি। কীভাবে সাহায্য করতে পারি?\n\n"
@@ -3395,6 +3415,7 @@ _UR: dict[str, str] = {
     "lang_search_ask": "🔎 اپنی مطلوبہ زبان کا نام لکھیں (مثلاً Polski، Türkçe، 한국어، اردو):",
     "lang_search_choose": "مجھے اس نام کی ایک سے زیادہ زبانیں ملیں — اپنی زبان پر ٹیپ کریں:",
     "lang_search_not_found": "🤔 مجھے وہ زبان نہیں ملی۔ نیچے دی گئی فہرست دیکھیں یا 🔎 تلاش پر ٹیپ کر کے کوئی اور نام آزمائیں:",
+    "lang_search_did_you_mean": "🤔 کیا آپ کا مطلب ان میں سے کوئی زبان تھا؟ اپنی زبان پر ٹیپ کریں — یا 🔎 تلاش پر ٹیپ کر کے کوئی اور نام آزمائیں:",
     "start_lh": (
         "السلام علیکم! Los Hombres میں خوش آمدید۔ میں تکنیکوں، قیمتوں، "
         "مقامات (Savassi اور Betim) اور بکنگ میں مدد کر سکتا ہوں۔ میں آپ کی کیا مدد کر سکتا ہوں؟\n\n"
@@ -3563,6 +3584,7 @@ _VI: dict[str, str] = {
     "lang_search_ask": "🔎 Nhập tên ngôn ngữ bạn muốn (ví dụ: Polski, Türkçe, 한국어, Tiếng Việt):",
     "lang_search_choose": "Tôi tìm thấy nhiều hơn một ngôn ngữ có tên đó — chạm vào ngôn ngữ của bạn:",
     "lang_search_not_found": "🤔 Tôi không tìm thấy ngôn ngữ đó. Xem danh sách bên dưới hoặc chạm 🔎 Tìm kiếm và thử tên khác:",
+    "lang_search_did_you_mean": "🤔 Ý bạn là một trong các ngôn ngữ này? Chạm vào ngôn ngữ của bạn — hoặc 🔎 Tìm kiếm để thử tên khác:",
     "start_lh": (
         "Xin chào! Chào mừng đến với Los Hombres. Tôi có thể giúp bạn về kỹ thuật, giá cả, "
         "địa điểm (Savassi và Betim) và đặt lịch. Tôi có thể giúp gì cho bạn?\n\n"
@@ -3731,6 +3753,7 @@ _TR: dict[str, str] = {
     "lang_search_ask": "🔎 İstediğiniz dilin adını yazın (örn. Polski, Türkçe, 한국어):",
     "lang_search_choose": "Bu ada sahip birden fazla dil buldum — sizinkine dokunun:",
     "lang_search_not_found": "🤔 O dili bulamadım. Aşağıdaki listeye bakın veya 🔎 Ara'ya dokunup başka bir ad deneyin:",
+    "lang_search_did_you_mean": "🤔 Bu dillerden birini mi kastettiniz? Kendi dilinize dokunun — veya başka bir ad denemek için 🔎 Ara'ya dokunun:",
     "start_lh": (
         "Merhaba! Los Hombres'a hoş geldiniz. Teknikler, fiyatlar, "
         "şubeler (Savassi ve Betim) ve randevu konusunda size yardımcı olabilirim. Nasıl yardımcı olabilirim?\n\n"
@@ -3899,6 +3922,7 @@ _PA: dict[str, str] = {
     "lang_search_ask": "🔎 ਆਪਣੀ ਪਸੰਦ ਦੀ ਭਾਸ਼ਾ ਦਾ ਨਾਂ ਲਿਖੋ (ਜਿਵੇਂ Polski, Türkçe, 한국어, ਪੰਜਾਬੀ):",
     "lang_search_choose": "ਮੈਨੂੰ ਇਸ ਨਾਂ ਦੀਆਂ ਇੱਕ ਤੋਂ ਵੱਧ ਭਾਸ਼ਾਵਾਂ ਮਿਲੀਆਂ — ਆਪਣੀ ਭਾਸ਼ਾ 'ਤੇ ਟੈਪ ਕਰੋ:",
     "lang_search_not_found": "🤔 ਮੈਨੂੰ ਉਹ ਭਾਸ਼ਾ ਨਹੀਂ ਮਿਲੀ। ਹੇਠਾਂ ਵਾਲੀ ਸੂਚੀ ਦੇਖੋ ਜਾਂ 🔎 ਖੋਜ 'ਤੇ ਟੈਪ ਕਰਕੇ ਹੋਰ ਨਾਂ ਅਜ਼ਮਾਓ:",
+    "lang_search_did_you_mean": "🤔 ਕੀ ਤੁਹਾਡਾ ਮਤਲਬ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਭਾਸ਼ਾ ਤੋਂ ਸੀ? ਆਪਣੀ ਭਾਸ਼ਾ 'ਤੇ ਟੈپ ਕਰੋ — ਜਾਂ 🔎 ਖੋਜ 'ਤੇ ਟੈਪ ਕਰਕੇ ਹੋਰ ਨਾਂ ਅਜ਼ਮਾਓ:",
     "start_lh": (
         "ਸਤ ਸ੍ਰੀ ਅਕਾਲ! Los Hombres ਵਿੱਚ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ। ਮੈਂ ਤਕਨੀਕਾਂ, ਕੀਮਤਾਂ, "
         "ਸਥਾਨਾਂ (Savassi ਅਤੇ Betim) ਅਤੇ ਬੁਕਿੰਗ ਵਿੱਚ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ। ਮੈਂ ਤੁਹਾਡੀ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ?\n\n"
@@ -4067,6 +4091,7 @@ _TA: dict[str, str] = {
     "lang_search_ask": "🔎 நீங்கள் விரும்பும் மொழியின் பெயரைத் தட்டச்சு செய்யுங்கள் (எ.கா. Polski, Türkçe, 한국어, தமிழ்):",
     "lang_search_choose": "அந்தப் பெயரில் ஒன்றுக்கு மேற்பட்ட மொழிகளைக் கண்டேன் — உங்களுடையதைத் தட்டுங்கள்:",
     "lang_search_not_found": "🤔 அந்த மொழியைக் கண்டுபிடிக்க முடியவில்லை. கீழே உள்ள பட்டியலைப் பாருங்கள் அல்லது 🔎 தேடு என்பதைத் தட்டி வேறு பெயரை முயற்சிக்கவும்:",
+    "lang_search_did_you_mean": "🤔 இந்த மொழிகளில் ஒன்றைத்தான் குறிப்பிட்டீர்களா? உங்கள் மொழியைத் தட்டவும் — அல்லது 🔎 தேடு என்பதைத் தட்டி வேறு பெயரை முயற்சிக்கவும்:",
     "start_lh": (
         "வணக்கம்! Los Hombres க்கு வரவேற்கிறோம். நுட்பங்கள், விலைகள், "
         "இடங்கள் (Savassi மற்றும் Betim) மற்றும் முன்பதிவு குறித்து நான் உதவ முடியும். நான் எப்படி உதவ முடியும்?\n\n"
@@ -4235,6 +4260,7 @@ _FA: dict[str, str] = {
     "lang_search_ask": "🔎 نام زبانی را که می‌خواهید بنویسید (مثلاً Polski، Türkçe، 한국어، فارسی):",
     "lang_search_choose": "بیش از یک زبان با این نام پیدا کردم — روی زبان خودتان بزنید:",
     "lang_search_not_found": "🤔 آن زبان را پیدا نکردم. فهرست زیر را ببینید یا روی 🔎 جستجو بزنید و نام دیگری را امتحان کنید:",
+    "lang_search_did_you_mean": "🤔 منظورتان یکی از این زبان‌ها بود؟ روی زبان خودتان بزنید — یا برای امتحان نامی دیگر روی 🔎 جستجو بزنید:",
     "start_lh": (
         "سلام! به Los Hombres خوش آمدید. می‌توانم در مورد تکنیک‌ها، قیمت‌ها، "
         "مکان‌ها (Savassi و Betim) و رزرو به شما کمک کنم. چطور می‌توانم کمک کنم؟\n\n"
@@ -4403,6 +4429,7 @@ _MR: dict[str, str] = {
     "lang_search_ask": "🔎 तुम्हाला हव्या असलेल्या भाषेचे नाव लिहा (उदा. Polski, Türkçe, 한국어, मराठी):",
     "lang_search_choose": "मला त्या नावाच्या एकापेक्षा जास्त भाषा सापडल्या — तुमच्या भाषेवर टॅप करा:",
     "lang_search_not_found": "🤔 मला ती भाषा सापडली नाही. खालील यादी पाहा किंवा 🔎 शोधा वर टॅप करून दुसरे नाव वापरून पाहा:",
+    "lang_search_did_you_mean": "🤔 तुमचा अर्थ यांपैकी एखादी भाषा होता का? तुमच्या भाषेवर टॅप करा — किंवा 🔎 शोधा वर टॅप करून दुसरे नाव वापरून पाहा:",
     "start_lh": (
         "नमस्कार! Los Hombres मध्ये तुमचे स्वागत आहे. मी तंत्रे, किंमती, "
         "स्थाने (Savassi आणि Betim) आणि बुकिंगबाबत मदत करू शकतो. मी तुमची कशी मदत करू शकतो?\n\n"
@@ -4571,6 +4598,7 @@ _TE: dict[str, str] = {
     "lang_search_ask": "🔎 మీకు కావలసిన భాష పేరును టైప్ చేయండి (ఉదా. Polski, Türkçe, 한국어, తెలుగు):",
     "lang_search_choose": "ఆ పేరుతో ఒకటి కంటే ఎక్కువ భాషలు దొరికాయి — మీ భాషను నొక్కండి:",
     "lang_search_not_found": "🤔 ఆ భాష కనబడలేదు. క్రింది జాబితాను చూడండి లేదా 🔎 వెతకండి నొక్కి వేరే పేరు ప్రయత్నించండి:",
+    "lang_search_did_you_mean": "🤔 మీరు ఈ భాషల్లో ఒకదాని గురించి చెప్పాలనుకున్నారా? మీ భాషను నొక్కండి — లేదా 🔎 వెతకండి నొక్కి వేరే పేరు ప్రయత్నించండి:",
     "start_lh": (
         "నమస్కారం! Los Hombres కు స్వాగతం. నేను పద్ధతులు, ధరలు, "
         "స్థానాలు (Savassi మరియు Betim) మరియు బుకింగ్‌లో సహాయం చేయగలను. నేను ఎలా సహాయం చేయగలను?\n\n"
@@ -4739,6 +4767,7 @@ _PL: dict[str, str] = {
     "lang_search_ask": "🔎 Wpisz nazwę języka, którego szukasz (np. Polski, Türkçe, 한국어):",
     "lang_search_choose": "Znalazłem więcej niż jeden język o tej nazwie — dotknij swojego:",
     "lang_search_not_found": "🤔 Nie znalazłem tego języka. Sprawdź listę poniżej lub dotknij 🔎 Szukaj i spróbuj innej nazwy:",
+    "lang_search_did_you_mean": "🤔 Czy chodziło Ci o jeden z tych języków? Dotknij swojego — albo 🔎 Szukaj, aby spróbować innej nazwy:",
     "start_lh": (
         "Cześć! Witamy w Los Hombres. Mogę pomóc w sprawie technik, cen, "
         "lokalizacji (Savassi i Betim) oraz rezerwacji. Jak mogę pomóc?\n\n"
@@ -4907,6 +4936,7 @@ _NL: dict[str, str] = {
     "lang_search_ask": "🔎 Typ de naam van de taal die je wilt (bijv. Polski, Türkçe, 한국어, Nederlands):",
     "lang_search_choose": "Ik heb meer dan één taal met die naam gevonden — tik op de jouwe:",
     "lang_search_not_found": "🤔 Ik kon die taal niet vinden. Bekijk de lijst hieronder of tik op 🔎 Zoeken en probeer een andere naam:",
+    "lang_search_did_you_mean": "🤔 Bedoelde je een van deze talen? Tik op de jouwe — of op 🔎 Zoeken om een andere naam te proberen:",
     "start_lh": (
         "Hallo! Welkom bij Los Hombres. Ik kan je helpen met technieken, prijzen, "
         "locaties (Savassi en Betim) en boeken. Hoe kan ik je helpen?\n\n"

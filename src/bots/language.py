@@ -121,10 +121,22 @@ LANGUAGE_NAMES_PT: dict[str, str] = {
 }
 
 # Apelidos e grafias alternativas que o usuário realmente digita.
+# Inclui ERROS DE DIGITAÇÃO comuns como gatilhos exatos (pedido do
+# Jonathan, 22/12/2026, depois de digitar "Wnglish" no celular e cair
+# no "não encontrei"). A camada PRINCIPAL contra typo é o fuzzy
+# (`search_languages_fuzzy`, distância de Damerau-Levenshtein) — os
+# apelidos daqui são complemento: só entram erros que o fuzzy NÃO
+# alcança (ex.: "portuga", distância 3 de "portugues") ou que valem
+# ter comportamento determinístico (ex.: "aleman", que em espanhol é
+# o nome certo do alemão; "wnglish"/"inglish"/"englis", os typos que
+# ele mesmo citou).
 LANGUAGE_SEARCH_ALIASES: dict[str, tuple[str, ...]] = {
-    "pt-BR": ("português brasileiro", "brazilian portuguese", "brasileiro"),
+    "pt-BR": ("português brasileiro", "brazilian portuguese", "brasileiro",
+              "portuga"),
+    "en": ("wnglish", "inglish", "englis"),
     "es": ("castelhano", "castilian", "español"),
     "fil": ("tagalog", "tagalo"),
+    "de": ("aleman",),
     "zh-CN": ("mandarin", "mandarim", "mandarin chinese", "chinês simplificado"),
     "fa": ("farsi",),
     "ko": ("hangul",),
@@ -188,6 +200,93 @@ def search_languages(query: str) -> list[str]:
             scored.append((-best, position, code))
     scored.sort()
     return [code for _, _, code in scored]
+
+
+# ---------------------------------------------------------------------------
+# Busca tolerante a erro de digitação (fuzzy, 22/12/2026)
+# ---------------------------------------------------------------------------
+# Pedido do Jonathan: digitou "Wnglish" (o W é vizinho do E no
+# teclado) e o bot respondeu "não encontrei". Quando o casamento
+# exato/começa/contém de `search_languages` volta VAZIO, esta camada
+# compara a consulta com cada termo do índice pela distância de
+# Damerau-Levenshtein — substituição, inserção, deleção e TRANSPOSIÇÃO
+# de letras vizinhas custam 1 (transposição cobre o erro clássico de
+# digitar as letras fora de ordem, ex.: "Enlgish"). Limiar por tamanho
+# do termo: ≤1 até 5 letras; ≤2 nos maiores. Termos comparados: os do
+# índice E cada palavra deles ("bahasa" sozinho, de "Bahasa Melayu"/
+# "Bahasa Indonesia" — é assim que "bahsa" acha ms E id).
+# Quem chama (service) decide: 1 candidato a distância 1 = erro óbvio
+# de uma tecla, aplica direto; vários candidatos ou distância 2 =
+# "você quis dizer…?" com teclado de confirmação.
+
+
+def _dl_distance(a: str, b: str, limit: int) -> int:
+    """Damerau-Levenshtein (string alignment ótimo) com corte:
+    retorna `limit + 1` assim que a distância passa do limite."""
+    la, lb = len(a), len(b)
+    if abs(la - lb) > limit:
+        return limit + 1
+    if a == b:
+        return 0
+    prev2: list[int] | None = None
+    prev = list(range(lb + 1))
+    for i in range(1, la + 1):
+        cur = [i] + [0] * lb
+        row_min = cur[0]
+        for j in range(1, lb + 1):
+            cost = 0 if a[i - 1] == b[j - 1] else 1
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+            if (
+                i > 1 and j > 1 and prev2 is not None
+                and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]
+            ):
+                cur[j] = min(cur[j], prev2[j - 2] + 1)
+            row_min = min(row_min, cur[j])
+        if row_min > limit:
+            return limit + 1
+        prev2, prev = prev, cur
+    return prev[lb]
+
+
+def _fuzzy_terms(code: str) -> tuple[str, ...]:
+    """Termos do índice + palavras individuais deles (≥2 letras)."""
+    terms: list[str] = []
+    for term in _SEARCH_INDEX[code]:
+        terms.append(term)
+        terms.extend(w for w in term.split() if len(w) >= 2)
+    return tuple(dict.fromkeys(terms))
+
+
+_FUZZY_INDEX: dict[str, tuple[str, ...]] = {
+    code: _fuzzy_terms(code) for code in LANGUAGE_CODES
+}
+
+
+def _fuzzy_limit(term: str) -> int:
+    return 1 if len(term) <= 5 else 2
+
+
+def search_languages_fuzzy(query: str) -> list[tuple[str, int]]:
+    """Candidatos por semelhança de digitação: [(código, distância)],
+    únicos por idioma (vale a MENOR distância do idioma), ordenados
+    por (distância, menor termo que casou, ordem de LANGUAGE_CODES),
+    no máximo 3. Só faz sentido chamar quando `search_languages`
+    voltou vazio — exato sempre vence o fuzzy (é o que protege "en",
+    "bahasa" e os nomes curtos de desvio)."""
+    q = _normalize_search(query)
+    if len(q) < 3:
+        return []
+    best: dict[str, tuple[int, int, int]] = {}
+    for position, code in enumerate(LANGUAGE_CODES):
+        for term in _FUZZY_INDEX[code]:
+            limit = _fuzzy_limit(term)
+            d = _dl_distance(q, term, limit)
+            if d <= limit:
+                candidate = (d, len(term), position)
+                if code not in best or candidate < best[code]:
+                    best[code] = candidate
+    ranked = sorted(best.items(), key=lambda item: item[1])
+    return [(code, dist) for code, (dist, _len, _pos) in ranked[:3]]
 
 
 # ---------------------------------------------------------------------------

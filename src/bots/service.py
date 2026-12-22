@@ -36,7 +36,10 @@ ANTES do pipeline normal — 1 match aplica o idioma (mesmo caminho
 do toque), vários mostram teclado só com os matches, 0 avisa e
 reexibe o seletor. Comando ou qualquer callback limpa a pendência,
 e dentro do fluxo de reserva a busca NÃO sequestra a mensagem. Sem
-pendência, nome de idioma digitado é conversa normal.
+pendência, nome de idioma digitado é conversa normal. Sem match
+exato, a busca tolera erro de digitação (fuzzy Damerau-Levenshtein
+em language.py): 1 candidato a distância 1 aplica direto; vários ou
+distância 2 viram "você quis dizer…?" com teclado de candidatos.
 """
 from __future__ import annotations
 
@@ -73,7 +76,12 @@ from .faq import menu_answer, route_faq
 from .google_calendar import GoogleCalendarAdapter
 from .handoff import Handoff, route_handoff
 from .i18n import t
-from .language import LANGUAGE_NAMES, resolve_language, search_languages
+from .language import (
+    LANGUAGE_NAMES,
+    resolve_language,
+    search_languages,
+    search_languages_fuzzy,
+)
 from .langselect import (
     SEARCH_CALLBACK,
     SELECTOR_PROMPT,
@@ -280,7 +288,14 @@ class BotService:
         idioma: 1 match aplica (mesmo caminho do toque no seletor),
         vários viram teclado só com os matches, 0 avisa + reexibe o
         seletor. A pendência é limpa em TODOS os desfechos — a busca
-        nunca prende o usuário."""
+        nunca prende o usuário.
+
+        Sem match exato, entra a tolerância a erro de digitação
+        (22/12/2026, caso "Wnglish" do Jonathan): fuzzy por distância
+        de Damerau-Levenshtein. UM candidato a distância 1 é erro
+        óbvio de uma tecla → aplica direto; vários candidatos OU
+        distância 2 → "você quis dizer…?" com os candidatos em
+        teclado (o toque resolve) + botão de buscar de novo."""
         matches = search_languages(text)
         self._clear_lang_search_pending(chat_id)
         if len(matches) == 1:
@@ -293,6 +308,19 @@ class BotService:
             return OutgoingMessage(
                 t("lang_search_choose", language),
                 reply_markup=build_matches_keyboard(matches),
+            )
+        fuzzy = search_languages_fuzzy(text)
+        if len(fuzzy) == 1 and fuzzy[0][1] == 1:
+            log.info("rota=busca-idioma org=%s chat=%s (fuzzy d=1: %s)",
+                     self.org.org_id, chat_id, fuzzy[0][0])
+            return self._language_applied_reply(chat_id, fuzzy[0][0])
+        if fuzzy:
+            codes = [code for code, _dist in fuzzy]
+            log.info("rota=busca-idioma org=%s chat=%s (fuzzy: %s)",
+                     self.org.org_id, chat_id, codes)
+            return OutgoingMessage(
+                t("lang_search_did_you_mean", language),
+                reply_markup=build_matches_keyboard(codes, with_search=True),
             )
         log.info("rota=busca-idioma org=%s chat=%s (sem match)", self.org.org_id, chat_id)
         self._mark_selector_shown(chat_id)
