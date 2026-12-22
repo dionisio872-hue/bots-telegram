@@ -10,16 +10,24 @@ Ordem do roteamento (reply):
 Updates sem texto ganham resposta padrão por tipo de mídia (P0-1):
 o bot nunca mais fica em silêncio.
 
-Idioma (v2): a preferência salva no seletor manda; depois o
-language_code que o Telegram entrega em toda mensagem; a heurística
-de texto é só o fallback. Respostas prontas saem do i18n (30 idiomas)
-— nunca texto pt-BR fixo para quem não fala pt-BR.
+Idioma: a FALA do usuário manda (regra do Jonathan, 22/12/2026,
+correção pós-ao vivo): texto com detecção CONFIANTE vence a
+preferência salva e o language_code do Telegram — que, no aparelho
+de brasileiro, é "pt" em TODA mensagem (com a ordem antiga, quem
+escrevia em inglês recebia português e o seletor nunca disparava).
+Sem texto confiante, vale salvo > language_code > heurística de
+texto. Texto confiante diferente do salvo responde naquele idioma
+SÓ naquela mensagem — o salvo não é sobrescrito (a troca definitiva
+é pelo seletor). Respostas prontas saem do i18n (30 idiomas) —
+nunca texto pt-BR fixo para quem não fala pt-BR.
 
-Seletor automático 1x (regra do Jonathan, 22/12/2026): usuário SEM
-idioma salvo que escreve em idioma ≠ pt-BR recebe a resposta no
-idioma detectado COM o teclado do seletor junto — uma única vez por
-usuário (flag "<org>#selector" no state). O idioma detectado vira
-preferência provisória (salva); o toque no seletor sobrescreve.
+Seletor automático 1x (regra do Jonathan, 22/12/2026): a primeira
+mensagem que resolve pra idioma ≠ pt-BR e diferente do salvo recebe
+a resposta no idioma resolvido COM o teclado do seletor junto —
+uma única vez por usuário (flag "<org>#selector" no state). Sem
+preferência salva, o idioma resolvido vira provisória (salva); o
+toque no seletor sobrescreve. Com salvo diferente, o seletor
+acompanha a resposta mas o salvo NÃO é tocado.
 """
 from __future__ import annotations
 
@@ -269,15 +277,16 @@ class BotService:
         text = (text or "").strip()
         saved = self.saved_language(chat_id)
         language = resolve_language(text, language_code, saved)
-        # Seletor 1x (regra do Jonathan, 22/12/2026): usuário SEM idioma
-        # salvo cuja mensagem resolve pra idioma ≠ pt-BR recebe a
-        # resposta NO IDIOMA DETECTADO com o teclado do seletor junto —
-        # uma única vez (flag no state). O idioma detectado é salvo como
-        # preferência provisória; tocar num idioma do seletor salva a
-        # escolha por cima. pt-BR nunca recebe.
+        # Seletor 1x (regra do Jonathan, 22/12/2026): a primeira vez
+        # que a conversa resolve pra idioma ≠ pt-BR e esse idioma não
+        # é o salvo do usuário, a resposta sai NO IDIOMA RESOLVIDO com
+        # o teclado do seletor junto — uma única vez (flag no state).
+        # Dispara pelo texto confiante OU pelo language_code,
+        # independente um do outro; se o salvo já é exatamente esse
+        # idioma, não anexa. pt-BR nunca recebe.
         pending_selector = (
-            saved is None
-            and language != "pt-BR"
+            language != "pt-BR"
+            and saved != language
             and not self._selector_shown(chat_id)
         )
 
@@ -349,11 +358,14 @@ class BotService:
         out = self._answer_normal(chat_id, text, language)
         if pending_selector:
             # Primeira mensagem em outro idioma: anexa o seletor à
-            # resposta (que já saiu no idioma detectado) e salva a
-            # preferência provisória. Dentro do fluxo de reserva o
-            # seletor NÃO é anexado (não rouba os botões da etapa) e a
-            # flag fica pendente pra próxima mensagem fora do fluxo.
-            self._save_language(chat_id, language)
+            # resposta (que já saiu no idioma resolvido). Sem salvo, o
+            # idioma resolvido vira preferência provisória; COM salvo
+            # diferente, o salvo NÃO é sobrescrito — a fala mandou na
+            # resposta, não na preferência. Dentro do fluxo de reserva
+            # o seletor NÃO é anexado (não rouba os botões da etapa) e
+            # a flag fica pendente pra próxima mensagem fora do fluxo.
+            if saved is None:
+                self._save_language(chat_id, language)
             self._mark_selector_shown(chat_id)
             log.info(
                 "rota=seletor-1x org=%s chat=%s (provisório: %s)",

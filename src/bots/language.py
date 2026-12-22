@@ -1,10 +1,21 @@
 """Detecção e resolução de idioma dos bots (30 idiomas do plugin).
 
-Ordem de resolução (service.py):
-  1. preferência SALVA do usuário (seletor de idioma no /start);
-  2. `language_code` que o Telegram entrega em toda mensagem
-     (sinal primário — normalizado por `normalize_language_code`);
-  3. heurística de texto deste módulo (fallback).
+Ordem de resolução (service.py) — regra do Jonathan, 22/12/2026,
+"a fala do usuário manda" (correção pós-ao vivo do seletor 1x):
+  1. TEXTO com detecção CONFIANTE (`detect_language_confident`) —
+     vence inclusive a preferência salva e o `language_code`. Motivo:
+     o Telegram de brasileiro manda language_code="pt" em TODA
+     mensagem; com a ordem antiga (salvo > code > texto), quem
+     escrevia em inglês recebia português e o seletor nunca disparava
+     (provado ao vivo e em reprodução: detect_language("Hello are you
+     speack germany") = en, mas resolve_language(..., "pt") = pt-BR);
+  2. preferência SALVA do usuário (seletor de idioma no /start);
+  3. `language_code` que o Telegram entrega em toda mensagem
+     (normalizado por `normalize_language_code`);
+  4. heurística de texto (fallback) e, no limite, o padrão pt-BR.
+
+Texto confiante ≠ salvo NÃO sobrescreve o salvo: vale só pra aquela
+mensagem; a troca definitiva continua sendo pelo seletor.
 
 Heurística de texto:
 - escrita própria decide primeiro — kana (ja) ANTES do Han (zh-CN),
@@ -124,7 +135,17 @@ def resolve_language(
     saved: str | None = None,
     default: str = "pt-BR",
 ) -> str:
-    """Resolve o idioma efetivo: salvo > language_code > texto > padrão."""
+    """Resolve o idioma efetivo: TEXTO CONFIANTE > salvo > code > padrão.
+
+    A fala do usuário manda (regra 22/12/2026): se o texto tem idioma
+    detectável com confiança, é ele — mesmo contra a preferência salva
+    e contra o language_code (o Telegram de brasileiro manda "pt" em
+    toda mensagem). Sem texto confiante, vale a ordem clássica:
+    salvo > language_code > heurística de texto > padrão.
+    """
+    confident = detect_language_confident(text)
+    if confident is not None:
+        return confident
     if saved and saved in LANGUAGE_NAMES:
         return saved
     from_code = normalize_language_code(language_code)
@@ -232,6 +253,64 @@ def _detect_by_script(text: str) -> str | None:
     return None
 
 
+def _detect_script_confident(text: str) -> str | None:
+    """Idioma pela escrita, só quando a escrita é evidência CONFIÁVEL.
+
+    Escritas exclusivas de um dos 30 idiomas (kana, hangul, thai,
+    bengali, gurmukhi, tamil, telugu, cirílico, han) decidem sozinhas.
+    Nas escritas COMPARTILHADAS, a desambiguação precisa de evidência
+    positiva, senão o palpite de `_detect_by_script` não é confiável:
+    - devanágari (hi × mr): algum marcador de hi ou de mr no texto;
+    - arábica (ar × fa × ur): letra exclusiva do urdu (ے ھ ڑ ٹ ڈ ں), ou
+      o idioma vencedor com ≥2 marcadores. Com 1 só, o "marcador" pode
+      ser substring de outra palavra — caso real: o "سلام" (fa) dentro
+      da saudação árabe/urdu "السلام علیکم" chutava ur → fa.
+    Retorna None quando há escrita não-latina sem evidência bastante
+    (e também quando não há escrita nenhuma — quem chama distingue os
+    dois casos com `_detect_by_script`).
+    """
+    # Kana ANTES do Han, como em _detect_by_script.
+    if _has_range(text, 0x3040, 0x30FF):
+        return "ja"
+    if _has_range(text, 0xAC00, 0xD7AF):
+        return "ko"
+    if _has_range(text, 0x0E00, 0x0E7F):
+        return "th"
+    if _has_range(text, 0x0980, 0x09FF):
+        return "bn"
+    if _has_range(text, 0x0A00, 0x0A7F):
+        return "pa"
+    if _has_range(text, 0x0B80, 0x0BFF):
+        return "ta"
+    if _has_range(text, 0x0C00, 0x0C7F):
+        return "te"
+    if _has_range(text, 0x0900, 0x097F):
+        if _count_markers(text, _MR_MARKERS) or _count_markers(text, _HI_MARKERS):
+            return _detect_devanagari(text)
+        return None
+    if (
+        _has_range(text, 0x0600, 0x06FF)
+        or _has_range(text, 0x0750, 0x077F)
+        or _has_range(text, 0x08A0, 0x08FF)
+    ):
+        if any(ch in text for ch in _UR_CHARS):
+            return "ur"
+        norm = _normalize_arabic(text)
+        scores = {
+            "ur": _count_markers(norm, _UR_WORDS),
+            "fa": _count_markers(norm, _FA_WORDS),
+            "ar": _count_markers(norm, _AR_WORDS),
+        }
+        if max(scores.values()) >= 2:
+            return _detect_arabic_script(text)
+        return None
+    if _has_range(text, 0x0400, 0x04FF):
+        return "ru"
+    if _has_range(text, 0x4E00, 0x9FFF):
+        return "zh-CN"
+    return None
+
+
 # ---------------------------------------------------------------------------
 # Heurística de texto — alfabeto latino (stopwords)
 # ---------------------------------------------------------------------------
@@ -308,4 +387,51 @@ def detect_language(text: str, default: str = "pt-BR") -> str:
     best = max(scores, key=lambda k: (scores[k], k == "pt-BR"))
     if scores[best] == 0:
         return default
+    return best
+
+
+def detect_language_confident(text: str) -> str | None:
+    """Idioma do texto SÓ quando a evidência é inequívoca; senão None.
+
+    É o sinal que manda na resolução (`resolve_language`): a fala do
+    usuário vence preferência salva e language_code — mas só com
+    detecção confiante, pra palavra solta ou frase ambígua não
+    sequestrar a conversa de ninguém.
+
+    Confiante:
+    - escrita distinta presente (`_detect_script_confident`), com
+      evidência positiva nas escritas compartilhadas;
+    - alfabeto latino com placar de stopwords decisivo:
+      * vencedor com ≥2 marcadores e SEM empate no topo;
+      * sendo pt-BR o vencedor, basta isso — "me passa o link do
+        site" (pt 2 × nl 1) é pt-BR confiante;
+      * vencendo OUTRO idioma com algum marcador pt-BR no texto
+        (frase mista), exige folga: ≥3 marcadores E ≥ pt+2. Na
+        dúvida entre pt-BR e outro em frase curta mista, pt-BR
+        vence — o salvo/language_code decide.
+
+    NÃO confiante (retorna None): texto vazio, gibberish ("asdf qwer"
+    — placar 0 em tudo), palavra isolada ("hello", "obrigado" —
+    placar 1) e empate no topo do placar.
+    """
+    if not text or not text.strip():
+        return None
+    if _detect_by_script(text) is not None:
+        # Há escrita não-latina: ela decide — com evidência, ou nada.
+        return _detect_script_confident(text)
+    words = re.findall(r"[^\W\d_]+", text.lower())
+    if not words:
+        return None
+    scores = {lang: sum(1 for w in words if w in stops) for lang, stops in _STOPWORDS.items()}
+    best = max(scores, key=lambda k: (scores[k], k == "pt-BR"))
+    top = scores[best]
+    if top < 2:
+        return None
+    if any(scores[other] == top for other in scores if other != best):
+        return None  # empate no topo = ambíguo
+    if best == "pt-BR":
+        return "pt-BR"
+    pt = scores["pt-BR"]
+    if pt and top < max(3, pt + 2):
+        return None  # frase mista com pt: outro idioma só vence com folga
     return best
