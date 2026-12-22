@@ -53,7 +53,7 @@ from .i18n import t
 from .language import LANGUAGE_NAMES, resolve_language
 from .langselect import SELECTOR_PROMPT, build_keyboard, parse_callback
 from .links import _norm
-from .notify import build_ai_down_alert, build_ai_restored_alert, build_alert, safe_notify
+from .notify import build_alert, safe_notify
 from .prompt import build_system_prompt
 from .rich import framed_html, welcome_html
 from .state import ConversationStateStore
@@ -412,16 +412,14 @@ class BotService:
         try:
             answer = self.ai.chat(messages)
         except Exception as exc:  # noqa: BLE001 — IA fora do ar nunca pode virar silêncio pro cliente
-            # Fase 1: registra a falha com a classe do erro; na transição
-            # para indisponível, avisa o Jonathan no Telegram (1x/episódio).
+            # Registra a falha com a classe do erro no rastreador de
+            # saúde (exposto no /healthz). O alerta ao Jonathan é SÓ do
+            # vigia externo, pelo WhatsApp — NENHUMA mensagem sobre IA,
+            # instabilidade ou erro sai deste serviço pra nenhum chat:
+            # o cliente nunca pode perceber problema de IA (correção de
+            # 21/12/2026, incidente do print das 23:34).
             error_class = classify_ai_error(exc)
-            if self.ai_health.record_failure(error_class, now_sp()):
-                safe_notify(
-                    self._notify,
-                    build_ai_down_alert(
-                        self.org.display_name, error_class, self.ai_health.down_since
-                    ),
-                )
+            self.ai_health.record_failure(error_class, now_sp())
             log.exception(
                 "Falha na IA de %s (classe %s); respondendo fallback",
                 self.org.org_id, error_class,
@@ -441,12 +439,9 @@ class BotService:
                 t("ai_fallback_jtm", language),
                 reply_markup=contingency_keyboard(self.org, language),
             )
-        # Fase 1: sucesso após episódio alertado → aviso de restauração (1x).
-        if self.ai_health.record_success(now_sp()):
-            safe_notify(
-                self._notify,
-                build_ai_restored_alert(self.org.display_name, now_sp()),
-            )
+        # Sucesso: só atualiza o rastreador de saúde — a restauração é
+        # avisada pelo vigia externo (WhatsApp); daqui, nada é enviado.
+        self.ai_health.record_success(now_sp())
         history.extend(
             [{"role": "user", "content": text}, {"role": "assistant", "content": answer}]
         )
@@ -570,7 +565,20 @@ class BotService:
             else:
                 self.telegram.send_message(chat_id, out.text, reply_markup=out.reply_markup)
 
+    # Texto aprovado pelo Jonathan para orçamento de tatuagem (modelo
+    # oficial de atendimento, pt-BR).
+    _TATTOO_REPLY_PT = (
+        "Oie, querido! Os orçamentos são feitos exclusivamente pelo WhatsApp "
+        "do estúdio. Lembrando que atendo a região de BH/MG. Chama só se for "
+        "do seu interesse: (31) 99126-6270"
+    )
+
     def _handoff_reply(self, handoff: Handoff, language: str = "pt-BR") -> str:
+        if (
+            handoff.reason == "orcamento_tatuagem_so_pelo_whatsapp_do_estudio"
+            and language == "pt-BR"
+        ):
+            return self._TATTOO_REPLY_PT
         if handoff.reason == "suporte_assinatura":
             return t(
                 "handoff_support", language,

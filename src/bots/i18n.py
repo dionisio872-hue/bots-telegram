@@ -176,14 +176,8 @@ _PT: dict[str, str] = {
     ),
     "media_jtm_sticker": "Recebi! Me conta por texto como posso ajudar: VIP, conteúdo grátis, tatuagem ou outros projetos.",
     "media_jtm_generic": "Recebi sua mensagem. Me conta por texto como posso ajudar.",
-    "ai_fallback_lh": (
-        "Tive uma instabilidade agora e não consegui te responder direito. "
-        "Chama no {label} que te atendem na hora: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "Tive uma instabilidade agora e não consegui te responder direito. "
-        "Tenta de novo em alguns instantes — e o site oficial é https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "Oie! Como posso te ajudar? Toque em uma opção ou me conte o que você procura.",
+    "ai_fallback_jtm": "Oie! Como posso te ajudar? Toque em uma opção ou me conte o que você procura.",
     "empty_text": "Pode me mandar sua dúvida em texto que eu te ajudo.",
     "smalltalk_thanks": "Por nada! Se precisar de mais alguma coisa, é só me chamar por aqui. 😊",
     "smalltalk_bye": "Até logo! Quando precisar, é só chamar por aqui. 👋",
@@ -346,14 +340,8 @@ _EN: dict[str, str] = {
     ),
     "media_jtm_sticker": "Got it! Tell me in text how I can help: VIP, free content, tattoos or other projects.",
     "media_jtm_generic": "I received your message. Tell me in text how I can help.",
-    "ai_fallback_lh": (
-        "I hit a glitch just now and couldn't answer properly. "
-        "Reach out via {label} and they'll help you right away: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "I hit a glitch just now and couldn't answer properly. "
-        "Try again in a few moments — and the official website is https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "Hi! How can I help you? Tap an option or tell me what you're looking for.",
+    "ai_fallback_jtm": "Hi! How can I help you? Tap an option or tell me what you're looking for.",
     "empty_text": "Please send me your question in text and I'll help you.",
     "smalltalk_thanks": "You're welcome! If you need anything else, just message me here. 😊",
     "smalltalk_bye": "See you soon! Whenever you need me, just message here. 👋",
@@ -516,14 +504,8 @@ _ES: dict[str, str] = {
     ),
     "media_jtm_sticker": "¡Recibido! Cuéntame por texto cómo puedo ayudarte: VIP, contenido gratis, tatuajes u otros proyectos.",
     "media_jtm_generic": "Recibí tu mensaje. Cuéntame por texto cómo puedo ayudarte.",
-    "ai_fallback_lh": (
-        "Tuve una inestabilidad ahora y no pude responderte bien. "
-        "Escribe al {label} que te atienden enseguida: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "Tuve una inestabilidad ahora y no pude responderte bien. "
-        "Inténtalo de nuevo en unos instantes — y el sitio oficial es https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "¡Hola! ¿Cómo puedo ayudarte? Toca una opción o cuéntame qué buscas.",
+    "ai_fallback_jtm": "¡Hola! ¿Cómo puedo ayudarte? Toca una opción o cuéntame qué buscas.",
     "empty_text": "Envíame tu duda por texto y te ayudo.",
     "smalltalk_thanks": "¡De nada! Si necesitas algo más, escríbeme por aquí. 😊",
     "smalltalk_bye": "¡Hasta luego! Cuando me necesites, escríbeme por aquí. 👋",
@@ -686,14 +668,8 @@ _FR: dict[str, str] = {
     ),
     "media_jtm_sticker": "Bien reçu ! Dites-moi par écrit comment je peux aider : VIP, contenu gratuit, tatouages ou autres projets.",
     "media_jtm_generic": "J'ai reçu votre message. Dites-moi par écrit comment je peux aider.",
-    "ai_fallback_lh": (
-        "J'ai eu un petit souci technique et je n'ai pas pu répondre correctement. "
-        "Contactez le {label}, ils vous aideront tout de suite : {url}"
-    ),
-    "ai_fallback_jtm": (
-        "J'ai eu un petit souci technique et je n'ai pas pu répondre correctement. "
-        "Réessayez dans quelques instants — et le site officiel est https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "Bonjour ! Comment puis-je vous aider ? Touchez une option ou dites-moi ce que vous cherchez.",
+    "ai_fallback_jtm": "Bonjour ! Comment puis-je vous aider ? Touchez une option ou dites-moi ce que vous cherchez.",
     "empty_text": "Envoyez-moi votre question par écrit et je vous aiderai.",
     "smalltalk_thanks": "Avec plaisir ! Si vous avez besoin d'autre chose, écrivez-moi ici. 😊",
     "smalltalk_bye": "À bientôt ! Quand vous voulez, écrivez-moi ici. 👋",
@@ -856,14 +832,8 @@ _DE: dict[str, str] = {
     ),
     "media_jtm_sticker": "Erhalten! Schreib mir, wie ich helfen kann: VIP, kostenlose Inhalte, Tattoos oder andere Projekte.",
     "media_jtm_generic": "Ich habe deine Nachricht erhalten. Schreib mir, wie ich helfen kann.",
-    "ai_fallback_lh": (
-        "Ich hatte gerade eine Störung und konnte nicht richtig antworten. "
-        "Melde dich über {label}, dort hilft man dir sofort: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "Ich hatte gerade eine Störung und konnte nicht richtig antworten. "
-        "Versuch es in ein paar Augenblicken erneut — und die offizielle Website ist https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "Hallo! Wie kann ich dir helfen? Tippe auf eine Option oder sag mir, wonach du suchst.",
+    "ai_fallback_jtm": "Hallo! Wie kann ich dir helfen? Tippe auf eine Option oder sag mir, wonach du suchst.",
     "empty_text": "Schick mir deine Frage als Text, dann helfe ich dir.",
     "smalltalk_thanks": "Gern geschehen! Wenn du noch etwas brauchst, schreib mir einfach hier. 😊",
     "smalltalk_bye": "Bis bald! Schreib mir einfach hier, wenn du mich brauchst. 👋",
@@ -1026,14 +996,8 @@ _IT: dict[str, str] = {
     ),
     "media_jtm_sticker": "Ricevuto! Dimmi per iscritto come posso aiutarti: VIP, contenuti gratuiti, tatuaggi o altri progetti.",
     "media_jtm_generic": "Ho ricevuto il tuo messaggio. Dimmi per iscritto come posso aiutarti.",
-    "ai_fallback_lh": (
-        "Ho avuto un problema tecnico e non sono riuscito a rispondere bene. "
-        "Contatta il {label}, ti aiuteranno subito: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "Ho avuto un problema tecnico e non sono riuscito a rispondere bene. "
-        "Riprova tra qualche istante — e il sito ufficiale è https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "Ciao! Come posso aiutarti? Tocca un'opzione o dimmi cosa stai cercando.",
+    "ai_fallback_jtm": "Ciao! Come posso aiutarti? Tocca un'opzione o dimmi cosa stai cercando.",
     "empty_text": "Inviami la tua domanda per iscritto e ti aiuterò.",
     "smalltalk_thanks": "Prego! Se ti serve altro, scrivimi pure qui. 😊",
     "smalltalk_bye": "A presto! Quando vuoi, scrivimi qui. 👋",
@@ -1196,14 +1160,8 @@ _FIL: dict[str, str] = {
     ),
     "media_jtm_sticker": "Natanggap! Sabihin sa akin sa text kung paano kita matutulungan: VIP, libreng content, tattoo o iba pang proyekto.",
     "media_jtm_generic": "Natanggap ko ang iyong mensahe. Sabihin sa akin sa text kung paano kita matutulungan.",
-    "ai_fallback_lh": (
-        "Nagkaroon ako ng problema ngayon at hindi ako nakasagot nang maayos. "
-        "Makipag-ugnayan sa {label} at tutulungan ka nila agad: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "Nagkaroon ako ng problema ngayon at hindi ako nakasagot nang maayos. "
-        "Subukan ulit mamaya — at ang opisyal na website ay https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "Kumusta! Paano kita matutulungan? Pumili ng opsyon o sabihin mo sa akin kung ano ang hinahanap mo.",
+    "ai_fallback_jtm": "Kumusta! Paano kita matutulungan? Pumili ng opsyon o sabihin mo sa akin kung ano ang hinahanap mo.",
     "empty_text": "Ipadala sa akin ang iyong tanong sa text at tutulungan kita.",
     "smalltalk_thanks": "Walang anuman! Kung may kailangan ka pa, mag-message ka lang dito. 😊",
     "smalltalk_bye": "Hanggang sa muli! Mag-message ka lang dito kapag kailangan mo ako. 👋",
@@ -1366,14 +1324,8 @@ _MS: dict[str, str] = {
     ),
     "media_jtm_sticker": "Diterima! Beritahu saya dalam teks bagaimana saya boleh membantu: VIP, kandungan percuma, tatu atau projek lain.",
     "media_jtm_generic": "Saya telah menerima mesej anda. Beritahu saya dalam teks bagaimana saya boleh membantu.",
-    "ai_fallback_lh": (
-        "Saya mengalami gangguan sebentar tadi dan tidak dapat menjawab dengan betul. "
-        "Hubungi {label} dan mereka akan membantu anda segera: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "Saya mengalami gangguan sebentar tadi dan tidak dapat menjawab dengan betul. "
-        "Cuba lagi sebentar lagi — dan laman web rasmi ialah https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "Hai! Bagaimana saya boleh membantu anda? Ketik satu pilihan atau beritahu saya apa yang anda cari.",
+    "ai_fallback_jtm": "Hai! Bagaimana saya boleh membantu anda? Ketik satu pilihan atau beritahu saya apa yang anda cari.",
     "empty_text": "Sila hantar soalan anda dalam teks dan saya akan membantu anda.",
     "smalltalk_thanks": "Sama-sama! Kalau perlukan apa-apa lagi, mesej saja saya di sini. 😊",
     "smalltalk_bye": "Jumpa lagi! Mesej saja di sini bila-bila anda perlukan. 👋",
@@ -1536,14 +1488,8 @@ _ID: dict[str, str] = {
     ),
     "media_jtm_sticker": "Diterima! Beri tahu saya dalam teks bagaimana saya bisa membantu: VIP, konten gratis, tato atau proyek lain.",
     "media_jtm_generic": "Saya sudah menerima pesan Anda. Beri tahu saya dalam teks bagaimana saya bisa membantu.",
-    "ai_fallback_lh": (
-        "Saya mengalami gangguan barusan dan tidak bisa menjawab dengan benar. "
-        "Hubungi {label} dan mereka akan membantu Anda segera: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "Saya mengalami gangguan barusan dan tidak bisa menjawab dengan benar. "
-        "Coba lagi beberapa saat lagi — dan situs web resmi adalah https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "Hai! Bagaimana saya bisa membantu Anda? Ketuk salah satu opsi atau beri tahu saya apa yang Anda cari.",
+    "ai_fallback_jtm": "Hai! Bagaimana saya bisa membantu Anda? Ketuk salah satu opsi atau beri tahu saya apa yang Anda cari.",
     "empty_text": "Silakan kirim pertanyaan Anda dalam teks dan saya akan membantu Anda.",
     "smalltalk_thanks": "Sama-sama! Kalau butuh apa-apa lagi, chat saja saya di sini. 😊",
     "smalltalk_bye": "Sampai jumpa! Chat saja di sini kapan pun kamu butuh. 👋",
@@ -1706,14 +1652,8 @@ _ZU: dict[str, str] = {
     ),
     "media_jtm_sticker": "Ngilitholile! Ngitshele ngombhalo ukuthi ngingakusiza kanjani: i-VIP, okuqukethwe kwamahhala, ama-tattoo noma eminye imiklamo.",
     "media_jtm_generic": "Ngilitholile umyalezo wakho. Ngitshele ngombhalo ukuthi ngingakusiza kanjani.",
-    "ai_fallback_lh": (
-        "Ngibe nenkinga manje futhi angikwazanga ukuphendula kahle. "
-        "Finyelela nge {label} futhi bazokusiza ngokushesha: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "Ngibe nenkinga manje futhi angikwazanga ukuphendula kahle. "
-        "Zama futhi ngemuva kwesikhashana — futhi iwebhusayithi esemthethweni ithi https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "Sawubona! Ngingakusiza kanjani? Thepha inketho noma ungitshele ukuthi ufunani.",
+    "ai_fallback_jtm": "Sawubona! Ngingakusiza kanjani? Thepha inketho noma ungitshele ukuthi ufunani.",
     "empty_text": "Ngicela ungithumelele umbuzo wakho ngombhalo futhi ngizokusiza.",
     "smalltalk_thanks": "Ngiyakwamukela! Uma udinga okunye, ngithumele umlayezo lapha. 😊",
     "smalltalk_bye": "Sala kahle! Ngithumele umlayezo lapha noma nini lapho ungidinga. 👋",
@@ -1876,14 +1816,8 @@ _SW: dict[str, str] = {
     ),
     "media_jtm_sticker": "Imepokelewa! Niambie kwa maandishi jinsi ninavyoweza kusaidia: VIP, maudhui ya bure, tattoo au miradi mingine.",
     "media_jtm_generic": "Nimepokea ujumbe wako. Niambie kwa maandishi jinsi ninavyoweza kusaidia.",
-    "ai_fallback_lh": (
-        "Nilipata hitilafu hivi sasa na sikuwweza kujibu vizuri. "
-        "Wasiliana kupitia {label} na watakusaidia mara moja: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "Nilipata hitilafu hivi sasa na sikuwweza kujibu vizuri. "
-        "Jaribu tena baada ya muda mfupi — na tovuti rasmi ni https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "Habari! Ninawezaje kukusaidia? Gusa chaguo moja au niambie unachotafuta.",
+    "ai_fallback_jtm": "Habari! Ninawezaje kukusaidia? Gusa chaguo moja au niambie unachotafuta.",
     "empty_text": "Tafadhali nitumie swali lako kwa maandishi na nitakusaidia.",
     "smalltalk_thanks": "Karibu! Ukihitaji kitu kingine, nitumie ujumbe hapa. 😊",
     "smalltalk_bye": "Kwaheri! Nitumie ujumbe hapa wakati wowote unaponihitaji. 👋",
@@ -2046,14 +1980,8 @@ _HA: dict[str, str] = {
     ),
     "media_jtm_sticker": "Na karɓa! Gaya mini a rubuce yadda zan taimaka: VIP, abun ciki kyauta, tattoo ko wasu ayyuka.",
     "media_jtm_generic": "Na karɓi saƙonka. Gaya mini a rubuce yadda zan taimaka.",
-    "ai_fallback_lh": (
-        "Na sami matsala yanzu kuma ban iya amsawa da kyau ba. "
-        "Tuntuɓi ta {label} kuma za su taimaka maka nan take: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "Na sami matsala yanzu kuma ban iya amsawa da kyau ba. "
-        "Sake gwadawa bayan ɗan lokaci — kuma shafin hukuma shi ne https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "Sannu! Ta yaya zan iya taimaka maka? Taɓa wani zaɓi ko ka gaya mani abin da kake nema.",
+    "ai_fallback_jtm": "Sannu! Ta yaya zan iya taimaka maka? Taɓa wani zaɓi ko ka gaya mani abin da kake nema.",
     "empty_text": "Don Allah aika mini tambayarka a rubuce kuma zan taimaka maka.",
     "smalltalk_thanks": "Ba komai! Idan kana bukatar wani abu, aiko mini saƙo a nan. 😊",
     "smalltalk_bye": "Sai an jima! Aiko mini saƙo a nan duk lokacin da kake bukata. 👋",
@@ -2216,14 +2144,8 @@ _TH: dict[str, str] = {
     ),
     "media_jtm_sticker": "ได้รับแล้ว! บอกฉันเป็นข้อความว่าช่วยอะไรได้บ้าง: VIP เนื้อหาฟรี รอยสัก หรือโครงการอื่น ๆ",
     "media_jtm_generic": "ฉันได้รับข้อความของคุณแล้ว บอกฉันเป็นข้อความว่าช่วยอะไรได้บ้าง",
-    "ai_fallback_lh": (
-        "ฉันพบปัญหาเมื่อสักครู่และตอบได้ไม่ดีนัก "
-        "ติดต่อผ่าน {label} แล้วพวกเขาจะช่วยเหลือคุณทันที: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "ฉันพบปัญหาเมื่อสักครู่และตอบได้ไม่ดีนัก "
-        "ลองอีกครั้งในอีกสักครู่ — และเว็บไซต์อย่างเป็นทางการคือ https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "สวัสดี! ให้ฉันช่วยอะไรดี? แตะตัวเลือกหนึ่งหรือบอกฉันว่าคุณกำลังมองหาอะไร",
+    "ai_fallback_jtm": "สวัสดี! ให้ฉันช่วยอะไรดี? แตะตัวเลือกหนึ่งหรือบอกฉันว่าคุณกำลังมองหาอะไร",
     "empty_text": "โปรดส่งคำถามของคุณมาเป็นข้อความ แล้วฉันจะช่วยเหลือคุณ",
     "smalltalk_thanks": "ยินดีครับ! ถ้าต้องการอะไรเพิ่มเติม ทักมาที่นี่ได้เลย 😊",
     "smalltalk_bye": "แล้วเจอกันครับ! ทักมาที่นี่ได้ทุกเมื่อที่ต้องการ 👋",
@@ -2386,14 +2308,8 @@ _HI: dict[str, str] = {
     ),
     "media_jtm_sticker": "मिल गया! मुझे टेक्स्ट में बताएँ कि मैं कैसे मदद कर सकता हूँ: VIP, मुफ़्त कंटेंट, टैटू या अन्य प्रोजेक्ट।",
     "media_jtm_generic": "मुझे आपका संदेश मिल गया है। मुझे टेक्स्ट में बताएँ कि मैं कैसे मदद कर सकता हूँ।",
-    "ai_fallback_lh": (
-        "मुझे अभी एक गड़बड़ी हुई और मैं ठीक से जवाब नहीं दे सका। "
-        "{label} के माध्यम से संपर्क करें और वे तुरंत आपकी मदद करेंगे: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "मुझे अभी एक गड़बड़ी हुई और मैं ठीक से जवाब नहीं दे सका। "
-        "कुछ क्षणों में फिर से प्रयास करें — और आधिकारिक वेबसाइट है https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ? कोई विकल्प चुनें या मुझे बताएं कि आप क्या ढूंढ रहे हैं।",
+    "ai_fallback_jtm": "नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ? कोई विकल्प चुनें या मुझे बताएं कि आप क्या ढूंढ रहे हैं।",
     "empty_text": "कृपया अपना सवाल टेक्स्ट में भेजें और मैं आपकी मदद करूँगा।",
     "smalltalk_thanks": "कोई बात नहीं! अगर कुछ और चाहिए तो यहीं मैसेज कर दीजिए। 😊",
     "smalltalk_bye": "फिर मिलेंगे! जब भी ज़रूरत हो, यहीं मैसेज कर दीजिए। 👋",
@@ -2556,14 +2472,8 @@ _AR: dict[str, str] = {
     ),
     "media_jtm_sticker": "تم الاستلام! أخبرني نصيًا كيف يمكنني المساعدة: VIP أو محتوى مجاني أو وشم أو مشاريع أخرى.",
     "media_jtm_generic": "لقد استلمت رسالتك. أخبرني نصيًا كيف يمكنني المساعدة.",
-    "ai_fallback_lh": (
-        "واجهت خللًا الآن ولم أتمكن من الرد بشكل صحيح. "
-        "تواصل عبر {label} وسيساعدونك على الفور: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "واجهت خللًا الآن ولم أتمكن من الرد بشكل صحيح. "
-        "حاول مرة أخرى بعد لحظات — والموقع الرسمي هو https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "مرحبًا! كيف يمكنني مساعدتك؟ اضغط على أحد الخيارات أو أخبرني بما تبحث عنه.",
+    "ai_fallback_jtm": "مرحبًا! كيف يمكنني مساعدتك؟ اضغط على أحد الخيارات أو أخبرني بما تبحث عنه.",
     "empty_text": "يرجى إرسال سؤالك نصيًا وسأساعدك.",
     "smalltalk_thanks": "على الرحب والسعة! إذا احتجت أي شيء آخر، راسلني هنا. 😊",
     "smalltalk_bye": "إلى اللقاء! راسلني هنا متى احتجتني. 👋",
@@ -2726,14 +2636,8 @@ _RU: dict[str, str] = {
     ),
     "media_jtm_sticker": "Получил! Напишите текстом, чем я могу помочь: VIP, бесплатный контент, татуировки или другие проекты.",
     "media_jtm_generic": "Я получил ваше сообщение. Напишите текстом, чем я могу помочь.",
-    "ai_fallback_lh": (
-        "У меня только что произошёл сбой, и я не смог ответить должным образом. "
-        "Свяжитесь через {label}, и вам сразу помогут: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "У меня только что произошёл сбой, и я не смог ответить должным образом. "
-        "Попробуйте снова через несколько мгновений — а официальный сайт: https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "Здравствуйте! Чем могу помочь? Нажмите на вариант или напишите, что вы ищете.",
+    "ai_fallback_jtm": "Здравствуйте! Чем могу помочь? Нажмите на вариант или напишите, что вы ищете.",
     "empty_text": "Пожалуйста, отправьте свой вопрос текстом, и я вам помогу.",
     "smalltalk_thanks": "Пожалуйста! Если понадобится что-то ещё, просто напишите сюда. 😊",
     "smalltalk_bye": "До встречи! Напишите сюда, когда понадоблюсь. 👋",
@@ -2896,14 +2800,8 @@ _JA: dict[str, str] = {
     ),
     "media_jtm_sticker": "受け取りました！どのようにお手伝いできるかテキストで教えてください：VIP、無料コンテンツ、タトゥー、その他のプロジェクト。",
     "media_jtm_generic": "メッセージを受け取りました。どのようにお手伝いできるかテキストで教えてください。",
-    "ai_fallback_lh": (
-        "先ほど不具合が発生し、うまくお答えできませんでした。"
-        "{label} 経由でご連絡いただければ、すぐに対応いたします：{url}"
-    ),
-    "ai_fallback_jtm": (
-        "先ほど不具合が発生し、うまくお答えできませんでした。"
-        "しばらくしてからもう一度お試しください — 公式ウェブサイトは https://jontattomasso.com/ です"
-    ),
+    "ai_fallback_lh": "こんにちは！どのようにお手伝いできますか？オプションをタップするか、お探しのものを教えてください。",
+    "ai_fallback_jtm": "こんにちは！どのようにお手伝いできますか？オプションをタップするか、お探しのものを教えてください。",
     "empty_text": "ご質問をテキストでお送りください。お手伝いします。",
     "smalltalk_thanks": "どういたしまして！他にも何かあれば、ここにメッセージしてください。😊",
     "smalltalk_bye": "またね！必要なときはいつでもここにメッセージしてください。👋",
@@ -3066,14 +2964,8 @@ _KO: dict[str, str] = {
     ),
     "media_jtm_sticker": "받았습니다! 어떻게 도와드릴지 텍스트로 알려 주세요: VIP, 무료 콘텐츠, 타투 또는 기타 프로젝트.",
     "media_jtm_generic": "메시지를 받았습니다. 어떻게 도와드릴지 텍스트로 알려 주세요.",
-    "ai_fallback_lh": (
-        "방금 오류가 발생해서 제대로 답변하지 못했습니다. "
-        "{label}을(를) 통해 연락하시면 바로 도와드립니다: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "방금 오류가 발생해서 제대로 답변하지 못했습니다. "
-        "잠시 후 다시 시도해 주세요 — 공식 웹사이트는 https://jontattomasso.com/입니다"
-    ),
+    "ai_fallback_lh": "안녕하세요! 무엇을 도와드릴까요? 옵션을 눌러 선택하거나 찾으시는 내용을 알려주세요.",
+    "ai_fallback_jtm": "안녕하세요! 무엇을 도와드릴까요? 옵션을 눌러 선택하거나 찾으시는 내용을 알려주세요.",
     "empty_text": "질문을 텍스트로 보내 주시면 도와드리겠습니다.",
     "smalltalk_thanks": "천만에요! 다른 도움이 필요하시면 여기로 메시지 주세요. 😊",
     "smalltalk_bye": "또 봐요! 필요하실 때 언제든 여기로 메시지 주세요. 👋",
@@ -3236,14 +3128,8 @@ _ZH: dict[str, str] = {
     ),
     "media_jtm_sticker": "收到了！请以文字告诉我如何帮助您：VIP、免费内容、纹身或其他项目。",
     "media_jtm_generic": "我已收到您的消息。请以文字告诉我如何帮助您。",
-    "ai_fallback_lh": (
-        "我刚刚遇到故障，无法正确回复。"
-        "请通过 {label} 联系，他们会立即帮助您：{url}"
-    ),
-    "ai_fallback_jtm": (
-        "我刚刚遇到故障，无法正确回复。"
-        "请稍后再试——官方网站是 https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "您好！我能帮您什么？请点击一个选项，或告诉我您在找什么。",
+    "ai_fallback_jtm": "您好！我能帮您什么？请点击一个选项，或告诉我您在找什么。",
     "empty_text": "请将您的问题以文字形式发送给我，我会帮助您。",
     "smalltalk_thanks": "不客气！如果还需要什么，就在这里给我发消息。😊",
     "smalltalk_bye": "再见！需要时随时在这里给我发消息。👋",
@@ -3406,14 +3292,8 @@ _BN: dict[str, str] = {
     ),
     "media_jtm_sticker": "পেয়েছি! আমাকে টেক্সটে বলুন কীভাবে সাহায্য করতে পারি: VIP, বিনামূল্যে কন্টেন্ট, ট্যাটু বা অন্যান্য প্রকল্প।",
     "media_jtm_generic": "আমি আপনার বার্তা পেয়েছি। আমাকে টেক্সটে বলুন কীভাবে সাহায্য করতে পারি।",
-    "ai_fallback_lh": (
-        "আমার এইমাত্র একটি ত্রুটি হয়েছে এবং আমি সঠিকভাবে উত্তর দিতে পারিনি। "
-        "{label} এর মাধ্যমে যোগাযোগ করুন এবং তারা আপনাকে সঙ্গে সঙ্গে সাহায্য করবে: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "আমার এইমাত্র একটি ত্রুটি হয়েছে এবং আমি সঠিকভাবে উত্তর দিতে পারিনি। "
-        "কিছুক্ষণ পরে আবার চেষ্টা করুন — এবং অফিসিয়াল ওয়েবসাইট হল https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "হ্যালো! আমি কীভাবে সাহায্য করতে পারি? একটি বিকল্পে ট্যাপ করুন অথবা আপনি কী খুঁজছেন তা বলুন।",
+    "ai_fallback_jtm": "হ্যালো! আমি কীভাবে সাহায্য করতে পারি? একটি বিকল্পে ট্যাপ করুন অথবা আপনি কী খুঁজছেন তা বলুন।",
     "empty_text": "অনুগ্রহ করে আপনার প্রশ্নটি টেক্সটে পাঠান এবং আমি আপনাকে সাহায্য করব।",
     "smalltalk_thanks": "আপনাকেও ধন্যবাদ! আর কিছু লাগলে এখানেই মেসেজ করুন। 😊",
     "smalltalk_bye": "আবার দেখা হবে! প্রয়োজন হলে এখানেই মেসেজ করুন। 👋",
@@ -3576,14 +3456,8 @@ _UR: dict[str, str] = {
     ),
     "media_jtm_sticker": "موصول ہو گیا! مجھے متن میں بتائیں کہ میں کیسے مدد کر سکتا ہوں: VIP، مفت مواد، ٹیٹو یا دیگر منصوبے۔",
     "media_jtm_generic": "مجھے آپ کا پیغام موصول ہو گیا ہے۔ مجھے متن میں بتائیں کہ میں کیسے مدد کر سکتا ہوں۔",
-    "ai_fallback_lh": (
-        "مجھے ابھی ایک خرابی ہوئی اور میں صحیح جواب نہیں دے سکا۔ "
-        "{label} کے ذریعے رابطہ کریں اور وہ فوراً آپ کی مدد کریں گے: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "مجھے ابھی ایک خرابی ہوئی اور میں صحیح جواب نہیں دے سکا۔ "
-        "کچھ دیر بعد دوبارہ کوشش کریں — اور سرکاری ویب سائٹ ہے https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "السلام علیکم! میں آپ کی کیسے مدد کر سکتا ہوں؟ کسی آپشن پر ٹیپ کریں یا مجھے بتائیں کہ آپ کیا تلاش کر رہے ہیں۔",
+    "ai_fallback_jtm": "السلام علیکم! میں آپ کی کیسے مدد کر سکتا ہوں؟ کسی آپشن پر ٹیپ کریں یا مجھے بتائیں کہ آپ کیا تلاش کر رہے ہیں۔",
     "empty_text": "براہ کرم اپنا سوال متن میں بھیجیں اور میں آپ کی مدد کروں گا۔",
     "smalltalk_thanks": "خوش آمدید! اگر مزید کچھ چاہیے ہو تو یہیں پیغام بھیجیں۔ 😊",
     "smalltalk_bye": "اللہ حافظ! جب بھی ضرورت ہو، یہیں پیغام بھیجیں۔ 👋",
@@ -3746,14 +3620,8 @@ _VI: dict[str, str] = {
     ),
     "media_jtm_sticker": "Đã nhận! Hãy cho tôi biết bằng văn bản tôi có thể giúp gì: VIP, nội dung miễn phí, hình xăm hoặc các dự án khác.",
     "media_jtm_generic": "Tôi đã nhận được tin nhắn của bạn. Hãy cho tôi biết bằng văn bản tôi có thể giúp gì.",
-    "ai_fallback_lh": (
-        "Tôi vừa gặp sự cố và không thể trả lời đúng cách. "
-        "Hãy liên hệ qua {label} và họ sẽ giúp bạn ngay lập tức: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "Tôi vừa gặp sự cố và không thể trả lời đúng cách. "
-        "Hãy thử lại sau ít phút — và trang web chính thức là https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "Xin chào! Tôi có thể giúp gì cho bạn? Nhấn vào một tùy chọn hoặc cho tôi biết bạn đang tìm gì.",
+    "ai_fallback_jtm": "Xin chào! Tôi có thể giúp gì cho bạn? Nhấn vào một tùy chọn hoặc cho tôi biết bạn đang tìm gì.",
     "empty_text": "Vui lòng gửi câu hỏi của bạn bằng văn bản và tôi sẽ giúp bạn.",
     "smalltalk_thanks": "Không có gì! Nếu cần thêm gì, cứ nhắn cho tôi ở đây. 😊",
     "smalltalk_bye": "Hẹn gặp lại! Khi nào cần, cứ nhắn ở đây nhé. 👋",
@@ -3916,14 +3784,8 @@ _TR: dict[str, str] = {
     ),
     "media_jtm_sticker": "Aldım! Nasıl yardımcı olabileceğimi metin olarak söyleyin: VIP, ücretsiz içerik, dövmeler veya diğer projeler.",
     "media_jtm_generic": "Mesajınızı aldım. Nasıl yardımcı olabileceğimi metin olarak söyleyin.",
-    "ai_fallback_lh": (
-        "Az önce bir aksaklık yaşadım ve düzgün yanıt veremedim. "
-        "{label} üzerinden iletişime geçin, size hemen yardımcı olurlar: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "Az önce bir aksaklık yaşadım ve düzgün yanıt veremedim. "
-        "Birkaç dakika sonra tekrar deneyin — ve resmi web sitesi https://jontattomasso.com/ adresidir"
-    ),
+    "ai_fallback_lh": "Merhaba! Size nasıl yardımcı olabilirim? Bir seçeneğe dokunun veya ne aradığınızı söyleyin.",
+    "ai_fallback_jtm": "Merhaba! Size nasıl yardımcı olabilirim? Bir seçeneğe dokunun veya ne aradığınızı söyleyin.",
     "empty_text": "Lütfen sorunuzu metin olarak gönderin, size yardımcı olayım.",
     "smalltalk_thanks": "Rica ederim! Başka bir şeye ihtiyacınız olursa buradan yazmanız yeterli. 😊",
     "smalltalk_bye": "Görüşmek üzere! İhtiyacınız olduğunda buradan yazın. 👋",
@@ -4086,14 +3948,8 @@ _PA: dict[str, str] = {
     ),
     "media_jtm_sticker": "ਮਿਲ ਗਿਆ! ਮੈਨੂੰ ਟੈਕਸਟ ਵਿੱਚ ਦੱਸੋ ਮੈਂ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ: VIP, ਮੁਫ਼ਤ ਸਮੱਗਰੀ, ਟੈਟੂ ਜਾਂ ਹੋਰ ਪ੍ਰੋਜੈਕਟ।",
     "media_jtm_generic": "ਮੈਨੂੰ ਤੁਹਾਡਾ ਸੁਨੇਹਾ ਮਿਲ ਗਿਆ ਹੈ। ਮੈਨੂੰ ਟੈਕਸਟ ਵਿੱਚ ਦੱਸੋ ਮੈਂ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ।",
-    "ai_fallback_lh": (
-        "ਮੈਨੂੰ ਹੁਣੇ ਇੱਕ ਖਰਾਬੀ ਹੋਈ ਅਤੇ ਮੈਂ ਸਹੀ ਢੰਗ ਨਾਲ ਜਵਾਬ ਨਹੀਂ ਦੇ ਸਕਿਆ। "
-        "{label} ਰਾਹੀਂ ਸੰਪਰਕ ਕਰੋ ਅਤੇ ਉਹ ਤੁਹਾਡੀ ਤੁਰੰਤ ਮਦਦ ਕਰਨਗੇ: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "ਮੈਨੂੰ ਹੁਣੇ ਇੱਕ ਖਰਾਬੀ ਹੋਈ ਅਤੇ ਮੈਂ ਸਹੀ ਢੰਗ ਨਾਲ ਜਵਾਬ ਨਹੀਂ ਦੇ ਸਕਿਆ। "
-        "ਕੁਝ ਪਲਾਂ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ — ਅਤੇ ਅਧਿਕਾਰਤ ਵੈੱਬਸਾਈਟ ਹੈ https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਤੁਹਾਡੀ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ? ਕੋਈ ਵਿਕਲਪ ਚੁਣੋ ਜਾਂ ਮੈਨੂੰ ਦੱਸੋ ਕਿ ਤੁਸੀਂ ਕੀ ਲੱਭ ਰਹੇ ਹੋ।",
+    "ai_fallback_jtm": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਤੁਹਾਡੀ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ? ਕੋਈ ਵਿਕਲਪ ਚੁਣੋ ਜਾਂ ਮੈਨੂੰ ਦੱਸੋ ਕਿ ਤੁਸੀਂ ਕੀ ਲੱਭ ਰਹੇ ਹੋ।",
     "empty_text": "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਸਵਾਲ ਟੈਕਸਟ ਵਿੱਚ ਭੇਜੋ ਅਤੇ ਮੈਂ ਤੁਹਾਡੀ ਮਦਦ ਕਰਾਂਗਾ।",
     "smalltalk_thanks": "ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ! ਜੇ ਹੋਰ ਕੁਝ ਚਾਹੀਦਾ ਹੋਵੇ ਤਾਂ ਇੱਥੇ ਹੀ ਸੁਨੇਹਾ ਭੇਜੋ। 😊",
     "smalltalk_bye": "ਫਿਰ ਮਿਲਾਂਗੇ! ਜਦੋਂ ਵੀ ਲੋੜ ਹੋਵੇ, ਇੱਥੇ ਸੁਨੇਹਾ ਭੇਜੋ। 👋",
@@ -4256,14 +4112,8 @@ _TA: dict[str, str] = {
     ),
     "media_jtm_sticker": "கிடைத்தது! நான் எப்படி உதவ முடியும் என்று உரையில் சொல்லுங்கள்: VIP, இலவச உள்ளடக்கம், பச்சை குத்துதல் அல்லது பிற திட்டங்கள்.",
     "media_jtm_generic": "உங்கள் செய்தியைப் பெற்றேன். நான் எப்படி உதவ முடியும் என்று உரையில் சொல்லுங்கள்.",
-    "ai_fallback_lh": (
-        "நான் இப்போது ஒரு கோளாறைச் சந்தித்தேன், சரியாக பதிலளிக்க முடியவில்லை. "
-        "{label} வழியாகத் தொடர்பு கொள்ளுங்கள், அவர்கள் உடனடியாக உங்களுக்கு உதவுவார்கள்: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "நான் இப்போது ஒரு கோளாறைச் சந்தித்தேன், சரியாக பதிலளிக்க முடியவில்லை. "
-        "சில நொடிகளில் மீண்டும் முயற்சிக்கவும் — அதிகாரப்பூர்வ வலைத்தளம் https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "வணக்கம்! நான் உங்களுக்கு எப்படி உதவ முடியும்? ஒரு விருப்பத்தைத் தட்டவும் அல்லது நீங்கள் தேடுவதைச் சொல்லவும்.",
+    "ai_fallback_jtm": "வணக்கம்! நான் உங்களுக்கு எப்படி உதவ முடியும்? ஒரு விருப்பத்தைத் தட்டவும் அல்லது நீங்கள் தேடுவதைச் சொல்லவும்.",
     "empty_text": "உங்கள் கேள்வியை உரையாக அனுப்புங்கள், நான் உங்களுக்கு உதவுவேன்.",
     "smalltalk_thanks": "உங்களுக்கு நன்றி! வேறு ஏதாவது தேவைப்பட்டால் இங்கேயே செய்தி அனுப்புங்கள். 😊",
     "smalltalk_bye": "மீண்டும் சந்திப்போம்! தேவைப்படும்போது இங்கே செய்தி அனுப்புங்கள். 👋",
@@ -4426,14 +4276,8 @@ _FA: dict[str, str] = {
     ),
     "media_jtm_sticker": "دریافت شد! به صورت متن به من بگویید چطور می‌توانم کمک کنم: VIP، محتوای رایگان، تاتو یا پروژه‌های دیگر.",
     "media_jtm_generic": "پیام شما را دریافت کردم. به صورت متن به من بگویید چطور می‌توانم کمک کنم.",
-    "ai_fallback_lh": (
-        "همین الان دچار اختلال شدم و نتوانستم به درستی پاسخ دهم. "
-        "از طریق {label} تماس بگیرید و آنها فوراً به شما کمک خواهند کرد: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "همین الان دچار اختلال شدم و نتوانستم به درستی پاسخ دهم. "
-        "چند لحظه دیگر دوباره تلاش کنید — و وب‌سایت رسمی https://jontattomasso.com/ است"
-    ),
+    "ai_fallback_lh": "سلام! چطور می‌توانم کمکتان کنم؟ روی یکی از گزینه‌ها بزنید یا بگویید دنبال چه هستید.",
+    "ai_fallback_jtm": "سلام! چطور می‌توانم کمکتان کنم؟ روی یکی از گزینه‌ها بزنید یا بگویید دنبال چه هستید.",
     "empty_text": "لطفاً سؤال خود را به صورت متن ارسال کنید و من به شما کمک خواهم کرد.",
     "smalltalk_thanks": "خواهش می‌کنم! اگر چیز دیگری نیاز داشتید، همینجا پیام بدهید. 😊",
     "smalltalk_bye": "به امید دیدار! هر وقت نیاز داشتید همینجا پیام بدهید. 👋",
@@ -4596,14 +4440,8 @@ _MR: dict[str, str] = {
     ),
     "media_jtm_sticker": "मिळाले! मला मजकुरात सांगा मी कशी मदत करू शकतो: VIP, मोफत कंटेंट, टॅटू किंवा इतर प्रकल्प.",
     "media_jtm_generic": "मला तुमचा संदेश मिळाला आहे. मला मजकुरात सांगा मी कशी मदत करू शकतो.",
-    "ai_fallback_lh": (
-        "मला आत्ताच एक बिघाड झाला आणि मी योग्यरित्या उत्तर देऊ शकलो नाही. "
-        "{label} द्वारे संपर्क साधा आणि ते तुम्हाला लगेच मदत करतील: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "मला आत्ताच एक बिघाड झाला आणि मी योग्यरित्या उत्तर देऊ शकलो नाही. "
-        "काही क्षणांत पुन्हा प्रयत्न करा — आणि अधिकृत वेबसाइट आहे https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "नमस्कार! मी तुमची कशी मदत करू शकतो? एखादा पर्याय निवडा किंवा तुम्ही काय शोधत आहात ते मला सांगा.",
+    "ai_fallback_jtm": "नमस्कार! मी तुमची कशी मदत करू शकतो? एखादा पर्याय निवडा किंवा तुम्ही काय शोधत आहात ते मला सांगा.",
     "empty_text": "कृपया तुमचा प्रश्न मजकुरात पाठवा आणि मी तुम्हाला मदत करेन.",
     "smalltalk_thanks": "तुमचं स्वागत आहे! आणखी काही हवं असल्यास इथेच संदेश पाठवा. 😊",
     "smalltalk_bye": "पुन्हा भेटू! गरज असेल तेव्हा इथेच संदेश पाठवा. 👋",
@@ -4766,14 +4604,8 @@ _TE: dict[str, str] = {
     ),
     "media_jtm_sticker": "అందింది! నేను ఎలా సహాయం చేయగలనో టెక్స్ట్‌లో చెప్పండి: VIP, ఉచిత కంటెంట్, టాటూలు లేదా ఇతర ప్రాజెక్ట్‌లు.",
     "media_jtm_generic": "నేను మీ సందేశాన్ని స్వీకరించాను. నేను ఎలా సహాయం చేయగలనో టెక్స్ట్‌లో చెప్పండి.",
-    "ai_fallback_lh": (
-        "నాకు ఇప్పుడే ఒక లోపం సంభవించింది మరియు నేను సరిగ్గా స్పందించలేకపోయాను. "
-        "{label} ద్వారా సంప్రదించండి మరియు వారు మీకు వెంటనే సహాయం చేస్తారు: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "నాకు ఇప్పుడే ఒక లోపం సంభవించింది మరియు నేను సరిగ్గా స్పందించలేకపోయాను. "
-        "కొన్ని క్షణాల్లో మళ్లీ ప్రయత్నించండి — మరియు అధికారిక వెబ్‌సైట్ https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "హలో! నేను మీకు ఎలా సహాయం చేయగలను? ఒక ఎంపికను నొక్కండి లేదా మీరు వెతుకుతున్నది నాకు చెప్పండి.",
+    "ai_fallback_jtm": "హలో! నేను మీకు ఎలా సహాయం చేయగలను? ఒక ఎంపికను నొక్కండి లేదా మీరు వెతుకుతున్నది నాకు చెప్పండి.",
     "empty_text": "దయచేసి మీ ప్రశ్నను టెక్స్ట్‌గా పంపండి మరియు నేను మీకు సహాయం చేస్తాను.",
     "smalltalk_thanks": "పరవాలేదు! ఇంకేమైనా కావాలంటే ఇక్కడే సందేశం పంపండి. 😊",
     "smalltalk_bye": "మళ్లీ కలుద్దాం! అవసరమైనప్పుడు ఇక్కడే సందేశం పంపండి. 👋",
@@ -4936,14 +4768,8 @@ _PL: dict[str, str] = {
     ),
     "media_jtm_sticker": "Otrzymałem! Powiedz mi tekstowo, jak mogę pomóc: VIP, darmowe treści, tatuaże lub inne projekty.",
     "media_jtm_generic": "Otrzymałem Twoją wiadomość. Powiedz mi tekstowo, jak mogę pomóc.",
-    "ai_fallback_lh": (
-        "Właśnie wystąpiła usterka i nie mogłem odpowiedzieć prawidłowo. "
-        "Skontaktuj się przez {label}, a pomogą Ci od razu: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "Właśnie wystąpiła usterka i nie mogłem odpowiedzieć prawidłowo. "
-        "Spróbuj ponownie za kilka chwil — a oficjalna strona to https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "Cześć! Jak mogę pomóc? Dotknij jednej z opcji lub napisz, czego szukasz.",
+    "ai_fallback_jtm": "Cześć! Jak mogę pomóc? Dotknij jednej z opcji lub napisz, czego szukasz.",
     "empty_text": "Wyślij mi swoje pytanie tekstowo, a Ci pomogę.",
     "smalltalk_thanks": "Nie ma za co! Jeśli będziesz czegoś jeszcze potrzebować, po prostu napisz tutaj. 😊",
     "smalltalk_bye": "Do zobaczenia! Napisz tutaj, kiedy tylko będziesz mnie potrzebować. 👋",
@@ -5106,14 +4932,8 @@ _NL: dict[str, str] = {
     ),
     "media_jtm_sticker": "Ontvangen! Vertel me in tekst hoe ik kan helpen: VIP, gratis content, tatoeages of andere projecten.",
     "media_jtm_generic": "Ik heb je bericht ontvangen. Vertel me in tekst hoe ik kan helpen.",
-    "ai_fallback_lh": (
-        "Ik had net een storing en kon niet goed antwoorden. "
-        "Neem contact op via {label} en zij helpen je meteen: {url}"
-    ),
-    "ai_fallback_jtm": (
-        "Ik had net een storing en kon niet goed antwoorden. "
-        "Probeer het over een paar ogenblikken opnieuw — en de officiële website is https://jontattomasso.com/"
-    ),
+    "ai_fallback_lh": "Hoi! Hoe kan ik je helpen? Tik op een optie of vertel me waar je naar zoekt.",
+    "ai_fallback_jtm": "Hoi! Hoe kan ik je helpen? Tik op een optie of vertel me waar je naar zoekt.",
     "empty_text": "Stuur me je vraag in tekst en ik help je.",
     "smalltalk_thanks": "Graag gedaan! Als je nog iets nodig hebt, stuur me hier gewoon een bericht. 😊",
     "smalltalk_bye": "Tot snel! Stuur me hier een bericht wanneer je me nodig hebt. 👋",

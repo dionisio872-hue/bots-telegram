@@ -5,11 +5,12 @@ rastreador da organização. O bot é considerado com a IA INDISPONÍVEL
 quando acontece uma falha "dura" (401 = chave inválida/revogada, 429 =
 limite/saldo da OpenAI) ou 2 falhas seguidas de qualquer classe.
 
-O estado é exposto no /healthz (ver main.py) para a vigia do Muse
-disparar o alerta de WhatsApp, e o próprio serviço avisa o Jonathan no
-Telegram (notify.py) UMA vez por episódio — com throttle de no máximo
-1 alerta por bot por hora — e uma vez quando a IA volta (restauração),
-só se o episódio tiver sido alertado.
+O estado é exposto no /healthz (ver main.py) e quem alerta o Jonathan
+é EXCLUSIVAMENTE a vigia externa do Muse, pelo WhatsApp. Este serviço
+NÃO envia nenhuma mensagem sobre IA/instabilidade/erro a nenhum chat
+(correção de 21/12/2026: o alerta interno via Telegram apareceu na
+conversa com o cliente). Os retornos de record_failure/record_success
+só sinalizam as TRANSIÇÕES de episódio no rastreador (usados em teste).
 """
 from __future__ import annotations
 
@@ -81,9 +82,10 @@ class AIHealth:
             return self._down_since
 
     def record_failure(self, error_class: str, now: datetime) -> bool:
-        """Registra uma falha. Retorna True se o alerta de indisponível
-        deve ser disparado AGORA (transição para indisponível, episódio
-        ainda não alertado e fora do throttle de 1 alerta/hora)."""
+        """Registra uma falha. Retorna True na TRANSIÇÃO para
+        indisponível de um episódio ainda não sinalizado (e fora do
+        intervalo mínimo entre episódios) — sinalização interna do
+        rastreador; nenhum alerta é enviado por este serviço."""
         with self._lock:
             self._consecutive_failures += 1
             self._last_error_class = error_class
@@ -105,9 +107,9 @@ class AIHealth:
             return False
 
     def record_success(self, now: datetime) -> bool:
-        """Registra um sucesso. Retorna True se o aviso de restauração
-        deve ser disparado (havia episódio de indisponibilidade ALERTADO
-        e ele acabou de encerrar)."""
+        """Registra um sucesso. Retorna True se um episódio de
+        indisponibilidade SINALIZADO acabou de encerrar (transição de
+        restauração no rastreador; nenhum aviso sai deste serviço)."""
         with self._lock:
             was_down = self._down_since is not None
             alerted = self._alerted_episode

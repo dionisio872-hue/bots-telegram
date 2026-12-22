@@ -90,7 +90,9 @@ _JTM_SUPPORT = (
     r"grupo\s+n[ãa]o\s+aparece", r"cad[êe]\s+o\s+grupo",
     r"n[ãa]o\s+consigo\s+acessar", r"sem\s+acesso\s+ao\s+grupo",
 )
-_JTM_TATTOO = (r"\btatuagem\b", r"\btattoo\b", r"\borçamento\b.*\btatu", r"\bfechar.*braço\b")
+# Correção 21/12/2026: "quero tatuar" (verbo) NÃO casava — só
+# "tatuagem"/"tattoo" estavam cobertos, e a forma curta caía na IA.
+_JTM_TATTOO = (r"\btatuagem\b", r"\btatuar\b", r"\btattoo\b", r"\borçamento\b.*\btatu", r"\bfechar.*braço\b")
 
 
 def route_handoff(org: OrgConfig, text: str) -> Handoff | None:

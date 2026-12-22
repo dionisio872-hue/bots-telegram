@@ -49,38 +49,13 @@ def build_alert(org_label: str, category: str, chat_id: int, client_text: str, a
     return "\n".join(lines)
 
 
-# ------------------------------------------------- IA indisponível (Fase 1, 21/12/2026)
-# Alerta imediato no Telegram quando a IA de um bot cai (o alerta
-# principal, repetido de hora em hora, é o do WhatsApp via vigia do
-# Muse lendo o /healthz — plano híbrido, parte B).
-
-_AI_ERROR_DESCRIPTIONS = {
-    "401": "chave da OpenAI inválida ou revogada (erro 401)",
-    "429": "limite ou saldo da OpenAI (erro 429)",
-    "5xx": "instabilidade da OpenAI (erro 5xx)",
-    "timeout": "a OpenAI não respondeu a tempo (timeout)",
-    "outro": "erro não classificado na chamada da IA",
-}
-
-
-def build_ai_down_alert(org_label: str, error_class: str, since=None) -> str:
-    desc = _AI_ERROR_DESCRIPTIONS.get(error_class, error_class)
-    lines = [
-        f"🔴 IA INDISPONÍVEL — {org_label}",
-        f"Motivo: {desc}",
-    ]
-    if since is not None:
-        lines.append(f"Desde: {since.strftime('%d/%m/%Y %H:%M')}")
-    lines.append("O bot segue respondendo o padronizado (modo híbrido ativo).")
-    return "\n".join(lines)
-
-
-def build_ai_restored_alert(org_label: str, when) -> str:
-    return (
-        f"🟢 IA RESTAURADA — {org_label}\n"
-        f"A IA voltou a responder em {when.strftime('%d/%m/%Y %H:%M')}."
-    )
-
+# ------------------------------------------------- IA indisponível (correção 21/12/2026)
+# NÃO existe mais alerta de IA a partir deste serviço: no incidente das
+# 23:34 de 21/12/2026 a mensagem interna "🔴 IA INDISPONÍVEL" apareceu
+# NA CONVERSA com o cliente. A detecção de saúde da IA vive só em
+# ai_health.py (estado exposto no /healthz) e quem alerta o Jonathan é
+# EXCLUSIVAMENTE o vigia externo, pelo WhatsApp. Nenhuma mensagem sobre
+# IA, instabilidade ou erro pode sair daqui pra nenhum chat.
 
 def safe_notify(notify_fn: Callable[[str], None] | None, text: str) -> None:
     """Chama o notificador engolindo qualquer erro (H-5: falhar em silêncio)."""
