@@ -4,7 +4,9 @@
   nos idiomas, e nunca chama a IA;
 - com a IA fora do ar, a resposta de conversa livre é o fallback COM o
   menu de contingência, e os botões do menu respondem o padronizado;
-- o alerta de IA indisponível/restaurada sai 1x por episódio.
+- NENHUM alerta de IA sai do serviço (correção 21/12/2026): a saúde da
+  IA é só estado interno (/healthz) e quem avisa o Jonathan é o vigia
+  externo, pelo WhatsApp — o cliente nunca vê menção a IA/instabilidade.
 """
 from __future__ import annotations
 
@@ -137,7 +139,11 @@ class ContingenciaTest(unittest.TestCase):
         ai = SwitchableAI(failing=True)
         svc = make_service("los_hombres", ai=ai)
         out = svc.reply_full(201, "me conta uma curiosidade sobre massagem tântrica")
-        self.assertIn("instabilidade", out.text)
+        # Fallback invisível: texto neutro de atendimento, sem NENHUMA
+        # menção a instabilidade/IA/erro (correção 21/12/2026).
+        self.assertEqual(out.text, t("ai_fallback_lh", "pt-BR"))
+        self.assertNotIn("instabilidade", out.text)
+        self.assertNotIn("IA", out.text)
         cbs = callbacks_of(out.reply_markup)
         self.assertEqual(cbs, ["menu:tecnicas", "menu:agendar", "menu:endereco"])
         self.assertIn("https://wa.me/5531983244713", urls_of(out.reply_markup))
@@ -146,7 +152,9 @@ class ContingenciaTest(unittest.TestCase):
         ai = SwitchableAI(failing=True)
         svc = make_service("jontattomasso", ai=ai)
         out = svc.reply_full(202, "me indica um filme bom pra hoje à noite")
-        self.assertIn("instabilidade", out.text)
+        self.assertEqual(out.text, t("ai_fallback_jtm", "pt-BR"))
+        self.assertNotIn("instabilidade", out.text)
+        self.assertNotIn("IA", out.text)
         self.assertIn("menu:vip", callbacks_of(out.reply_markup))
         urls = urls_of(out.reply_markup)
         self.assertIn("https://jontattomasso.com/", urls)
@@ -185,22 +193,96 @@ class ContingenciaTest(unittest.TestCase):
 
 
 class AlertaIaTest(unittest.TestCase):
-    def test_alerta_de_queda_e_restauracao_uma_vez(self):
+    def test_nenhum_alerta_de_ia_sai_do_servico(self):
+        # Correção 21/12/2026 (print das 23:34): a mensagem interna
+        # "IA INDISPONÍVEL" apareceu NA CONVERSA com o cliente. O
+        # serviço NÃO notifica mais nada sobre IA — só registra o
+        # estado em ai_health (o vigia externo lê o /healthz e avisa
+        # no WhatsApp). Queda e restauração: zero notificações.
         notes: list[str] = []
         ai = SwitchableAI(failing=True)
         svc = make_service("jontattomasso", ai=ai, notes=notes)
         svc.reply(301, "me indica um filme bom pra hoje")
         svc.reply(301, "e um livro bom?")
-        downs = [n for n in notes if "IA INDISPONÍVEL" in n]
-        self.assertEqual(len(downs), 1, notes)  # 1x por episódio (429 = dura)
-        self.assertIn("429", downs[0])
+        self.assertEqual(notes, [])
+        self.assertTrue(svc.ai_health.is_down)  # detecção continua viva
+        self.assertEqual(svc.ai_health.snapshot()["last_error_class"], "429")
         ai.failing = False
         svc.reply(301, "voltou?")
-        ups = [n for n in notes if "IA RESTAURADA" in n]
-        self.assertEqual(len(ups), 1, notes)
+        self.assertEqual(notes, [])
+        self.assertFalse(svc.ai_health.is_down)
         svc.reply(301, "mais uma pergunta livre qualquer")
-        self.assertEqual(len([n for n in notes if "IA RESTAURADA" in n]), 1)
+        self.assertEqual(notes, [])
 
+class TatuagemSemIaTest(unittest.TestCase):
+    """Correção 21/12/2026: "Quero tatuar" caía na IA (e, com a IA
+    fora, no fallback) em vez da resposta padronizada de tatuagem."""
+
+    APROVADO = (
+        "Oie, querido! Os orçamentos são feitos exclusivamente pelo WhatsApp "
+        "do estúdio. Lembrando que atendo a região de BH/MG. Chama só se for "
+        "do seu interesse: (31) 99126-6270"
+    )
+
+    def test_quero_tatuar_com_ia_fora(self):
+        ai = SwitchableAI(failing=True)  # IA stubada em 429
+        svc = make_service("jontattomasso", ai=ai)
+        out = svc.reply_full(401, "Quero tatuar", language_code="pt-br")
+        self.assertEqual(out.text, self.APROVADO)
+        self.assertIn("https://wa.me/5531991266270", urls_of(out.reply_markup))
+        self.assertEqual(ai.calls, [])  # resolveu no padronizado, sem IA
+        for proibido in ("instabilidade", "IA indisponível", "erro 429"):
+            self.assertNotIn(proibido, out.text)
+
+    def test_formas_de_tatuagem_caem_no_padronizado(self):
+        ai = SwitchableAI(failing=True)
+        svc = make_service("jontattomasso", ai=ai)
+        for i, texto in enumerate((
+            "tatuar", "tatuagem", "quero fazer uma tatuagem", "tattoo",
+            "quero tatuar o braço",
+        )):
+            out = svc.reply_full(410 + i, texto, language_code="pt-br")
+            self.assertEqual(out.text, self.APROVADO, texto)
+        self.assertEqual(ai.calls, [])
+
+    def test_curso_de_tatuagem_nao_e_orcamento(self):
+        svc = make_service("jontattomasso", ai=SwitchableAI(failing=True))
+        out = svc.reply_full(420, "ele dá curso de tatuagem?", language_code="pt-br")
+        self.assertNotEqual(out.text, self.APROVADO)
+
+
+class FallbackInvisivelTest(unittest.TestCase):
+    """Varredura: com a IA fora, NENHUMA resposta de conversa livre dos
+    dois bots pode mencionar instabilidade/IA/erro — em nenhum idioma."""
+
+    PROIBIDOS = (
+        "instabilidade", "inestabilidad", "instability", "instabilité",
+        "instabilità", "indisponível", "indisponivel", "unavailable",
+        "ia indisponível", "tente de novo", "try again", "inténtalo de nuevo",
+        "não consegui", "no pude responder", "couldn't answer",
+        "could not answer", "não consigo te responder",
+    )
+
+    def test_fallback_limpo_nos_30_idiomas(self):
+        from bots.i18n import TEXTS
+
+        for org_id, key in (
+            ("los_hombres", "ai_fallback_lh"),
+            ("jontattomasso", "ai_fallback_jtm"),
+        ):
+            ai = SwitchableAI(failing=True)
+            svc = make_service(org_id, ai=ai)
+            for lang in TEXTS:
+                out = svc.reply_full(
+                    500, "me indica um filme bom pra hoje", language_code=lang
+                )
+                self.assertEqual(out.text, t(key, lang), f"{org_id}/{lang}")
+                low = out.text.lower()
+                for proibido in self.PROIBIDOS:
+                    self.assertNotIn(proibido, low, f"{org_id}/{lang}: {proibido}")
+
+
+class PadronizadoSemIaTest(unittest.TestCase):
     def test_pergunta_padronizada_com_ia_fora_nao_alerta(self):
         # FAQ determinística responde antes da IA: nenhuma falha, nenhum alerta.
         notes: list[str] = []
