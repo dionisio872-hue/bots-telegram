@@ -1,0 +1,4375 @@
+[
+ {
+  "id": "A001",
+  "frente": "A",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Como funcionam as parcerias de vocês?",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "A002",
+  "frente": "A",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero saber sobre parcerias",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "A003",
+  "frente": "A",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Vocês fazem parceria?",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "A004",
+  "frente": "A",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero ser parceiro de vocês",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "A005",
+  "frente": "A",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Como faço pra fazer uma parceria?",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "A006",
+  "frente": "A",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Tem alguma página de parcerias?",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "A007",
+  "frente": "A",
+  "intencao": "mae",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "How do partnerships work with you guys?",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "A008",
+  "frente": "A",
+  "intencao": "mae",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "I want to know about partnership opportunities",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "A009",
+  "frente": "A",
+  "intencao": "mae",
+  "idioma": "es",
+  "estilo": "formal",
+  "pergunta": "¿Cómo funcionan las alianzas comerciales con ustedes?",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "A010",
+  "frente": "A",
+  "intencao": "mae",
+  "idioma": "es",
+  "estilo": "formal",
+  "pergunta": "Quiero información sobre parcerias",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "A011",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero contratar o Jonathan pra divulgar minha marca",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A012",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Como contrato ele pra fazer divulgação do meu produto?",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A013",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero anunciar meu produto com você",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A014",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero anunciar minha loja com o Jonathan",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A015",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Sou de uma marca e quero anunciar com ele",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A016",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Represento uma empresa e queremos divulgar com o Jonathan",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A017",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quanto custa anunciar com o Jonathan?",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A018",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Qual o valor pra ele divulgar minha marca?",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A019",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quanto ele cobra por uma divulgação?",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A020",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Qual o preço de um publi dele?",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A021",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Vocês têm tabela de preços pra contratar ele?",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A022",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Onde vejo os perfis e o alcance dele pra contratar?",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A023",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero ver a vitrine dele como divulgador",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A024",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Ele aceita divulgar minha marca?",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A025",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Minha empresa quer ele como divulgador, como faz?",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A026",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Trabalho numa sex shop e quero anunciar com ele",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A027",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero que ele divulgue meu produto nos stories",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A028",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Ele divulga produto de loja online?",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A029",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero contratar ele pra uma campanha da minha marca",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A030",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Como faço pra minha marca aparecer nos perfis dele?",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A031",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "I want to hire Jonathan to promote my brand",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A032",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "How much does it cost to advertise with him?",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A033",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "I have a brand and want him to promote my product",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A034",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "es",
+  "estilo": "formal",
+  "pergunta": "Quiero contratar a Jonathan para divulgar mi marca",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A035",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "es",
+  "estilo": "formal",
+  "pergunta": "¿Cuánto cuesta anunciar con él?",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A036",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "es",
+  "estilo": "formal",
+  "pergunta": "Tengo una empresa y quiero que divulgue mi producto",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A037",
+  "frente": "A",
+  "intencao": "formatos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quais formatos de divulgação ele faz?",
+  "resposta_padrao": "Formatos: stories (avulso/sequência, com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto), post fixo, combos, review/experiência, live/presença, UGC com direitos de uso e link na bio/destaque. Valores sob consulta na vitrine ME CONTRATE.",
+  "contem": [
+   "stories",
+   "reels"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_formatos"
+ },
+ {
+  "id": "A038",
+  "frente": "A",
+  "intencao": "formatos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Que tipo de publi ele vende?",
+  "resposta_padrao": "Formatos: stories (avulso/sequência, com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto), post fixo, combos, review/experiência, live/presença, UGC com direitos de uso e link na bio/destaque. Valores sob consulta na vitrine ME CONTRATE.",
+  "contem": [
+   "stories",
+   "reels"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_formatos"
+ },
+ {
+  "id": "A039",
+  "frente": "A",
+  "intencao": "formatos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Ele faz stories patrocinado?",
+  "resposta_padrao": "Formatos: stories (avulso/sequência, com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto), post fixo, combos, review/experiência, live/presença, UGC com direitos de uso e link na bio/destaque. Valores sob consulta na vitrine ME CONTRATE.",
+  "contem": [
+   "stories",
+   "reels"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_formatos"
+ },
+ {
+  "id": "A040",
+  "frente": "A",
+  "intencao": "formatos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Ele faz review de produto?",
+  "resposta_padrao": "Formatos: stories (avulso/sequência, com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto), post fixo, combos, review/experiência, live/presença, UGC com direitos de uso e link na bio/destaque. Valores sob consulta na vitrine ME CONTRATE.",
+  "contem": [
+   "stories",
+   "reels"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_formatos"
+ },
+ {
+  "id": "A041",
+  "frente": "A",
+  "intencao": "formatos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Ele grava reels de publi?",
+  "resposta_padrao": "Formatos: stories (avulso/sequência, com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto), post fixo, combos, review/experiência, live/presença, UGC com direitos de uso e link na bio/destaque. Valores sob consulta na vitrine ME CONTRATE.",
+  "contem": [
+   "stories",
+   "reels"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_formatos"
+ },
+ {
+  "id": "A042",
+  "frente": "A",
+  "intencao": "formatos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Tem combo de stories + post?",
+  "resposta_padrao": "Formatos: stories (avulso/sequência, com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto), post fixo, combos, review/experiência, live/presença, UGC com direitos de uso e link na bio/destaque. Valores sob consulta na vitrine ME CONTRATE.",
+  "contem": [
+   "stories",
+   "reels"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_formatos"
+ },
+ {
+  "id": "A043",
+  "frente": "A",
+  "intencao": "formatos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Ele faz conteúdo UGC pra marca usar?",
+  "resposta_padrao": "Formatos: stories (avulso/sequência, com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto), post fixo, combos, review/experiência, live/presença, UGC com direitos de uso e link na bio/destaque. Valores sob consulta na vitrine ME CONTRATE.",
+  "contem": [
+   "stories",
+   "reels"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_formatos"
+ },
+ {
+  "id": "A044",
+  "frente": "A",
+  "intencao": "formatos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Ele faz presença em evento de marca?",
+  "resposta_padrao": "Formatos: stories (avulso/sequência, com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto), post fixo, combos, review/experiência, live/presença, UGC com direitos de uso e link na bio/destaque. Valores sob consulta na vitrine ME CONTRATE.",
+  "contem": [
+   "stories",
+   "reels"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_formatos"
+ },
+ {
+  "id": "A045",
+  "frente": "A",
+  "intencao": "formatos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Ele divulga conteúdo pronto da marca ou cria do zero?",
+  "resposta_padrao": "Formatos: stories (avulso/sequência, com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto), post fixo, combos, review/experiência, live/presença, UGC com direitos de uso e link na bio/destaque. Valores sob consulta na vitrine ME CONTRATE.",
+  "contem": [
+   "stories",
+   "reels"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_formatos"
+ },
+ {
+  "id": "A046",
+  "frente": "A",
+  "intencao": "formatos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Dá pra colocar link na bio dele por um período?",
+  "resposta_padrao": "Formatos: stories (avulso/sequência, com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto), post fixo, combos, review/experiência, live/presença, UGC com direitos de uso e link na bio/destaque. Valores sob consulta na vitrine ME CONTRATE.",
+  "contem": [
+   "stories",
+   "reels"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_formatos"
+ },
+ {
+  "id": "A047",
+  "frente": "A",
+  "intencao": "formatos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Ele faz live de divulgação?",
+  "resposta_padrao": "Formatos: stories (avulso/sequência, com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto), post fixo, combos, review/experiência, live/presença, UGC com direitos de uso e link na bio/destaque. Valores sob consulta na vitrine ME CONTRATE.",
+  "contem": [
+   "stories",
+   "reels"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_formatos"
+ },
+ {
+  "id": "A048",
+  "frente": "A",
+  "intencao": "formatos",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "What promotion formats does he offer?",
+  "resposta_padrao": "Formatos: stories (avulso/sequência, com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto), post fixo, combos, review/experiência, live/presença, UGC com direitos de uso e link na bio/destaque. Valores sob consulta na vitrine ME CONTRATE.",
+  "contem": [
+   "stories",
+   "reels"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_formatos"
+ },
+ {
+  "id": "A049",
+  "frente": "A",
+  "intencao": "formatos",
+  "idioma": "es",
+  "estilo": "formal",
+  "pergunta": "¿Qué formatos de divulgación vende?",
+  "resposta_padrao": "Formatos: stories (avulso/sequência, com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto), post fixo, combos, review/experiência, live/presença, UGC com direitos de uso e link na bio/destaque. Valores sob consulta na vitrine ME CONTRATE.",
+  "contem": [
+   "stories",
+   "reels"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_formatos"
+ },
+ {
+  "id": "A050",
+  "frente": "A",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Vocês aceitam permuta?",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "A051",
+  "frente": "A",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Ele aceita permuta por divulgação?",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "A052",
+  "frente": "A",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Dá pra fazer parceria em permuta?",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "A053",
+  "frente": "A",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Minha marca quer propor permuta com ele",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "A054",
+  "frente": "A",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Ele troca divulgação por produto?",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "A055",
+  "frente": "A",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Vocês trabalham com permuta ou só pago?",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "A056",
+  "frente": "A",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Tenho um serviço pra oferecer em troca de divulgação",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "A057",
+  "frente": "A",
+  "intencao": "permuta",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "Do you accept barter/exchange deals?",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "A058",
+  "frente": "A",
+  "intencao": "permuta",
+  "idioma": "es",
+  "estilo": "formal",
+  "pergunta": "¿Aceptan permuta por divulgación?",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "A059",
+  "frente": "A",
+  "intencao": "contato",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Onde mando minha proposta de parceria?",
+  "resposta_padrao": "Contato oficial do setor: agenciajontattomasso@gmail.com. Páginas: https://jontattomasso.com/parcerias/ (hub), /me-contrate/ e /cadastre-seu-canal/.",
+  "contem": [
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contato"
+ },
+ {
+  "id": "A060",
+  "frente": "A",
+  "intencao": "contato",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Qual o e-mail de parcerias?",
+  "resposta_padrao": "Contato oficial do setor: agenciajontattomasso@gmail.com. Páginas: https://jontattomasso.com/parcerias/ (hub), /me-contrate/ e /cadastre-seu-canal/.",
+  "contem": [
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contato"
+ },
+ {
+  "id": "A061",
+  "frente": "A",
+  "intencao": "contato",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Pra quem envio uma proposta comercial?",
+  "resposta_padrao": "Contato oficial do setor: agenciajontattomasso@gmail.com. Páginas: https://jontattomasso.com/parcerias/ (hub), /me-contrate/ e /cadastre-seu-canal/.",
+  "contem": [
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contato"
+ },
+ {
+  "id": "A062",
+  "frente": "A",
+  "intencao": "contato",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Qual o contato comercial de vocês?",
+  "resposta_padrao": "Contato oficial do setor: agenciajontattomasso@gmail.com. Páginas: https://jontattomasso.com/parcerias/ (hub), /me-contrate/ e /cadastre-seu-canal/.",
+  "contem": [
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contato"
+ },
+ {
+  "id": "A063",
+  "frente": "A",
+  "intencao": "contato",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Como falo com o setor de publicidade?",
+  "resposta_padrao": "Contato oficial do setor: agenciajontattomasso@gmail.com. Páginas: https://jontattomasso.com/parcerias/ (hub), /me-contrate/ e /cadastre-seu-canal/.",
+  "contem": [
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contato"
+ },
+ {
+  "id": "A064",
+  "frente": "A",
+  "intencao": "contato",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Tem um e-mail pra anunciar com ele?",
+  "resposta_padrao": "Contato oficial do setor: agenciajontattomasso@gmail.com. Páginas: https://jontattomasso.com/parcerias/ (hub), /me-contrate/ e /cadastre-seu-canal/.",
+  "contem": [
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contato"
+ },
+ {
+  "id": "A065",
+  "frente": "A",
+  "intencao": "contato",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "Where do I send a partnership proposal?",
+  "resposta_padrao": "Contato oficial do setor: agenciajontattomasso@gmail.com. Páginas: https://jontattomasso.com/parcerias/ (hub), /me-contrate/ e /cadastre-seu-canal/.",
+  "contem": [
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contato"
+ },
+ {
+  "id": "A066",
+  "frente": "A",
+  "intencao": "contato",
+  "idioma": "es",
+  "estilo": "formal",
+  "pergunta": "¿Cuál es el correo de parcerías?",
+  "resposta_padrao": "Contato oficial do setor: agenciajontattomasso@gmail.com. Páginas: https://jontattomasso.com/parcerias/ (hub), /me-contrate/ e /cadastre-seu-canal/.",
+  "contem": [
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contato"
+ },
+ {
+  "id": "A067",
+  "frente": "A",
+  "intencao": "prazo",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Em quanto tempo vocês respondem uma proposta?",
+  "resposta_padrao": "Não há prazo garantido de retorno: a equipe analisa e responde quando houver encaixe ou andamento, sem prometer data.",
+  "contem": [
+   "prazo garantido"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_prazo"
+ },
+ {
+  "id": "A068",
+  "frente": "A",
+  "intencao": "prazo",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Qual o prazo de retorno pra parceria?",
+  "resposta_padrao": "Não há prazo garantido de retorno: a equipe analisa e responde quando houver encaixe ou andamento, sem prometer data.",
+  "contem": [
+   "prazo garantido"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_prazo"
+ },
+ {
+  "id": "A069",
+  "frente": "A",
+  "intencao": "prazo",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Demora muito pra responderem sobre divulgação?",
+  "resposta_padrao": "Não há prazo garantido de retorno: a equipe analisa e responde quando houver encaixe ou andamento, sem prometer data.",
+  "contem": [
+   "prazo garantido"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_prazo"
+ },
+ {
+  "id": "A070",
+  "frente": "A",
+  "intencao": "prazo",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Mandei e-mail de parceria, quando respondem?",
+  "resposta_padrao": "Não há prazo garantido de retorno: a equipe analisa e responde quando houver encaixe ou andamento, sem prometer data.",
+  "contem": [
+   "prazo garantido"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_prazo"
+ },
+ {
+  "id": "A071",
+  "frente": "A",
+  "intencao": "prazo",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "How long does it take to get a reply about a partnership?",
+  "resposta_padrao": "Não há prazo garantido de retorno: a equipe analisa e responde quando houver encaixe ou andamento, sem prometer data.",
+  "contem": [
+   "prazo garantido"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_prazo"
+ },
+ {
+  "id": "A072",
+  "frente": "A",
+  "intencao": "escopo",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Minha marca é de São Paulo, vocês fazem parceria?",
+  "resposta_padrao": "Jontattomasso e produtos digitais: parcerias internacionais. Tauroo e Dionisio: BH, Betim, Contagem e RMBH. Los Hombres: local/regional. Marca de fora pode propor; a equipe avalia o encaixe.",
+  "contem": [
+   "internaciona",
+   "betim"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_escopo"
+ },
+ {
+  "id": "A073",
+  "frente": "A",
+  "intencao": "escopo",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Sou de outra cidade, ele divulga marca de fora?",
+  "resposta_padrao": "Jontattomasso e produtos digitais: parcerias internacionais. Tauroo e Dionisio: BH, Betim, Contagem e RMBH. Los Hombres: local/regional. Marca de fora pode propor; a equipe avalia o encaixe.",
+  "contem": [
+   "internaciona",
+   "betim"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_escopo"
+ },
+ {
+  "id": "A074",
+  "frente": "A",
+  "intencao": "escopo",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Minha empresa é dos EUA, ele faz parceria internacional?",
+  "resposta_padrao": "Jontattomasso e produtos digitais: parcerias internacionais. Tauroo e Dionisio: BH, Betim, Contagem e RMBH. Los Hombres: local/regional. Marca de fora pode propor; a equipe avalia o encaixe.",
+  "contem": [
+   "internaciona",
+   "betim"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_escopo"
+ },
+ {
+  "id": "A075",
+  "frente": "A",
+  "intencao": "escopo",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Marca de fora do Brasil pode anunciar com ele?",
+  "resposta_padrao": "Jontattomasso e produtos digitais: parcerias internacionais. Tauroo e Dionisio: BH, Betim, Contagem e RMBH. Los Hombres: local/regional. Marca de fora pode propor; a equipe avalia o encaixe.",
+  "contem": [
+   "internaciona",
+   "betim"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_escopo"
+ },
+ {
+  "id": "A076",
+  "frente": "A",
+  "intencao": "escopo",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Vocês atendem marcas de outros estados?",
+  "resposta_padrao": "Jontattomasso e produtos digitais: parcerias internacionais. Tauroo e Dionisio: BH, Betim, Contagem e RMBH. Los Hombres: local/regional. Marca de fora pode propor; a equipe avalia o encaixe.",
+  "contem": [
+   "internaciona",
+   "betim"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_escopo"
+ },
+ {
+  "id": "A077",
+  "frente": "A",
+  "intencao": "escopo",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Minha loja é só online, sem loja física, rola parceria?",
+  "resposta_padrao": "Jontattomasso e produtos digitais: parcerias internacionais. Tauroo e Dionisio: BH, Betim, Contagem e RMBH. Los Hombres: local/regional. Marca de fora pode propor; a equipe avalia o encaixe.",
+  "contem": [
+   "internaciona",
+   "betim"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_escopo"
+ },
+ {
+  "id": "A078",
+  "frente": "A",
+  "intencao": "escopo",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Ele divulga marca de Portugal?",
+  "resposta_padrao": "Jontattomasso e produtos digitais: parcerias internacionais. Tauroo e Dionisio: BH, Betim, Contagem e RMBH. Los Hombres: local/regional. Marca de fora pode propor; a equipe avalia o encaixe.",
+  "contem": [
+   "internaciona",
+   "betim"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_escopo"
+ },
+ {
+  "id": "A079",
+  "frente": "A",
+  "intencao": "escopo",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "My brand is outside Brazil, can we still partner?",
+  "resposta_padrao": "Jontattomasso e produtos digitais: parcerias internacionais. Tauroo e Dionisio: BH, Betim, Contagem e RMBH. Los Hombres: local/regional. Marca de fora pode propor; a equipe avalia o encaixe.",
+  "contem": [
+   "internaciona",
+   "betim"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_escopo"
+ },
+ {
+  "id": "A080",
+  "frente": "A",
+  "intencao": "escopo",
+  "idioma": "es",
+  "estilo": "formal",
+  "pergunta": "Mi marca es de otro país, ¿puedo anunciar con él?",
+  "resposta_padrao": "Jontattomasso e produtos digitais: parcerias internacionais. Tauroo e Dionisio: BH, Betim, Contagem e RMBH. Los Hombres: local/regional. Marca de fora pode propor; a equipe avalia o encaixe.",
+  "contem": [
+   "internaciona",
+   "betim"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_escopo"
+ },
+ {
+  "id": "A081",
+  "frente": "A",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quais modelos de parceria vocês trabalham?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "A082",
+  "frente": "A",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Ele trabalha como afiliado também?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "A083",
+  "frente": "A",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Tem programa de afiliados pra ele divulgar?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "A084",
+  "frente": "A",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Vocês aceitam comissão por venda?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "A085",
+  "frente": "A",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Ele pode ser embaixador da minha marca?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "A086",
+  "frente": "A",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Dá pra fazer parceria recorrente com ele?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "A087",
+  "frente": "A",
+  "intencao": "fechar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero fechar a parceria com ele, vamos fechar",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "A088",
+  "frente": "A",
+  "intencao": "fechar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Vamos fechar a divulgação da minha marca",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "A089",
+  "frente": "A",
+  "intencao": "fechar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero fechar contrato de parceria",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "A090",
+  "frente": "A",
+  "intencao": "fechar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Decidi: vou contratar, quero fechar negócio",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "A091",
+  "frente": "A",
+  "intencao": "fechar",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "I want to close the partnership deal",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "A092",
+  "frente": "A",
+  "intencao": "proposta_valor",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Segue minha proposta: pago R$ 800 por 3 stories",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "A093",
+  "frente": "A",
+  "intencao": "proposta_valor",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Minha proposta é R$ 1.500 pelo combo completo",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "A094",
+  "frente": "A",
+  "intencao": "proposta_valor",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero enviar uma proposta de parceria pra vocês",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "A095",
+  "frente": "A",
+  "intencao": "proposta_valor",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Vou mandar uma proposta comercial com valores",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "A096",
+  "frente": "A",
+  "intencao": "proposta_valor",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Ofereço R$ 500 pela divulgação nos stories",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "A097",
+  "frente": "A",
+  "intencao": "negociar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero negociar os valores da divulgação",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "A098",
+  "frente": "A",
+  "intencao": "negociar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Dá pra negociar um desconto na campanha?",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "A099",
+  "frente": "A",
+  "intencao": "negociar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero negociar as condições da parceria",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "A100",
+  "frente": "A",
+  "intencao": "negociar",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "I want to negotiate the partnership terms",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "A101",
+  "frente": "A",
+  "intencao": "exclusividade",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Ele faz exclusividade pra minha marca?",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "A102",
+  "frente": "A",
+  "intencao": "exclusividade",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero exclusividade dele no meu segmento",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "A103",
+  "frente": "A",
+  "intencao": "exclusividade",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Vocês trabalham com exclusividade de divulgação?",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "A104",
+  "frente": "A",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Como funcionam as parcerias de vcs?",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "A105",
+  "frente": "A",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "qro saber sobre parceirias",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "A106",
+  "frente": "A",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "vcs fazem parceria?",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "A107",
+  "frente": "A",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "qro ser parceiro de vcs",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "A108",
+  "frente": "A",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "tem alguma página de parceirias",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "A109",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "qro contratar o Jonathan pra divulgar minha marca",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A110",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "como contrato ele pra fazer divulgasao do meu produto",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A111",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "qro anunciar meu produto com vc",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A112",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "qro anucniar minha loja com o jonathan",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A113",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Sou de uma marca e qro anunciar com ele",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A114",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "represento uma enpresa e queremos divulga com o jonathan",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A115",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "qual o valor pra ele divulga minha marca",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A116",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "qual o preco de um publi dele",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A117",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "vcs têm tabela de preços pra contratar ele?",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A118",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "onde vejo os perfis e o alcance dele pra contrata",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A119",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "qro ver a vitrine dele como divulgador",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A120",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "ele aceita divulga minha marca",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A121",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "trabalho numa sex shop e qro anucniar com ele",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A122",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "qro que ele divulgue meu produto nos stories",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A123",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "ele divulga produto de loja online",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A124",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "qro contratar ele pra uma campanha da minha marca",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A125",
+  "frente": "A",
+  "intencao": "contratar",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "como faço pra minha marca aparecer nos perfis dele",
+  "resposta_padrao": "Vitrine ME CONTRATE: https://jontattomasso.com/parcerias/me-contrate/ — perfis, formatos e alcance da rede. Valores SOB CONSULTA; permuta é aceita. Propostas: agenciajontattomasso@gmail.com",
+  "contem": [
+   "parcerias/me-contrate",
+   "sob consulta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contratar"
+ },
+ {
+  "id": "A126",
+  "frente": "A",
+  "intencao": "formatos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "que tipo de publi ele vende",
+  "resposta_padrao": "Formatos: stories (avulso/sequência, com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto), post fixo, combos, review/experiência, live/presença, UGC com direitos de uso e link na bio/destaque. Valores sob consulta na vitrine ME CONTRATE.",
+  "contem": [
+   "stories",
+   "reels"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_formatos"
+ },
+ {
+  "id": "A127",
+  "frente": "A",
+  "intencao": "formatos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "ele faz review de produto",
+  "resposta_padrao": "Formatos: stories (avulso/sequência, com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto), post fixo, combos, review/experiência, live/presença, UGC com direitos de uso e link na bio/destaque. Valores sob consulta na vitrine ME CONTRATE.",
+  "contem": [
+   "stories",
+   "reels"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_formatos"
+ },
+ {
+  "id": "A128",
+  "frente": "A",
+  "intencao": "formatos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "tem combo de stories + post",
+  "resposta_padrao": "Formatos: stories (avulso/sequência, com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto), post fixo, combos, review/experiência, live/presença, UGC com direitos de uso e link na bio/destaque. Valores sob consulta na vitrine ME CONTRATE.",
+  "contem": [
+   "stories",
+   "reels"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_formatos"
+ },
+ {
+  "id": "A129",
+  "frente": "A",
+  "intencao": "formatos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "ele faz presença em evento de marca",
+  "resposta_padrao": "Formatos: stories (avulso/sequência, com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto), post fixo, combos, review/experiência, live/presença, UGC com direitos de uso e link na bio/destaque. Valores sob consulta na vitrine ME CONTRATE.",
+  "contem": [
+   "stories",
+   "reels"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_formatos"
+ },
+ {
+  "id": "A130",
+  "frente": "A",
+  "intencao": "formatos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "dá pra colocar link na bio dele por um período",
+  "resposta_padrao": "Formatos: stories (avulso/sequência, com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto), post fixo, combos, review/experiência, live/presença, UGC com direitos de uso e link na bio/destaque. Valores sob consulta na vitrine ME CONTRATE.",
+  "contem": [
+   "stories",
+   "reels"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_formatos"
+ },
+ {
+  "id": "A131",
+  "frente": "A",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "vcs aceitam permutaa",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "A132",
+  "frente": "A",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "dá pra fazer parceiria em permutaa",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "A133",
+  "frente": "A",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "ele troca divulgasao por produto",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "A134",
+  "frente": "A",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "vcs trabalham com permuta ou só pago?",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "A135",
+  "frente": "A",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "tenho um serviço pra oferecer em troca de divulgasao",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "A136",
+  "frente": "A",
+  "intencao": "contato",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "qual o email de parceirias",
+  "resposta_padrao": "Contato oficial do setor: agenciajontattomasso@gmail.com. Páginas: https://jontattomasso.com/parcerias/ (hub), /me-contrate/ e /cadastre-seu-canal/.",
+  "contem": [
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contato"
+ },
+ {
+  "id": "A137",
+  "frente": "A",
+  "intencao": "contato",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "qual o contato comercial de vcs",
+  "resposta_padrao": "Contato oficial do setor: agenciajontattomasso@gmail.com. Páginas: https://jontattomasso.com/parcerias/ (hub), /me-contrate/ e /cadastre-seu-canal/.",
+  "contem": [
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contato"
+ },
+ {
+  "id": "A138",
+  "frente": "A",
+  "intencao": "contato",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "tem um email pra anucniar com ele",
+  "resposta_padrao": "Contato oficial do setor: agenciajontattomasso@gmail.com. Páginas: https://jontattomasso.com/parcerias/ (hub), /me-contrate/ e /cadastre-seu-canal/.",
+  "contem": [
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_contato"
+ },
+ {
+  "id": "A139",
+  "frente": "A",
+  "intencao": "prazo",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Em quanto tempo vcs respondem uma proposta?",
+  "resposta_padrao": "Não há prazo garantido de retorno: a equipe analisa e responde quando houver encaixe ou andamento, sem prometer data.",
+  "contem": [
+   "prazo garantido"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_prazo"
+ },
+ {
+  "id": "A140",
+  "frente": "A",
+  "intencao": "prazo",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "qual o prazo de retorno pra parceiria",
+  "resposta_padrao": "Não há prazo garantido de retorno: a equipe analisa e responde quando houver encaixe ou andamento, sem prometer data.",
+  "contem": [
+   "prazo garantido"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_prazo"
+ },
+ {
+  "id": "A141",
+  "frente": "A",
+  "intencao": "prazo",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "mandei email de parceiria, quando respondem",
+  "resposta_padrao": "Não há prazo garantido de retorno: a equipe analisa e responde quando houver encaixe ou andamento, sem prometer data.",
+  "contem": [
+   "prazo garantido"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_prazo"
+ },
+ {
+  "id": "A142",
+  "frente": "A",
+  "intencao": "escopo",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Minha marca é de São Paulo, vcs fazem parceria?",
+  "resposta_padrao": "Jontattomasso e produtos digitais: parcerias internacionais. Tauroo e Dionisio: BH, Betim, Contagem e RMBH. Los Hombres: local/regional. Marca de fora pode propor; a equipe avalia o encaixe.",
+  "contem": [
+   "internaciona",
+   "betim"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_escopo"
+ },
+ {
+  "id": "A143",
+  "frente": "A",
+  "intencao": "escopo",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "sou de outra cidade, ele divulga marca de fora",
+  "resposta_padrao": "Jontattomasso e produtos digitais: parcerias internacionais. Tauroo e Dionisio: BH, Betim, Contagem e RMBH. Los Hombres: local/regional. Marca de fora pode propor; a equipe avalia o encaixe.",
+  "contem": [
+   "internaciona",
+   "betim"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_escopo"
+ },
+ {
+  "id": "A144",
+  "frente": "A",
+  "intencao": "escopo",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "marca de fora do brasil pode anucniar com ele",
+  "resposta_padrao": "Jontattomasso e produtos digitais: parcerias internacionais. Tauroo e Dionisio: BH, Betim, Contagem e RMBH. Los Hombres: local/regional. Marca de fora pode propor; a equipe avalia o encaixe.",
+  "contem": [
+   "internaciona",
+   "betim"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_escopo"
+ },
+ {
+  "id": "A145",
+  "frente": "A",
+  "intencao": "escopo",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "vcs atendem marcas de outros estados?",
+  "resposta_padrao": "Jontattomasso e produtos digitais: parcerias internacionais. Tauroo e Dionisio: BH, Betim, Contagem e RMBH. Los Hombres: local/regional. Marca de fora pode propor; a equipe avalia o encaixe.",
+  "contem": [
+   "internaciona",
+   "betim"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_escopo"
+ },
+ {
+  "id": "A146",
+  "frente": "A",
+  "intencao": "escopo",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "minha loja é só online, sem loja física, rola parceiria",
+  "resposta_padrao": "Jontattomasso e produtos digitais: parcerias internacionais. Tauroo e Dionisio: BH, Betim, Contagem e RMBH. Los Hombres: local/regional. Marca de fora pode propor; a equipe avalia o encaixe.",
+  "contem": [
+   "internaciona",
+   "betim"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_escopo"
+ },
+ {
+  "id": "A147",
+  "frente": "A",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "quais modelos de parceiria vcs trabalham",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "A148",
+  "frente": "A",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Ele trabalha como afiliado tb?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "A149",
+  "frente": "A",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "tem programa de afiliados pra ele divulga",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "A150",
+  "frente": "A",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "vcs aceitam comissão por venda?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "B001",
+  "frente": "B",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero saber sobre parcerias",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "B002",
+  "frente": "B",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Como funcionam as parcerias de divulgação?",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "B003",
+  "frente": "B",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Vocês contratam canais pra divulgar?",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "B004",
+  "frente": "B",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Como faço pra trabalhar divulgando pra vocês?",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "B005",
+  "frente": "B",
+  "intencao": "mae",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "How do partnerships work?",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "B006",
+  "frente": "B",
+  "intencao": "mae",
+  "idioma": "es",
+  "estilo": "formal",
+  "pergunta": "¿Cómo funcionan las parcerías de divulgación?",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "B007",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Como cadastro meu canal pra divulgar vocês?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B008",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero cadastrar meu canal",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B009",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Sou influencer, quero divulgar vocês",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B010",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Tenho um canal e quero ser contratado pra divulgar as marcas",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B011",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Como me inscrevo pra divulgar as marcas de vocês?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B012",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero entrar no banco de parceiros de vocês",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B013",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Tenho uma página de fofoca e quero divulgar pra vocês",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B014",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Sou blogueiro, posso me cadastrar pra divulgar?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B015",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Tenho um podcast, quero divulgar as marcas",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B016",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Meu canal é no YouTube, como cadastro?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B017",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Tenho perfil no TikTok e quero fazer publi pra vocês",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B018",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero ser divulgador das marcas de vocês",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B019",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Como faço pra ser contratado como influencer por vocês?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B020",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Vocês estão aceitando cadastro de canais?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B021",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Onde fica o formulário de cadastro de canal?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B022",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero cadastrar minha fanpage",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B023",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Tenho um portal de notícias local, posso me cadastrar?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B024",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Sou criador de conteúdo e quero divulgar os produtos digitais",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B025",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "I'm an influencer, how do I register my channel to promote your brands?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B026",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "I want to sign up my channel to advertise for you",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B027",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "es",
+  "estilo": "formal",
+  "pergunta": "Soy influencer, ¿cómo registro mi canal para divulgar sus marcas?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B028",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "es",
+  "estilo": "formal",
+  "pergunta": "Quiero cadastrar mi canal para trabajar con ustedes",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B029",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "O que precisa pra cadastrar meu canal?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B030",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quais informações vocês pedem no cadastro do canal?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B031",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Preciso ter tabela de preços pra me cadastrar?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B032",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "O que eu mando no cadastro de parceiro?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B033",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Preciso mandar minhas métricas no cadastro?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B034",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quais dados do meu canal vocês querem?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B035",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Precisa de mídia kit pra cadastrar?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B036",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Meu canal é pequeno, posso cadastrar mesmo assim?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B037",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Tem número mínimo de seguidores pra cadastrar?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B038",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Preciso informar meu nicho no cadastro?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B039",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "What do I need to register my channel?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B040",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "es",
+  "estilo": "formal",
+  "pergunta": "¿Qué necesito para registrar mi canal?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B041",
+  "frente": "B",
+  "intencao": "status",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Já me cadastrei, e agora?",
+  "resposta_padrao": "Cadastro fica no banco da equipe; a análise é passiva e a equipe chama pelo contato informado quando houver campanha com encaixe. Não precisa reenviar; sem prazo garantido e sem garantia de contratação.",
+  "contem": [
+   "passiva"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_status"
+ },
+ {
+  "id": "B042",
+  "frente": "B",
+  "intencao": "status",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Fiz o cadastro do meu canal, quanto tempo pra chamarem?",
+  "resposta_padrao": "Cadastro fica no banco da equipe; a análise é passiva e a equipe chama pelo contato informado quando houver campanha com encaixe. Não precisa reenviar; sem prazo garantido e sem garantia de contratação.",
+  "contem": [
+   "passiva"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_status"
+ },
+ {
+  "id": "B043",
+  "frente": "B",
+  "intencao": "status",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Me inscrevi no cadastro de parceiros e ninguém chamou",
+  "resposta_padrao": "Cadastro fica no banco da equipe; a análise é passiva e a equipe chama pelo contato informado quando houver campanha com encaixe. Não precisa reenviar; sem prazo garantido e sem garantia de contratação.",
+  "contem": [
+   "passiva"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_status"
+ },
+ {
+  "id": "B044",
+  "frente": "B",
+  "intencao": "status",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Enviei meu cadastro, vocês receberam?",
+  "resposta_padrao": "Cadastro fica no banco da equipe; a análise é passiva e a equipe chama pelo contato informado quando houver campanha com encaixe. Não precisa reenviar; sem prazo garantido e sem garantia de contratação.",
+  "contem": [
+   "passiva"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_status"
+ },
+ {
+  "id": "B045",
+  "frente": "B",
+  "intencao": "status",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Cadastrei meu canal semana passada, tem retorno?",
+  "resposta_padrao": "Cadastro fica no banco da equipe; a análise é passiva e a equipe chama pelo contato informado quando houver campanha com encaixe. Não precisa reenviar; sem prazo garantido e sem garantia de contratação.",
+  "contem": [
+   "passiva"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_status"
+ },
+ {
+  "id": "B046",
+  "frente": "B",
+  "intencao": "status",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Preciso cadastrar de novo? Já fiz uma vez",
+  "resposta_padrao": "Cadastro fica no banco da equipe; a análise é passiva e a equipe chama pelo contato informado quando houver campanha com encaixe. Não precisa reenviar; sem prazo garantido e sem garantia de contratação.",
+  "contem": [
+   "passiva"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_status"
+ },
+ {
+  "id": "B047",
+  "frente": "B",
+  "intencao": "status",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Meu cadastro foi aprovado?",
+  "resposta_padrao": "Cadastro fica no banco da equipe; a análise é passiva e a equipe chama pelo contato informado quando houver campanha com encaixe. Não precisa reenviar; sem prazo garantido e sem garantia de contratação.",
+  "contem": [
+   "passiva"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_status"
+ },
+ {
+  "id": "B048",
+  "frente": "B",
+  "intencao": "status",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "I already registered my channel, what happens now?",
+  "resposta_padrao": "Cadastro fica no banco da equipe; a análise é passiva e a equipe chama pelo contato informado quando houver campanha com encaixe. Não precisa reenviar; sem prazo garantido e sem garantia de contratação.",
+  "contem": [
+   "passiva"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_status"
+ },
+ {
+  "id": "B049",
+  "frente": "B",
+  "intencao": "prazo",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quanto tempo demora pra analisarem meu cadastro?",
+  "resposta_padrao": "Não há prazo garantido de retorno: a equipe analisa e responde quando houver encaixe ou andamento, sem prometer data.",
+  "contem": [
+   "prazo garantido"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_prazo"
+ },
+ {
+  "id": "B050",
+  "frente": "B",
+  "intencao": "prazo",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Qual o prazo pra chamarem quem se cadastra?",
+  "resposta_padrao": "Não há prazo garantido de retorno: a equipe analisa e responde quando houver encaixe ou andamento, sem prometer data.",
+  "contem": [
+   "prazo garantido"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_prazo"
+ },
+ {
+  "id": "B051",
+  "frente": "B",
+  "intencao": "prazo",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Demora pra ter resposta do cadastro de canal?",
+  "resposta_padrao": "Não há prazo garantido de retorno: a equipe analisa e responde quando houver encaixe ou andamento, sem prometer data.",
+  "contem": [
+   "prazo garantido"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_prazo"
+ },
+ {
+  "id": "B052",
+  "frente": "B",
+  "intencao": "prazo",
+  "idioma": "es",
+  "estilo": "formal",
+  "pergunta": "¿Cuánto tardan en responder el registro de canal?",
+  "resposta_padrao": "Não há prazo garantido de retorno: a equipe analisa e responde quando houver encaixe ou andamento, sem prometer data.",
+  "contem": [
+   "prazo garantido"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_prazo"
+ },
+ {
+  "id": "B053",
+  "frente": "B",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quais modelos de parceria vocês oferecem pros canais?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "B054",
+  "frente": "B",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Vocês pagam por publi ou é só permuta?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "B055",
+  "frente": "B",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Tem afiliado pra canal divulgar?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "B056",
+  "frente": "B",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Qual a comissão de afiliado dos produtos digitais?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "B057",
+  "frente": "B",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Posso divulgar como afiliado e ganhar comissão?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "B058",
+  "frente": "B",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Vocês têm parceria por comissão de venda?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "B059",
+  "frente": "B",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Existe pacote mensal pra canal parceiro?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "B060",
+  "frente": "B",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Canal pode virar embaixador de alguma marca?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "B061",
+  "frente": "B",
+  "intencao": "modelos",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "What partnership models do you offer channels?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "B062",
+  "frente": "B",
+  "intencao": "modelos",
+  "idioma": "es",
+  "estilo": "formal",
+  "pergunta": "¿Qué modelos de alianza ofrecen a los canales?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "B063",
+  "frente": "B",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Canal pode fazer permuta com vocês?",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "B064",
+  "frente": "B",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Aceito permuta pra divulgar, vocês topam?",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "B065",
+  "frente": "B",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Vocês fazem permuta com canal pequeno?",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "B066",
+  "frente": "B",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero divulgar em troca de serviço, rola permuta?",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "B067",
+  "frente": "B",
+  "intencao": "permuta",
+  "idioma": "en",
+  "estilo": "formal",
+  "pergunta": "Can channels do barter deals with you?",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "B068",
+  "frente": "B",
+  "intencao": "negociar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero negociar a comissão do meu canal",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B069",
+  "frente": "B",
+  "intencao": "negociar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Minha tabela é negociável, quero negociar com vocês",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B070",
+  "frente": "B",
+  "intencao": "negociar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero negociar os valores pra divulgar",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B071",
+  "frente": "B",
+  "intencao": "negociar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Dá pra negociar um fixo mensal pro meu canal?",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B072",
+  "frente": "B",
+  "intencao": "proposta_valor",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Segue minha proposta: meu story custa R$ 200",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B073",
+  "frente": "B",
+  "intencao": "proposta_valor",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero enviar uma proposta com minha tabela de valores",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B074",
+  "frente": "B",
+  "intencao": "proposta_valor",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Minha proposta de permuta vale R$ 900 em produtos",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B075",
+  "frente": "B",
+  "intencao": "proposta_valor",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Cobro R$ 350 por reels, quero fechar com vocês",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B076",
+  "frente": "B",
+  "intencao": "fechar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero fechar parceria com meu canal",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B077",
+  "frente": "B",
+  "intencao": "fechar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Vamos fechar a parceria de divulgação do meu canal",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B078",
+  "frente": "B",
+  "intencao": "fechar",
+  "idioma": "pt",
+  "estilo": "formal",
+  "pergunta": "Quero fechar contrato pra divulgar as marcas",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B079",
+  "frente": "B",
+  "intencao": "fechar",
+  "idioma": "es",
+  "estilo": "formal",
+  "pergunta": "Quiero cerrar la alianza con mi canal",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B080",
+  "frente": "B",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "qro saber sobre parcerias",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "B081",
+  "frente": "B",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "como funcionam as parceirias de divulgasao",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "B082",
+  "frente": "B",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "vcs contratam canais pra divulgar?",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "B083",
+  "frente": "B",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "como faço pra trabalhar divulgando pra vcs",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "B084",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Como cadastro meu canal pra divulgar vcs?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B085",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "qro cadastra meu canal",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B086",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Sou influencer, qro divulgar vcs",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B087",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "tenho um canal e qro ser contratado pra divulga as marcas",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B088",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Como me inscrevo pra divulgar as marcas de vcs?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B089",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "qro entrar no banco de parceiros de vcs",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B090",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Tenho uma página de fofoca e qro divulgar pra vcs",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B091",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "sou blogueiro, posso me cadastra pra divulga",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B092",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Tenho um podcast, qro divulgar as marcas",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B093",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "meu cana é no youtube, como cadrastro",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B094",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Tenho perfil no TikTok e qro fazer publi pra vcs",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B095",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "qro ser divulgador das marcas de vcs",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B096",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Como faço pra ser contratado como influencer por vcs?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B097",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "vcs estão aceitando cadrastro de canais",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B098",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "qro cadastra minha fanpage",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B099",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "sou criador de conteúdo e qro divulga os produtos digitais",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B100",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "quais informações vcs pedem no cadrastro do canal",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B101",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "o que eu mando no cadrastro de parceiro",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B102",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "quais dados do meu cana vcs querem",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B103",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "meu cana é pequeno, posso cadastra mesmo assim",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B104",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "preciso informar meu nicho no cadrastro",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B105",
+  "frente": "B",
+  "intencao": "status",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "fiz o cadrastro do meu canal, qnto tempo pra chamarem",
+  "resposta_padrao": "Cadastro fica no banco da equipe; a análise é passiva e a equipe chama pelo contato informado quando houver campanha com encaixe. Não precisa reenviar; sem prazo garantido e sem garantia de contratação.",
+  "contem": [
+   "passiva"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_status"
+ },
+ {
+  "id": "B106",
+  "frente": "B",
+  "intencao": "status",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "enviei meu cadrastro, vcs receberam",
+  "resposta_padrao": "Cadastro fica no banco da equipe; a análise é passiva e a equipe chama pelo contato informado quando houver campanha com encaixe. Não precisa reenviar; sem prazo garantido e sem garantia de contratação.",
+  "contem": [
+   "passiva"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_status"
+ },
+ {
+  "id": "B107",
+  "frente": "B",
+  "intencao": "status",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "preciso cadastra de novo? já fiz uma vez",
+  "resposta_padrao": "Cadastro fica no banco da equipe; a análise é passiva e a equipe chama pelo contato informado quando houver campanha com encaixe. Não precisa reenviar; sem prazo garantido e sem garantia de contratação.",
+  "contem": [
+   "passiva"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_status"
+ },
+ {
+  "id": "B108",
+  "frente": "B",
+  "intencao": "prazo",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "qnto tempo demora pra analisarem meu cadrastro",
+  "resposta_padrao": "Não há prazo garantido de retorno: a equipe analisa e responde quando houver encaixe ou andamento, sem prometer data.",
+  "contem": [
+   "prazo garantido"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_prazo"
+ },
+ {
+  "id": "B109",
+  "frente": "B",
+  "intencao": "prazo",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "demora pra ter resposta do cadrastro de cana",
+  "resposta_padrao": "Não há prazo garantido de retorno: a equipe analisa e responde quando houver encaixe ou andamento, sem prometer data.",
+  "contem": [
+   "prazo garantido"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_prazo"
+ },
+ {
+  "id": "B110",
+  "frente": "B",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Quais modelos de parceria vcs oferecem pros canais?",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "B111",
+  "frente": "B",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "vcs pagam por publi ou é só permutaa",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "B112",
+  "frente": "B",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "qual a comissão de afiliado dos produtos digitais",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "B113",
+  "frente": "B",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "vcs têm parceiria por comissão de venda",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "B114",
+  "frente": "B",
+  "intencao": "modelos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "cana pode virar embaixador de alguma marca",
+  "resposta_padrao": "Modelos: publicidade paga (pela tabela), afiliado/comissão com link rastreável (produtos digitais: 50%), permuta, híbrido (fixo + comissão) e parceria recorrente (embaixador). A equipe define o modelo por campanha.",
+  "contem": [
+   "afiliado",
+   "permuta"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_modelos"
+ },
+ {
+  "id": "B115",
+  "frente": "B",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Canal pode fazer permuta com vcs?",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "B116",
+  "frente": "B",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "aceito permuta pra divulga, vcs topam",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "B117",
+  "frente": "B",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "vcs fazem permuta com canal pequeno?",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "B118",
+  "frente": "B",
+  "intencao": "permuta",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "qro divulga em troca de serviço, rola permuta",
+  "resposta_padrao": "Permuta existe e é analisada pela equipe caso a caso, nos dois sentidos. A troca concreta é definida pela equipe: agenciajontattomasso@gmail.com / página de parcerias.",
+  "contem": [
+   "permuta",
+   "agenciajontattomasso@gmail.com"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_permuta"
+ },
+ {
+  "id": "B119",
+  "frente": "B",
+  "intencao": "negociar",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "qro negociar a comissão do meu canal",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B120",
+  "frente": "B",
+  "intencao": "negociar",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "minha tabela é negociável, qro negociar com vcs",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B121",
+  "frente": "B",
+  "intencao": "negociar",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "qro negociar os valores pra divulgar",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B122",
+  "frente": "B",
+  "intencao": "negociar",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "dá pra negocia um fixo mensal pro meu cana",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B123",
+  "frente": "B",
+  "intencao": "proposta_valor",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "qro enviar uma proposta com minha tabela de valores",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B124",
+  "frente": "B",
+  "intencao": "proposta_valor",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "cobro r$ 350 por reels, qro fechar com vcs",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B125",
+  "frente": "B",
+  "intencao": "fechar",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "qro fechar parceria com meu canal",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B126",
+  "frente": "B",
+  "intencao": "fechar",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "vamos fechar a parceiria de divulgasao do meu canal",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B127",
+  "frente": "B",
+  "intencao": "fechar",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "qro fechar contrato pra divulgar as marcas",
+  "resposta_padrao": "HANDOFF",
+  "contem": [],
+  "camada": "handoff",
+  "reason": "handoff_parceria"
+ },
+ {
+  "id": "B128",
+  "frente": "B",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "qro saber sobre parceirias",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "B129",
+  "frente": "B",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "vcs contratam canais pra divulga",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "B130",
+  "frente": "B",
+  "intencao": "mae",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Como faço pra trabalhar divulgando pra vcs?",
+  "resposta_padrao": "São duas frentes: ME CONTRATE (marca contrata o Jonathan como divulgador — https://jontattomasso.com/parcerias/me-contrate/) e CADASTRE SEU CANAL (canal se cadastra pra divulgar as marcas — https://jontattomasso.com/parcerias/cadastre-seu-canal/). Página geral: https://jontattomasso.com/parcerias/",
+  "contem": [
+   "parcerias/me-contrate",
+   "parcerias/cadastre-seu-canal"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias"
+ },
+ {
+  "id": "B131",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "como cadrastro meu canal pra divulga vocês",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B132",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "qro cadastrar meu canal",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B133",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "sou influencer, quero divulga vcs",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B134",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Tenho um canal e qro ser contratado pra divulgar as marcas",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B135",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "como me inscrevo pra divulga as marcas de vcs",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B136",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "tenho uma página de fofoca e quero divulga pra vcs",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B137",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "tenho um podcast, qro divulga as marcas",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B138",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "tenho perfil no tiktok e qro fazer publi pra vcs",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B139",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "como faço pra ser contratado como influenser por vcs",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B140",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "vcs estão aceitando cadastro de canais?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B141",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "onde fica o formulário de cadrastro de cana",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B142",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "qro cadastrar minha fanpage",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B143",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "tenho um portal de notícias local, posso me cadastra",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B144",
+  "frente": "B",
+  "intencao": "cadastro",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Sou criador de conteúdo e qro divulgar os produtos digitais",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "parcerias/cadastre-seu-canal",
+   "tabela"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_cadastro"
+ },
+ {
+  "id": "B145",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "o que precisa pra cadastra meu cana",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B146",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Quais informações vcs pedem no cadastro do canal?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B147",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "preciso ter tabela de presos pra me cadastra",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B148",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "preciso mandar minhas metricas no cadrastro",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B149",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "informal",
+  "pergunta": "Quais dados do meu canal vcs querem?",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ },
+ {
+  "id": "B150",
+  "frente": "B",
+  "intencao": "requisitos",
+  "idioma": "pt",
+  "estilo": "typo",
+  "pergunta": "precisa de mídia kit pra cadastra",
+  "resposta_padrao": "Cadastro do canal: https://jontattomasso.com/parcerias/cadastre-seu-canal/ — enviar canal/perfil e links, nicho/segmento, audiência e métricas, tabela de preços do canal e contato. Cadastro passivo: a equipe analisa e chama se houver encaixe; não garante contratação nem prazo.",
+  "contem": [
+   "nicho",
+   "métricas",
+   "tabela de preços"
+  ],
+  "camada": "faq",
+  "reason": "faq_parcerias_requisitos"
+ }
+]
