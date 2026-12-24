@@ -98,6 +98,8 @@ from .langselect import (
 )
 from .links import _norm
 from .notify import build_alert, safe_notify
+from .parcerias import ParceriasFlow
+from . import parcerialog
 from .prompt import build_system_prompt
 from .rich import framed_html, welcome_html
 from .state import ConversationStateStore
@@ -245,6 +247,12 @@ class BotService:
             service_config.agenda_ativa,
             "sim" if adapter is not None else "não",
         )
+        # Fluxo de qualificação de parcerias (Melhoria 1, 24/12/2026):
+        # só no Jontattomasso — determinístico, funciona SEM IA e sem
+        # agenda; estado no mesmo store do booking/idioma.
+        self.parcerias: ParceriasFlow | None = None
+        if org.org_id == "jontattomasso":
+            self.parcerias = ParceriasFlow(self.state, notify_fn=self._notify)
 
     # ---------- preferência de idioma (seletor) ----------
 
@@ -416,10 +424,51 @@ class BotService:
         """Decide a resposta para uma mensagem de texto (só o texto)."""
         return self.reply_full(chat_id, text, language_code).text
 
+    # ---------- parcerias: log de eventos + digest diário ----------
+
+    _PARC_FRENTE_POR_REASON = {
+        "faq_parcerias_contratar": "A", "faq_parcerias_formatos": "A",
+        "faq_parcerias_permuta": "A", "faq_parcerias_escopo": "A",
+        "faq_parcerias_cadastro": "B", "faq_parcerias_requisitos": "B",
+        "faq_parcerias_status": "B",
+    }
+
+    def _parcerias_digest_check(self) -> None:
+        """Melhorias 3/4 (24/12/2026): na primeira atividade do
+        serviço (JTM) após as 20:00 de São Paulo, se houve eventos
+        de parceria hoje, envia UMA mensagem consolidada ao
+        Jonathan. O alerta imediato de cada evento CONTINUA — o
+        digest é adicional, não substituto. Falha aqui nunca pode
+        quebrar o atendimento."""
+        if self.org.org_id != "jontattomasso":
+            return
+        try:
+            parcerialog.maybe_send_digest(self.state, self._notify)
+        except Exception:  # noqa: BLE001
+            log.exception("digest de parcerias falhou (ignorado)")
+
+    def _parcerias_log(
+        self, chat_id: int, tipo: str, reason: str, language: str, text: str, rota: str
+    ) -> None:
+        """Melhoria 4 (24/12/2026): toda mensagem classificada como
+        intenção de parceria (FAQ ou handoff) entra no log rotativo
+        (últimos 200) pra mineração futura de grafias/intenções."""
+        if self.org.org_id != "jontattomasso":
+            return
+        frente = self._PARC_FRENTE_POR_REASON.get(reason, "")
+        if reason == "parceria_comercial":
+            frente = "A"
+        parcerialog.record_event(
+            self.state,
+            org_id=self.org.org_id, chat_id=chat_id, tipo=tipo,
+            frente=frente, idioma=language, rota=rota, texto=text,
+        )
+
     def reply_full(
         self, chat_id: int, text: str, language_code: str | None = None
     ) -> OutgoingMessage:
         """Decide a resposta completa (texto + teclado/efeitos, se houver)."""
+        self._parcerias_digest_check()
         text = (text or "").strip()
         if text.startswith("/"):
             # Comando (/start, /idioma, /help...) cancela a busca de
@@ -473,7 +522,11 @@ class BotService:
             self.booking is not None
             and self.booking.in_flow(self.org.org_id, chat_id)
         )
-        if not in_booking_flow and self._lang_search_pending(chat_id):
+        in_parcerias_flow = (
+            self.parcerias is not None
+            and self.parcerias.in_flow(self.org.org_id, chat_id)
+        )
+        if not in_booking_flow and not in_parcerias_flow and self._lang_search_pending(chat_id):
             return self._lang_search_reply(chat_id, text, language)
 
         # Fluxo de reserva em andamento — modo HÍBRIDO (19/12/2026):
@@ -512,6 +565,44 @@ class BotService:
                 flow_answer = self.booking.handle(self.org.org_id, chat_id, text)
                 if flow_answer is not None:
                     log.info("rota=flow:%s org=%s chat=%s (não reconhecido)", step, self.org.org_id, chat_id)
+                    return OutgoingMessage(
+                        flow_answer.text, reply_markup=flow_answer.reply_markup
+                    )
+
+        # Fluxo de QUALIFICAÇÃO DE PARCERIAS em andamento (Melhoria 1,
+        # 24/12/2026) — mesmo desenho híbrido do booking: segurança
+        # interrompe; resposta plausível é da etapa; pergunta fora da
+        # etapa (inclusive valor/proposta, que NUNCA é resposta de
+        # etapa) vai pro pipeline normal e a etapa é reapresentada.
+        if self.parcerias is not None and self.parcerias.in_flow(self.org.org_id, chat_id):
+            safety = route_faq(self.org, text, "pre", language)
+            if safety is not None and safety.reason in _FLOW_SAFETY_REASONS:
+                if safety.critical_category:
+                    self._alert(safety.critical_category, chat_id, text, "Cliente estava na qualificação de parceria.")
+                log.info("rota=faq org=%s chat=%s (segurança dentro da qualificação)", self.org.org_id, chat_id)
+                return OutgoingMessage(safety.answer)
+            step = self.parcerias.current_step(self.org.org_id, chat_id) or "?"
+            if self.parcerias.is_plausible_answer(self.org.org_id, chat_id, text):
+                flow_answer = self.parcerias.handle(self.org.org_id, chat_id, text)
+                if flow_answer is not None:
+                    log.info("rota=parc:%s org=%s chat=%s", step, self.org.org_id, chat_id)
+                    return OutgoingMessage(
+                        flow_answer.text, reply_markup=flow_answer.reply_markup
+                    )
+            elif self._escape_applies(text, language):
+                out = self._answer_normal(chat_id, text, language, allow_booking_start=False)
+                log.info("rota=escape-parc org=%s chat=%s (etapa %s preservada)", self.org.org_id, chat_id, step)
+                reprompt = self.parcerias.current_prompt(self.org.org_id, chat_id)
+                if reprompt is not None and self.parcerias.in_flow(self.org.org_id, chat_id):
+                    return OutgoingMessage(
+                        f"{out.text}\n\nContinuando sua qualificação de parceria: {reprompt.text}",
+                        reply_markup=reprompt.reply_markup or out.reply_markup,
+                    )
+                return out
+            else:
+                flow_answer = self.parcerias.handle(self.org.org_id, chat_id, text)
+                if flow_answer is not None:
+                    log.info("rota=parc:%s org=%s chat=%s (não reconhecido)", step, self.org.org_id, chat_id)
                     return OutgoingMessage(
                         flow_answer.text, reply_markup=flow_answer.reply_markup
                     )
@@ -580,6 +671,8 @@ class BotService:
         if faq_pre is not None:
             if faq_pre.critical_category:
                 self._alert(faq_pre.critical_category, chat_id, text)
+            if faq_pre.reason == "faq_parcerias" or faq_pre.reason.startswith("faq_parcerias_"):
+                self._parcerias_log(chat_id, "faq", faq_pre.reason, language, text, "faq_pre")
             log.info("rota=faq org=%s chat=%s", self.org.org_id, chat_id)
             return OutgoingMessage(
                 faq_pre.answer,
@@ -594,6 +687,8 @@ class BotService:
                 # Handoff com aviso interno não crítico (ex.: parceria
                 # comercial — Jonathan acompanha sem ser emergência).
                 self._alert(handoff.notify_category, chat_id, text, "Cliente encaminhado à equipe responsável.")
+            if handoff.reason == "parceria_comercial":
+                self._parcerias_log(chat_id, "handoff", handoff.reason, language, text, "handoff")
             log.info("rota=handoff org=%s chat=%s", self.org.org_id, chat_id)
             return OutgoingMessage(
                 self._handoff_reply(handoff, language),
@@ -611,6 +706,8 @@ class BotService:
         if faq_post is not None:
             if faq_post.critical_category:
                 self._alert(faq_post.critical_category, chat_id, text)
+            if faq_post.reason == "faq_parcerias" or faq_post.reason.startswith("faq_parcerias_"):
+                self._parcerias_log(chat_id, "faq", faq_post.reason, language, text, "faq_post")
             log.info("rota=faq org=%s chat=%s", self.org.org_id, chat_id)
             return OutgoingMessage(
                 faq_post.answer,
@@ -701,13 +798,27 @@ class BotService:
         language_code: str | None = None,
     ) -> OutgoingMessage | None:
         """Callback dos botões inline: fluxo de reserva (bk:), menu de
-        contingência (menu:) e seletor de idioma (lang:)."""
+        contingência (menu:), qualificação de parcerias (parc:) e
+        seletor de idioma (lang:)."""
+        self._parcerias_digest_check()
         if (data or "") != SEARCH_CALLBACK:
             # Qualquer callback cancela a busca de idioma pendente —
             # menos o próprio botão de busca, que a CRIA.
             self._clear_lang_search_pending(chat_id)
         if (data or "").startswith("menu:"):
             return self._menu_reply(chat_id, data, callback_query_id, language_code)
+        if (data or "").startswith("parc:"):
+            if self.parcerias is None:
+                return None
+            language = self._resolve_language(chat_id, "", language_code)
+            reply = self.parcerias.handle_callback(self.org.org_id, chat_id, data, language)
+            if reply is None:
+                return None
+            log.info("rota=parc:callback org=%s chat=%s", self.org.org_id, chat_id)
+            answer = (callback_query_id, reply.callback_text) if callback_query_id else None
+            return OutgoingMessage(
+                reply.text, reply_markup=reply.reply_markup, callback_answer=answer
+            )
         if (data or "").startswith("bk:"):
             if self.booking is None:
                 return None

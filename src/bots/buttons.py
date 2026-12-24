@@ -141,6 +141,20 @@ _LABELS: dict[str, dict[str, str]] = {
         "de": "🌐 Partnerschaftsseite", "it": "🌐 Pagina Partnership",
         "zh-CN": "🌐 合作页面",
     },
+    # Qualificação guiada de parcerias (Melhoria 1, 24/12/2026):
+    # rótulos dos botões de callback parc:start:* (passo 0 do fluxo).
+    "parc_start_marca": {
+        "pt-BR": "📣 Sou marca/empresa", "en": "📣 I'm a brand/company",
+        "es": "📣 Soy marca/empresa", "fr": "📣 Je suis une marque",
+        "de": "📣 Ich bin eine Marke/Firma", "it": "📣 Sono un brand/azienda",
+        "zh-CN": "📣 我是品牌/公司",
+    },
+    "parc_start_canal": {
+        "pt-BR": "📝 Sou canal/influencer", "en": "📝 I'm a channel/creator",
+        "es": "📝 Soy canal/influencer", "fr": "📝 Je suis une chaîne/créateur",
+        "de": "📝 Ich bin Kanal/Creator", "it": "📝 Sono un canale/creator",
+        "zh-CN": "📝 我是频道/创作者",
+    },
     "jtm_bot": {
         "pt-BR": "📣 Bot de Parcerias (Jontattomasso)", "en": "📣 Partnerships bot (Jontattomasso)",
         "es": "📣 Bot de Alianzas (Jontattomasso)", "fr": "📣 Bot Partenariats (Jontattomasso)",
@@ -279,6 +293,12 @@ def faq_keyboard(org: OrgConfig, reason: str, text: str, language: str = "pt-BR"
     # de parceria (a mãe e as sub-FAQs) — é o destino da resposta.
     if reason == "faq_parcerias" or reason.startswith("faq_parcerias_"):
         return _kb(
+            # Melhoria 1 (24/12): qualificação guiada — callbacks
+            # parc:start:* abrem o fluxo; os links seguem abaixo.
+            [
+                {"text": label("parc_start_marca", language), "callback_data": "parc:start:marca"},
+                {"text": label("parc_start_canal", language), "callback_data": "parc:start:canal"},
+            ],
             [_btn("parc_contratar", PARC_CONTRATAR_URL, language)],
             [_btn("parc_cadastrar", PARC_CADASTRAR_URL, language)],
             [_btn("parc_pagina", PARCERIAS_URL, language)],

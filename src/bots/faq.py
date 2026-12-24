@@ -425,11 +425,15 @@ def _jtm_vip(org: OrgConfig, text: str, language: str) -> str:
 # pública = FAQ determinística; proposta com valores/negociação/
 # exclusividade/fechamento = HANDOFF (handoff.py) — TODAS as FAQs de
 # parceria devolvem "" quando o texto casa o handoff, pra nunca
-# responder por cima dele. A resposta-mãe é i18n (30 idiomas); as
-# sub-FAQs são pt-BR e os demais idiomas seguem pra IA com a base
-# (seção "Parcerias comerciais" em knowledge/jontattomasso_base.md),
-# padrão do projeto. Collab/gravação de modelo é OUTRO assunto
-# (formulário de modelo) — a FAQ de desambiguação separa os dois.
+# responder por cima dele. A resposta-mãe é i18n (30 idiomas).
+# ATUALIZAÇÃO (Melhoria 2, 24/12/2026): as 7 sub-FAQs principais
+# (contratar, cadastro, permuta, formatos, prazo, escopo, modelos)
+# viraram templates i18n faq_parc_* nos 30 idiomas (_parceria_i18n);
+# status, requisitos, contato e collab seguem pt-BR (_parceria_pt)
+# e os demais idiomas dessas seguem pra IA com a base (seção
+# "Parcerias comerciais" em knowledge/jontattomasso_base.md).
+# Collab/gravação de modelo é OUTRO assunto (formulário de modelo)
+# — a FAQ de desambiguação separa os dois.
 
 # Intenções ESPECÍFICAS de parceria em en/es (modelos, formatos,
 # cadastro, prazo, escopo): quem responde é a IA com a base — a mãe
@@ -463,26 +467,28 @@ def _parceria_pt(answer: str) -> AnswerFn:
     return fn
 
 
+def _parceria_i18n(key: str) -> AnswerFn:
+    """Sub-FAQ de parceria por template i18n (Melhoria 2, 24/12/2026).
+
+    As 7 sub-FAQs mais pedidas (contratar, cadastro, permuta,
+    formatos, prazo, escopo, modelos) ganharam templates
+    faq_parc_* nos 30 idiomas — en/es completos, pt-BR idêntico ao
+    texto anterior, demais idiomas concisos. A guarda anti-handoff
+    continua: proposta/negociação nunca é respondida pela FAQ.
+    """
+    def fn(org: OrgConfig, text: str, language: str) -> str:
+        if _is_parceria_handoff(text):
+            return ""
+        return t(key, language)
+    return fn
+
+
 def _lh_parcerias(org: OrgConfig, text: str, language: str) -> str:
     return t("faq_parcerias_lh", language)
 
 
-_PARCERIA_CONTRATAR = _parceria_pt(
-    "Quer o Jonathan divulgando a sua marca? A vitrine oficial é "
-    "https://jontattomasso.com/parcerias/me-contrate/ — lá estão os perfis, os "
-    "formatos de divulgação e o alcance da rede (3.882.023 seguidores somando "
-    "os perfis). Os valores são SOB CONSULTA: quem trata é a equipe da JG "
-    "Multisserviços, pelo e-mail agenciajontattomasso@gmail.com. Permuta "
-    "também é aceita. Manda sua proposta por lá que a equipe avalia."
-)
-_PARCERIA_CADASTRO = _parceria_pt(
-    "Pra cadastrar seu canal pra divulgar as marcas do Jonathan, é no "
-    "formulário oficial: https://jontattomasso.com/parcerias/cadastre-seu-canal/ "
-    "— o cadastro completo tem canal/perfil, links, nicho/segmento, audiência "
-    "e métricas, sua tabela de preços e contato. O cadastro é passivo: a "
-    "equipe analisa e chama se houver encaixe — cadastrar não garante "
-    "contratação nem prazo."
-)
+_PARCERIA_CONTRATAR = _parceria_i18n("faq_parc_contratar")
+_PARCERIA_CADASTRO = _parceria_i18n("faq_parc_cadastro")
 _PARCERIA_REQUISITOS = _parceria_pt(
     "Pro cadastro do canal ficar completo, prepara: nome e links do "
     "canal/perfil, nicho/segmento, números de audiência e métricas "
@@ -496,29 +502,18 @@ _PARCERIA_STATUS = _parceria_pt(
     "encaixe pro seu perfil. Não precisa enviar de novo. O cadastro não "
     "garante contratação e não tem prazo definido de retorno."
 )
-_PARCERIA_PERMUTA = _parceria_pt(
-    "Permuta é aceita, sim — está na vitrine oficial. Mas valores e condições "
-    "da permuta são tratados direto pela equipe da JG Multisserviços: "
-    "agenciajontattomasso@gmail.com ou pela página "
-    "https://jontattomasso.com/parcerias/me-contrate/. Por aqui eu não fecho valores."
-)
+_PARCERIA_PERMUTA = _parceria_i18n("faq_parc_permuta")
 def _parceria_formatos(org: OrgConfig, text: str, language: str) -> str:
     # "Onde vejo o alcance pra CONTRATAR?" é da FAQ de contratar, não
     # desta (bateria de 200, 23/12/2026: A022) — com "contrat" no
     # texto, devolve vazio e a entrada de contratar responde.
-    if language != "pt-BR":
-        return ""
+    # Melhoria 2 (24/12): responde pelo template i18n em qualquer
+    # idioma (antes era pt-BR only).
     if _is_parceria_handoff(text):
         return ""
     if re.search(r"contrat", text, re.IGNORECASE):
         return ""
-    return (
-        "Os formatos de divulgação estão na vitrine: stories (avulso e sequência "
-        "com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto seu), post "
-        "fixo, combos, review/experiência, live/presença, UGC com direitos de uso "
-        "e link na bio/destaque. Alcance total da rede: 3.882.023 seguidores. "
-        "Detalhes: https://jontattomasso.com/parcerias/me-contrate/"
-    )
+    return t("faq_parc_formatos", language)
 
 
 _PARCERIA_FORMATOS = _parceria_formatos
@@ -527,23 +522,9 @@ _PARCERIA_CONTATO = _parceria_pt(
     "(JG Multisserviços). Propostas, tabelas e cadastros vão por lá ou pelas "
     "páginas oficiais: https://jontattomasso.com/parcerias/"
 )
-_PARCERIA_PRAZO = _parceria_pt(
-    "Não tem prazo garantido: a equipe analisa cada proposta e cadastro e "
-    "responde quando há encaixe. Pra agilizar, manda tudo completo (marca ou "
-    "canal, nicho, números e objetivo) pro agenciajontattomasso@gmail.com."
-)
-_PARCERIA_ESCOPO = _parceria_pt(
-    "Depende da marca: Jontattomasso e produtos digitais são internacionais; "
-    "Tauroo (tatuagem) e Dionisio (fotografia) atendem BH, Betim, Contagem e "
-    "a região metropolitana; Los Hombres é local/regional. Marca de fora do "
-    "Brasil é bem-vinda nas frentes digitais."
-)
-_PARCERIA_MODELOS = _parceria_pt(
-    "Os modelos de parceria são: paga, afiliado/comissão (nos produtos "
-    "digitais, 50% via Kiwify), permuta, híbrido e embaixador. Qual se aplica "
-    "ao seu caso é definido pela equipe na análise: "
-    "agenciajontattomasso@gmail.com."
-)
+_PARCERIA_PRAZO = _parceria_i18n("faq_parc_prazo")
+_PARCERIA_ESCOPO = _parceria_i18n("faq_parc_escopo")
+_PARCERIA_MODELOS = _parceria_i18n("faq_parc_modelos")
 _PARCERIA_COLLAB = _parceria_pt(
     "Só pra não confundir: parceria COMERCIAL (marca contratando divulgação, "
     "ou canal se cadastrando pra divulgar) é na página "
@@ -903,7 +884,8 @@ _ENTRIES: tuple[FaqEntry, ...] = (
          r"trabalhar\s+[^.?!]{0,20}divulg",
          r"(quero|qro)\s+divulga\w*\s+[^.?!]{0,20}(voc[êe]s|vcs|as\s+marcas|os\s+produtos)",
          r"(fanpage|portal|p[áa]gina\s+de\s+fofoca)[^.?!]{0,35}(cadastr|divulg|parceir)",
-         r"register\s+my\s+channel", r"registrar\s+mi\s+canal"),
+         r"register\s+my\s+channel", r"registrar\s+mi\s+canal",
+         r"registr\w+\s+mi\s+canal"),
         _PARCERIA_CADASTRO, "faq_parcerias_cadastro",
     ),
     FaqEntry(
@@ -924,12 +906,13 @@ _ENTRIES: tuple[FaqEntry, ...] = (
     FaqEntry(
         "jontattomasso", "pre",
         (r"\bpermuta", r"troca\s+por\s+(divulga|produto|servi)",
-         r"em\s+troca\s+(da|de|pela)\s+(divulga|publi|an[uú]nci)"),
+         r"em\s+troca\s+(da|de|pela)\s+(divulga|publi|an[uú]nci)",
+         r"\bbarter\b"),
         _PARCERIA_PERMUTA, "faq_parcerias_permuta",
     ),
     FaqEntry(
         "jontattomasso", "pre",
-        (r"\bformatos?\b", r"\balcance\b", r"quantos\s+seguidores",
+        (r"\bformatos?\b", r"\bformats?\b", r"\balcance\b", r"quantos\s+seguidores",
          r"(ele|voc[êe]s)\s+faz(em)?\s+[^.?!]{0,20}(stories|reels|review|live|ugc)",
          r"\bcombo\b", r"link\s+na\s+bio",
          r"presen[çc]a\s+[^.?!]{0,20}(evento|marca)",
@@ -945,7 +928,9 @@ _ENTRIES: tuple[FaqEntry, ...] = (
          r"q[un]anto\s+tempo", r"quanto\s+tempo\s+[^.?!]{0,20}(cham|respond|retorn|demora)",
          r"em\s+quanto\s+tempo[^.?!]{0,25}(respond|retorn|analis)",
          r"tempo\s+de\s+(resposta|retorno|an[áa]lise)",
-         r"mandei\s+[^.?!]{0,35}(quando|retorno|resposta)"),
+         r"mandei\s+[^.?!]{0,35}(quando|retorno|resposta)",
+         r"cu[áa]nto\s+tardan", r"tardan\s+en\s+responder",
+         r"how\s+long[^.?!]{0,30}(respond|reply|hear|take|answer)"),
         _PARCERIA_PRAZO, "faq_parcerias_prazo",
     ),
     FaqEntry(
@@ -972,7 +957,9 @@ _ENTRIES: tuple[FaqEntry, ...] = (
          r"atendem?\s+[^.?!]{0,25}(outros?\s+estados?|outras?\s+cidades?|fora|marcas)",
          r"regi[ãa]o\s+de\s+atua", r"[áa]rea\s+de\s+atua",
          r"loja\s+online|sem\s+loja\s+f[íi]sica", r"\brola\s+(parcer|parceir)",
-         r"sou\s+de\s+[^.?!]{0,25}(posso|consigo|d[áa]\s+pra)[^.?!]{0,20}(parceri|parceir|divulga|anunci)"),
+         r"sou\s+de\s+[^.?!]{0,25}(posso|consigo|d[áa]\s+pra)[^.?!]{0,20}(parceri|parceir|divulga|anunci)",
+         r"outside\s+brazil", r"(another|different)\s+country", r"from\s+abroad",
+         r"otro\s+pa[íi]s", r"otra\s+ciudad"),
         _PARCERIA_ESCOPO, "faq_parcerias_escopo",
     ),
     FaqEntry(
@@ -981,14 +968,15 @@ _ENTRIES: tuple[FaqEntry, ...] = (
          r"\bafiliad", r"\bcomiss", r"\bembaixador",
          r"parceria\s+paga", r"quais\s+(os\s+|s[ãa]o\s+os\s+)?modelos",
          r"parceria\s+(recorrente|cont[íi]nua|mensal|fixa)",
-         r"\brecorrente\b[^.?!]{0,20}parcer"),
+         r"\brecorrente\b[^.?!]{0,20}parcer",
+         r"partnership\s+models", r"modelos?\s+de\s+alianza"),
         _PARCERIA_MODELOS, "faq_parcerias_modelos",
     ),
     FaqEntry(
         "jontattomasso", "pre",
-        (r"contratar\s+(o\s+|ele|voc[êe]|jonathan)",
+        (r"contratar\s+(a\s+)?(o\s+|ele|voc[êe]|jonathan)",
          r"contrate\s+(ele|o\s+jonathan)", r"me-contrate",
-         r"quero\s+anunciar", r"(anunciar|anucniar)\s+(meu|minha|com|no|ele|aqui)",
+         r"quero\s+anunciar", r"(anunciar|anucniar)\s+(meu|minha|com|no|ele|aqui|con)",
          r"divulgar\s+(meu|minha|o\s+meu|a\s+minha)",
          r"(minha|meu)\s+(marca|empresa|produto|loja|neg[óo]cio)[^.?!]{0,45}(divulg|anunci|anucni|parceri|parceir|publi)",
          r"quero\s+(ele|o\s+jonathan|voc[êe])\s+divulgando",
