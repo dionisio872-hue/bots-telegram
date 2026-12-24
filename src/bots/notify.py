@@ -34,6 +34,9 @@ _CATEGORY_LABELS = {
     "profissional_nao_apareceu": "Profissional não apareceu",
     "reserva_solicitada": "Nova SOLICITAÇÃO de reserva pelo bot",
     "reembolso": "Pedido de reembolso de assinatura (JTM)",
+    # Parcerias JG (23/12/2026): notificação NÃO crítica — proposta/
+    # negociação de parceria chegou e o cliente foi pra equipe.
+    "parceria": "Nova proposta de parceria (JG Multisserviços)",
 }
 
 

@@ -27,6 +27,9 @@ class Handoff:
     reason: str
     critical: bool = False
     category: str = ""
+    # Categoria de notificação interna NÃO crítica (ex.: "parceria"):
+    # o service avisa o Jonathan mesmo sem critical=True.
+    notify_category: str = ""
 
 
 def _has(text: str, *patterns: str) -> bool:
@@ -137,6 +140,56 @@ _JTM_RECLAMACAO = (
 # "tatuagem"/"tattoo" estavam cobertos, e a forma curta caía na IA.
 _JTM_TATTOO = (r"\btatuagem\b", r"\btatuar\b", r"\btattoo\b", r"\borçamento\b.*\btatu", r"\bfechar.*braço\b")
 
+# Parcerias JG Multisserviços (23/12/2026): proposta com valores,
+# negociação, exclusividade e fechamento de parceria COMERCIAL nunca
+# são do bot — vão pra equipe com notificação interna NÃO crítica.
+# Informação pública de parcerias é FAQ determinística (faq.py) e NÃO
+# casa aqui. Exportado pra faq.py usar como guarda: texto que casa
+# aqui nunca é respondido por FAQ de parceria.
+PARCERIA_HANDOFF_PATTERNS: tuple[str, ...] = (
+    r"fechar[^.?!]{0,30}(parcer|parceir|divulga|anunci|anucni|publi|neg[óo]cio)",
+    r"(parcer|parceir)\w*[^.?!]{0,30}\bfechar\b",
+    r"\bfechamento\b[^.?!]{0,30}(parcer|parceir|divulga|anunci|anucni|publi)",
+    r"fechar\s+com\s+(voc[êe]s|vcs)\b",
+    r"\bminha proposta\b[^.?!]{0,20}(é|:)",
+    r"\bsegue (a |minha )?proposta\b",
+    r"\bproposta\b[^.?!]{0,40}R\$\s?\d",
+    r"(parcer\w*|parceir\w*|divulga\w*|an[uú]nci\w*|anucni\w*|publi\w*|permuta\w*)[^.?!]{0,40}R\$\s?\d",
+    r"R\$\s?\d[\d.,]*[^.?!]{0,40}(parcer\w*|parceir\w*|divulga\w*|an[uú]nci\w*|anucni\w*|publi\w*|permuta\w*)",
+    r"\bcobro\b[^.?!]{0,25}R\$\s?\d",
+    r"R\$\s?\d[\d.,]*\s?(por|per)\s+(reels|stories|post|publi|divulga)",
+    r"permuta\w*[^.?!]{0,40}(vale|valor|equival)",
+    r"\bcontrato\s+(de|da|do|pra|para)\s+[^.?!]{0,20}(parcer|parceir|divulga|anunci|publi)",
+    r"(parcer|parceir|divulga|anunci|publi)\w*[^.?!]{0,30}\bcontrato\b",
+    r"\b(qro|qero|quero|vou|posso|preciso)\b[^.?!]{0,20}(mandar|enviar)\b[^.?!]{0,20}proposta\b",
+    r"\b(pagar|pagamento)\b[^.?!]{0,30}(publi|divulga|anunci|anucni|parcer|parceir)",
+    r"\bexclusividade\b",
+    r"exclusiv\w*[^.?!]{0,30}(parcer|parceir|divulga|anunci|publi|marca|contrato)",
+    r"negoci\w*[^.?!]{0,30}(valores|tabela|desconto|campanha|contrato)\b",
+    r"negocia\b[^.?!]{0,35}(fixo|mensal)",
+    # en/es: fechar/negociar a parceria também é da equipe.
+    r"close\s+(the\s+)?(partnership|deal)",
+    r"cerrar\s+[^.?!]{0,25}(alianza|acuerdo|trato)",
+    r"negotiat\w*[^.?!]{0,30}(partnership|terms|deal)",
+    r"negociar\s+[^.?!]{0,25}(alianza|publicidad|parcer)",
+)
+_PARCERIA_CONTEXT = (
+    r"parcer|parceir|divulga|an[uú]nci|anucni|publi|permuta|patroc[ií]n|marca|canal|"
+    r"tabela|proposta|contraproposta|campanha|partnership|alianza|brand|channel"
+)
+
+
+def _is_parceria_handoff(text: str) -> bool:
+    """Proposta/valores/negociação/exclusividade de parceria comercial."""
+    if _has(text, *PARCERIA_HANDOFF_PATTERNS):
+        return True
+    # "Negociar" sozinho é ambíguo (pode ser plano/VIP): só vira
+    # parceria com palavra de contexto comercial na mesma mensagem.
+    return bool(
+        re.search(r"negoci|negotiat", text, re.IGNORECASE)
+        and re.search(_PARCERIA_CONTEXT, text, re.IGNORECASE)
+    )
+
 
 def route_handoff(org: OrgConfig, text: str) -> Handoff | None:
     """Retorna o handoff apropriado, ou None se o bot pode responder."""
@@ -190,6 +243,13 @@ def route_handoff(org: OrgConfig, text: str) -> Handoff | None:
                 reason="reclamacao",
                 critical=True,
                 category="reclamacao",
+            )
+        if _is_parceria_handoff(t):
+            return Handoff(
+                target_label="Equipe JG Multisserviços — Parcerias",
+                target_url="https://jontattomasso.com/parcerias/",
+                reason="parceria_comercial",
+                notify_category="parceria",
             )
         if _has(t, *_JTM_SUPPORT):
             return Handoff(

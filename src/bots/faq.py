@@ -27,6 +27,7 @@ from typing import Callable
 
 from .booking import DURATIONS_MIN, technique_price_display
 from .config import OrgConfig
+from .handoff import _is_parceria_handoff
 from .i18n import t
 from .links import _norm, get_catalog, with_lang
 
@@ -394,7 +395,7 @@ def _jtm_preco(org: OrgConfig, text: str, language: str) -> str:
     # vídeo personalizado, quanto custa?" recebiam os planos do VIP).
     if re.search(
         r"massag|masaje|tatuag|tattoo|ensaio|fotograf|onlyfans|privacy|personaliz|"
-        r"\blive\b|chamada|\bcurso\b",
+        r"\blive\b|chamada|\bcurso\b|anunci|anucni|divulg|parcer|parceir|permuta|\bpubli|advertis|promot",
         text, re.IGNORECASE,
     ):
         return ""
@@ -414,6 +415,142 @@ def _jtm_preco(org: OrgConfig, text: str, language: str) -> str:
 def _jtm_vip(org: OrgConfig, text: str, language: str) -> str:
     plans, _alt = _plans_for(language)
     return t("faq_vip_jtm", language, plans=plans, bot=org.sales_bot)
+
+
+# ------------------------------------------- Parcerias JG Multisserviços
+# Parceria COMERCIAL/divulgação (23/12/2026): duas frentes SEPARADAS —
+# A "ME CONTRATE" (marca contrata o Jonathan como divulgador, valores
+# SOB CONSULTA) e B "CADASTRE SEU CANAL" (canal se inscreve pra ser
+# contratado; cadastro passivo, sem garantia nem prazo). Informação
+# pública = FAQ determinística; proposta com valores/negociação/
+# exclusividade/fechamento = HANDOFF (handoff.py) — TODAS as FAQs de
+# parceria devolvem "" quando o texto casa o handoff, pra nunca
+# responder por cima dele. A resposta-mãe é i18n (30 idiomas); as
+# sub-FAQs são pt-BR e os demais idiomas seguem pra IA com a base
+# (seção "Parcerias comerciais" em knowledge/jontattomasso_base.md),
+# padrão do projeto. Collab/gravação de modelo é OUTRO assunto
+# (formulário de modelo) — a FAQ de desambiguação separa os dois.
+
+# Intenções ESPECÍFICAS de parceria em en/es (modelos, formatos,
+# cadastro, prazo, escopo): quem responde é a IA com a base — a mãe
+# determinística nesses idiomas é só pra pergunta GENÉRICA. Sem este
+# desvio, a mãe interceptava a pergunta específica com a resposta
+# geral (bateria de 200, 23/12/2026: B061/A079/A080).
+_MAE_DEFER_RE = re.compile(
+    r"\bmodels?\b|\bmodelos\b|\bformats?\b|\bformatos\b|register|registr|cadastr|"
+    r"sign\s+up|plazo|deadline|how\s+long|cu[áa]nto\s+(cuesta|tardan)|"
+    r"outside\s+brazil|otro\s+pa[íi]s|outro\s+pa[íi]s|barter",
+    re.IGNORECASE,
+)
+
+
+def _jtm_parcerias(org: OrgConfig, text: str, language: str) -> str:
+    if _is_parceria_handoff(text):
+        return ""
+    if language != "pt-BR" and _MAE_DEFER_RE.search(text):
+        return ""  # sub-intenção en/es: IA com a base (padrão do projeto)
+    return t("faq_parcerias_jtm", language)
+
+
+def _parceria_pt(answer: str) -> AnswerFn:
+    """Sub-FAQ de parceria em pt-BR, com a guarda anti-handoff."""
+    def fn(org: OrgConfig, text: str, language: str) -> str:
+        if language != "pt-BR":
+            return ""
+        if _is_parceria_handoff(text):
+            return ""
+        return answer
+    return fn
+
+
+def _lh_parcerias(org: OrgConfig, text: str, language: str) -> str:
+    return t("faq_parcerias_lh", language)
+
+
+_PARCERIA_CONTRATAR = _parceria_pt(
+    "Quer o Jonathan divulgando a sua marca? A vitrine oficial é "
+    "https://jontattomasso.com/parcerias/me-contrate/ — lá estão os perfis, os "
+    "formatos de divulgação e o alcance da rede (3.882.023 seguidores somando "
+    "os perfis). Os valores são SOB CONSULTA: quem trata é a equipe da JG "
+    "Multisserviços, pelo e-mail agenciajontattomasso@gmail.com. Permuta "
+    "também é aceita. Manda sua proposta por lá que a equipe avalia."
+)
+_PARCERIA_CADASTRO = _parceria_pt(
+    "Pra cadastrar seu canal pra divulgar as marcas do Jonathan, é no "
+    "formulário oficial: https://jontattomasso.com/parcerias/cadastre-seu-canal/ "
+    "— o cadastro completo tem canal/perfil, links, nicho/segmento, audiência "
+    "e métricas, sua tabela de preços e contato. O cadastro é passivo: a "
+    "equipe analisa e chama se houver encaixe — cadastrar não garante "
+    "contratação nem prazo."
+)
+_PARCERIA_REQUISITOS = _parceria_pt(
+    "Pro cadastro do canal ficar completo, prepara: nome e links do "
+    "canal/perfil, nicho/segmento, números de audiência e métricas "
+    "(seguidores, alcance, engajamento), sua tabela de preços e um contato "
+    "válido. É tudo no formulário: "
+    "https://jontattomasso.com/parcerias/cadastre-seu-canal/"
+)
+_PARCERIA_STATUS = _parceria_pt(
+    "Se você já se cadastrou, é só aguardar: a análise é passiva — a equipe "
+    "confere os cadastros e chama os canais quando surge uma campanha com "
+    "encaixe pro seu perfil. Não precisa enviar de novo. O cadastro não "
+    "garante contratação e não tem prazo definido de retorno."
+)
+_PARCERIA_PERMUTA = _parceria_pt(
+    "Permuta é aceita, sim — está na vitrine oficial. Mas valores e condições "
+    "da permuta são tratados direto pela equipe da JG Multisserviços: "
+    "agenciajontattomasso@gmail.com ou pela página "
+    "https://jontattomasso.com/parcerias/me-contrate/. Por aqui eu não fecho valores."
+)
+def _parceria_formatos(org: OrgConfig, text: str, language: str) -> str:
+    # "Onde vejo o alcance pra CONTRATAR?" é da FAQ de contratar, não
+    # desta (bateria de 200, 23/12/2026: A022) — com "contrat" no
+    # texto, devolve vazio e a entrada de contratar responde.
+    if language != "pt-BR":
+        return ""
+    if _is_parceria_handoff(text):
+        return ""
+    if re.search(r"contrat", text, re.IGNORECASE):
+        return ""
+    return (
+        "Os formatos de divulgação estão na vitrine: stories (avulso e sequência "
+        "com link), Reels/TikTok/Shorts (publi dele ou conteúdo pronto seu), post "
+        "fixo, combos, review/experiência, live/presença, UGC com direitos de uso "
+        "e link na bio/destaque. Alcance total da rede: 3.882.023 seguidores. "
+        "Detalhes: https://jontattomasso.com/parcerias/me-contrate/"
+    )
+
+
+_PARCERIA_FORMATOS = _parceria_formatos
+_PARCERIA_CONTATO = _parceria_pt(
+    "O contato oficial de parcerias é o e-mail agenciajontattomasso@gmail.com "
+    "(JG Multisserviços). Propostas, tabelas e cadastros vão por lá ou pelas "
+    "páginas oficiais: https://jontattomasso.com/parcerias/"
+)
+_PARCERIA_PRAZO = _parceria_pt(
+    "Não tem prazo garantido: a equipe analisa cada proposta e cadastro e "
+    "responde quando há encaixe. Pra agilizar, manda tudo completo (marca ou "
+    "canal, nicho, números e objetivo) pro agenciajontattomasso@gmail.com."
+)
+_PARCERIA_ESCOPO = _parceria_pt(
+    "Depende da marca: Jontattomasso e produtos digitais são internacionais; "
+    "Tauroo (tatuagem) e Dionisio (fotografia) atendem BH, Betim, Contagem e "
+    "a região metropolitana; Los Hombres é local/regional. Marca de fora do "
+    "Brasil é bem-vinda nas frentes digitais."
+)
+_PARCERIA_MODELOS = _parceria_pt(
+    "Os modelos de parceria são: paga, afiliado/comissão (nos produtos "
+    "digitais, 50% via Kiwify), permuta, híbrido e embaixador. Qual se aplica "
+    "ao seu caso é definido pela equipe na análise: "
+    "agenciajontattomasso@gmail.com."
+)
+_PARCERIA_COLLAB = _parceria_pt(
+    "Só pra não confundir: parceria COMERCIAL (marca contratando divulgação, "
+    "ou canal se cadastrando pra divulgar) é na página "
+    "https://jontattomasso.com/parcerias/. Collab e gravação como MODELO são "
+    "outro assunto — é pelo formulário de modelo no site oficial: "
+    "https://jontattomasso.com/gravar-comigo/."
+)
 
 
 # ---------------------------------------------------------------- LH respostas
@@ -729,6 +866,175 @@ _ENTRIES: tuple[FaqEntry, ...] = (
          r"quero\s+meu\s+dinheiro", r"\brefund\b", r"\bchargeback\b"),
         _JTM_REEMBOLSO, "faq_reembolso", critical_category="reembolso",
     ),
+    # Parcerias JG (23/12/2026): bloco "pre" ANTES do preço do VIP —
+    # pergunta de parceria nunca pode cair nos planos. Específicas
+    # antes da genérica (mãe); frente B (cadastro) antes da A pra
+    # "quero divulgar vocês" não cair na frente errada. Todas com a
+    # guarda anti-handoff dentro do callable.
+    FaqEntry(
+        "jontattomasso", "pre",
+        (r"j[áa]\s+(me\s+)?cadastr", r"\bme\s+cadastrei\b",
+         r"\bfiz\s+(o\s+|meu\s+)?cad\w*str",
+         r"enviei\s+(meu\s+|o\s+)?cad\w*str",
+         r"cadastro[^.?!]{0,30}(aprovad|aceit|analis|retorno|novidade)",
+         r"cad\w*str[^.?!]{0,30}(receberam|chegou)",
+         r"novidade[^.?!]{0,25}cadastro",
+         r"\bstatus\s+do\s+(meu\s+)?cadastro\b",
+         r"already\s+registered", r"\bi\s+registered\b", r"ya\s+me\s+registr"),
+        _PARCERIA_STATUS, "faq_parcerias_status",
+    ),
+    FaqEntry(
+        "jontattomasso", "pre",
+        (r"cadastr\w*[^.?!]{0,30}(canal|perfil)",
+         r"cadrast\w*[^.?!]{0,30}(canal|perfil)",
+         r"(canal|perfil)[^.?!]{0,30}cadastr\w*",
+         r"como\s+(fa[çc]o|faco)\s+[^.?!]{0,20}cad\w*str",
+         r"quero\s+(me\s+)?cadastr",
+         r"\bqro\b[^.?!]{0,25}cad\w*str",
+         r"cadastr?a?\s+[^.?!]{0,20}(fanpage|p[áa]gina|portal|blog)",
+         r"posso\s+me\s+cadastr?a?\b", r"posso\s+me\s+cad\w*str",
+         r"onde\s+[^.?!]{0,25}cad\w*str",
+         r"cadastre-seu-canal",
+         r"registrar\s+(meu\s+)?canal",
+         r"\bsou\s+(influencer|influenciador|criador|blogueir\w*)",
+         r"banco\s+de\s+(parceir|canais|influencer)",
+         r"ser\s+contratado\s+[^.?!]{0,25}(influencer|canal|divulg)",
+         r"como\s+(fa[çc]o|faco)\s+pra\s+ser\s+contratado",
+         r"trabalhar\s+[^.?!]{0,20}divulg",
+         r"(quero|qro)\s+divulga\w*\s+[^.?!]{0,20}(voc[êe]s|vcs|as\s+marcas|os\s+produtos)",
+         r"(fanpage|portal|p[áa]gina\s+de\s+fofoca)[^.?!]{0,35}(cadastr|divulg|parceir)",
+         r"register\s+my\s+channel", r"registrar\s+mi\s+canal"),
+        _PARCERIA_CADASTRO, "faq_parcerias_cadastro",
+    ),
+    FaqEntry(
+        "jontattomasso", "pre",
+        (r"o\s+que\s+(precisa|preciso|tem\s+que|vai|entra)[^.?!]{0,35}cadastr",
+         r"\brequisitos?\b",
+         r"o\s+que\s+[^.?!]{0,12}(mando|envio|enviar|mandar|colocar)[^.?!]{0,25}(cadastro|cad\w*str)",
+         r"documentos?[^.?!]{0,20}cadastr",
+         r"informa\w+[^.?!]{0,25}cadastro",
+         r"cadastro\s+completo",
+         r"m[íi]dia\s*kit",
+         r"(mandar|enviar|manda|envio)\s+[^.?!]{0,30}(m[ée]tricas|tabela|n[úu]meros)",
+         r"m[ée]tricas\s+[^.?!]{0,20}cad\w*str",
+         r"preciso\s+[^.?!]{0,35}tabela",
+         r"quais\s+dados"),
+        _PARCERIA_REQUISITOS, "faq_parcerias_requisitos",
+    ),
+    FaqEntry(
+        "jontattomasso", "pre",
+        (r"\bpermuta", r"troca\s+por\s+(divulga|produto|servi)",
+         r"em\s+troca\s+(da|de|pela)\s+(divulga|publi|an[uú]nci)"),
+        _PARCERIA_PERMUTA, "faq_parcerias_permuta",
+    ),
+    FaqEntry(
+        "jontattomasso", "pre",
+        (r"\bformatos?\b", r"\balcance\b", r"quantos\s+seguidores",
+         r"(ele|voc[êe]s)\s+faz(em)?\s+[^.?!]{0,20}(stories|reels|review|live|ugc)",
+         r"\bcombo\b", r"link\s+na\s+bio",
+         r"presen[çc]a\s+[^.?!]{0,20}(evento|marca)",
+         r"conte[úu]do\s+pronto", r"cria\s+do\s+zero",
+         r"(grava|faz|posta)\s+[^.?!]{0,20}(reels|stories|publi)",
+         r"\bpubli\b[^.?!]{0,20}(reels|stories|post)"),
+        _PARCERIA_FORMATOS, "faq_parcerias_formatos",
+    ),
+    FaqEntry(
+        "jontattomasso", "pre",
+        (r"\bprazo\b", r"demora[^.?!]{0,30}(respond|retorn|analis)",
+         r"quando\s+(voc[êe]s|a\s+equipe)\s+respond",
+         r"q[un]anto\s+tempo", r"quanto\s+tempo\s+[^.?!]{0,20}(cham|respond|retorn|demora)",
+         r"em\s+quanto\s+tempo[^.?!]{0,25}(respond|retorn|analis)",
+         r"tempo\s+de\s+(resposta|retorno|an[áa]lise)",
+         r"mandei\s+[^.?!]{0,35}(quando|retorno|resposta)"),
+        _PARCERIA_PRAZO, "faq_parcerias_prazo",
+    ),
+    FaqEntry(
+        "jontattomasso", "pre",
+        (r"(e-?mail|email|contato)[^.?!]{0,25}(parceri|parceir|divulga|ag[êe]ncia|anunci|anucni)",
+         r"contato\s+comercial",
+         r"tem\s+[^.?!]{0,15}(e-?mail|email)\s+[^.?!]{0,20}(anunci|anucni|divulg|parceri)",
+         r"onde\s+(mando|envio|mandar|enviar)\s+[^.?!]{0,20}proposta",
+         r"pra\s+quem\s+(mando|envio)\s+[^.?!]{0,20}proposta",
+         r"como\s+(falo|entro\s+em\s+contato)[^.?!]{0,30}parceri",
+         r"contato\s+(pra|para|de)\s+parceri"),
+        _PARCERIA_CONTATO, "faq_parcerias_contato",
+    ),
+    FaqEntry(
+        "jontattomasso", "pre",
+        (r"fora\s+do\s+brasil", r"fora\s+do\s+pa[íi]s",
+         r"outr[oa]\s+(cidade|estado|pa[íi]s)", r"outros?\s+estados?",
+         r"\bportugal\b", r"\bexterior\b",
+         r"\binternacional\b[^.?!]{0,30}(parceri|parceir|divulga|an[uú]nci|marca|pode|aceita|trabalha)",
+         r"(parceri|parceir|divulga|anunci|publi)\w*[^.?!]{0,30}internacional",
+         r"(marca|empresa|loja)\s+[ée]\s+(de|do|da|dos|das)\b",
+         r"(marca|empresa)\s+estrangeira",
+         r"atendem?\s+(em|no|na|fora|a\s+regi)",
+         r"atendem?\s+[^.?!]{0,25}(outros?\s+estados?|outras?\s+cidades?|fora|marcas)",
+         r"regi[ãa]o\s+de\s+atua", r"[áa]rea\s+de\s+atua",
+         r"loja\s+online|sem\s+loja\s+f[íi]sica", r"\brola\s+(parcer|parceir)",
+         r"sou\s+de\s+[^.?!]{0,25}(posso|consigo|d[áa]\s+pra)[^.?!]{0,20}(parceri|parceir|divulga|anunci)"),
+        _PARCERIA_ESCOPO, "faq_parcerias_escopo",
+    ),
+    FaqEntry(
+        "jontattomasso", "pre",
+        (r"modelos?\s+de\s+parceri", r"tipos?\s+de\s+parceri",
+         r"\bafiliad", r"\bcomiss", r"\bembaixador",
+         r"parceria\s+paga", r"quais\s+(os\s+|s[ãa]o\s+os\s+)?modelos",
+         r"parceria\s+(recorrente|cont[íi]nua|mensal|fixa)",
+         r"\brecorrente\b[^.?!]{0,20}parcer"),
+        _PARCERIA_MODELOS, "faq_parcerias_modelos",
+    ),
+    FaqEntry(
+        "jontattomasso", "pre",
+        (r"contratar\s+(o\s+|ele|voc[êe]|jonathan)",
+         r"contrate\s+(ele|o\s+jonathan)", r"me-contrate",
+         r"quero\s+anunciar", r"(anunciar|anucniar)\s+(meu|minha|com|no|ele|aqui)",
+         r"divulgar\s+(meu|minha|o\s+meu|a\s+minha)",
+         r"(minha|meu)\s+(marca|empresa|produto|loja|neg[óo]cio)[^.?!]{0,45}(divulg|anunci|anucni|parceri|parceir|publi)",
+         r"quero\s+(ele|o\s+jonathan|voc[êe])\s+divulgando",
+         r"pra\s+contratar\b", r"para\s+contratar\b",
+         r"quanto\s+(ele|voc[êe]s)\s+cobra", r"cobra\s+[^.?!]{0,20}(divulga|publi|anunci)",
+         r"marca\s+aparecer|aparecer\s+nos\s+perfis",
+         r"\bvitrine\b", r"onde\s+vejo\s+[^.?!]{0,30}(perfis|alcance|vitrine)",
+         r"qro\s+(anunciar|anucniar)", r"qro\s+divulgar\s+(meu|minha)",
+         r"divulgue\s+(meu|minha|o\s+meu|a\s+minha)", r"que\s+ele\s+divulg",
+         r"hire\s+(him|jonathan|you)",
+         r"promote\s+my\s+(brand|product|business)",
+         r"advertise\s+(with|my)|cost\s+to\s+advertise|how\s+much[^.?!]{0,30}advertis",
+         r"anunciar\s+mi\s+(marca|producto|empresa)"),
+        _PARCERIA_CONTRATAR, "faq_parcerias_contratar",
+    ),
+    FaqEntry(
+        "jontattomasso", "pre",
+        (r"\bcollab", r"gravar\s+com\s+(ele|o\s+jonathan|voc[êe])",
+         r"quero\s+(ser|virar)\s+modelo",
+         r"ser\s+modelo\s+(dele|do\s+jonathan|nos\s+v)",
+         r"participar\s+[^.?!]{0,20}(v[íi]deo|grava)"),
+        _PARCERIA_COLLAB, "faq_parcerias_collab",
+    ),
+    FaqEntry(
+        "jontattomasso", "pre",
+        (r"(parcer|parceir)\w*", r"\bpatrocin", r"publicidade",
+         r"\bpubli\b|publipost", r"\bpermuta",
+         r"divulga\w*[^.?!]{0,35}(marca|produto|empresa|neg[óo]cio|loja)",
+         r"(anunci|anucni)\w*[^.?!]{0,35}(produto|marca|empresa)",
+         r"contratam\s+canais",
+         r"\bpartnership", r"\bsponsor\w*", r"promote\s+(your|his)\s+(brand|product)",
+         r"publicidad", r"\balianza", r"quiero\s+anunciar",
+         # "Parceria" nos demais idiomas da base (a resposta-mãe é
+         # i18n nos 30 — o gatilho precisa enxergar a palavra de cada
+         # um, senão a mãe determinística nunca dispara fora de pt/en/es):
+         r"partnerschaft|partenariat|partnerstwo|współpraca|partnerschap|samenwerking",
+         r"партнёрств|партнерств|сотрудничеств",
+         r"شراك|شراکت|مشارکت", r"haɗin\s+gwiwa",
+         r"साझेदारी|भागीदारी|ਭਾਗੀਦਾਰੀ|ਸਾਂਝੇਦਾਰੀ|অংশীদারিত্ব",
+         r"கூட்டாண்மை|భాగస్వామ్యం",
+         r"พาร์ทเนอร์|พันธมิตร",
+         r"提携|パートナーシップ|제휴|파트너십",
+         r"合作推广|推广合作|商务合作",
+         r"hợp\s+tác|đối\s+tác|ortaklık|işbirliği|kemitraan|kerjasama|perkongsian|ushirikiano|ubambiswano"),
+        _jtm_parcerias, "faq_parcerias",
+    ),
     FaqEntry(
         "jontattomasso", "pre",
         (r"quanto\s+custa", r"quanto\s+[ée]\s+(o|a|pra|para)", r"quais\s+(os|s[ãa]o\s+os)\s+planos",
@@ -846,6 +1152,20 @@ _ENTRIES: tuple[FaqEntry, ...] = (
         _LH_PAGAMENTO, "faq_pagamento",
     ),
     FaqEntry("los_hombres", "post", (r"\bcashback\b",), _LH_CASHBACK, "faq_cashback"),
+    # Parcerias JG no LH (23/12/2026): FAQ curta — parceria/divulgação
+    # NÃO é atendimento de massagem; aponta pro hub e pro bot do JTM.
+    FaqEntry(
+        "los_hombres", "post",
+        (r"parcer\w*", r"\bpatrocin", r"publicidade", r"\bpubli\b",
+         r"divulgar\s+(minha|meu|a\s+minha|o\s+meu|marca|produto)",
+         r"anunciar\s+(meu|minha|com\s+voc[êe]s)",
+         r"\bpartnership", r"\bsponsor\w*", r"\balianza",
+         r"promote\s+my\s+brand", r"advertise\s+my",
+         r"partnerschaft|partenariat|partnerstwo|współpraca|partnerschap",
+         r"партнёрств|партнерств", r"شراك",
+         r"提携|パートナーシップ|제휴|파트너십", r"商务合作"),
+        _lh_parcerias, "faq_parcerias",
+    ),
     FaqEntry(
         "los_hombres", "post",
         (r"\bindica[çc][ãa]o\b", r"\bindicar\b", r"indicar\s+(um|uma|algu[ée]m|amig)"),

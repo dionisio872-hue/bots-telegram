@@ -25,6 +25,10 @@ from .handoff import Handoff
 from .links import get_catalog
 
 MADBOT_URL = "https://t.me/Jontattomasso_bot"
+JTM_BOT_URL = "https://t.me/JontattomassoIA_bot"
+PARCERIAS_URL = "https://jontattomasso.com/parcerias/"
+PARC_CONTRATAR_URL = "https://jontattomasso.com/parcerias/me-contrate/"
+PARC_CADASTRAR_URL = "https://jontattomasso.com/parcerias/cadastre-seu-canal/"
 CANAL_JTM_URL = "https://t.me/jontattomassocanal1"
 LH_BOT_URL = "https://t.me/LosHombresIA_bot"
 YT_TAUROO_URL = "https://www.youtube.com/@TaurooTattoo"
@@ -118,6 +122,31 @@ _LABELS: dict[str, dict[str, str]] = {
         "de": "📍 Adresse & Öffnungszeiten", "it": "📍 Indirizzo e orari",
         "zh-CN": "📍 地址与营业时间",
     },
+    # Parcerias JG (23/12/2026): as duas frentes + hub.
+    "parc_contratar": {
+        "pt-BR": "📣 Quero contratar o Jonathan", "en": "📣 Hire Jonathan",
+        "es": "📣 Quiero contratar a Jonathan", "fr": "📣 Engager Jonathan",
+        "de": "📣 Jonathan buchen", "it": "📣 Ingaggia Jonathan",
+        "zh-CN": "📣 聘请 Jonathan",
+    },
+    "parc_cadastrar": {
+        "pt-BR": "📝 Cadastrar meu canal", "en": "📝 Register my channel",
+        "es": "📝 Registrar mi canal", "fr": "📝 Inscrire ma chaîne",
+        "de": "📝 Meinen Kanal registrieren", "it": "📝 Registra il mio canale",
+        "zh-CN": "📝 注册我的频道",
+    },
+    "parc_pagina": {
+        "pt-BR": "🌐 Página de Parcerias", "en": "🌐 Partnerships page",
+        "es": "🌐 Página de Alianzas", "fr": "🌐 Page Partenariats",
+        "de": "🌐 Partnerschaftsseite", "it": "🌐 Pagina Partnership",
+        "zh-CN": "🌐 合作页面",
+    },
+    "jtm_bot": {
+        "pt-BR": "📣 Bot de Parcerias (Jontattomasso)", "en": "📣 Partnerships bot (Jontattomasso)",
+        "es": "📣 Bot de Alianzas (Jontattomasso)", "fr": "📣 Bot Partenariats (Jontattomasso)",
+        "de": "📣 Partnerschafts-Bot (Jontattomasso)", "it": "📣 Bot Partnership (Jontattomasso)",
+        "zh-CN": "📣 合作机器人 (Jontattomasso)",
+    },
 }
 
 
@@ -170,6 +199,8 @@ def handoff_keyboard(org: OrgConfig, handoff: Handoff, language: str = "pt-BR") 
         return _kb([_btn("whatsapp", handoff.target_url, language)])
     if handoff.reason == "suporte_assinatura":
         return _kb([_btn("sales_bot", handoff.target_url, language)])
+    if handoff.reason == "parceria_comercial":
+        return _kb([_btn("parc_pagina", handoff.target_url, language)])
     return _kb([_btn("vip", handoff.target_url, language)])
 
 
@@ -217,6 +248,13 @@ def faq_keyboard(org: OrgConfig, reason: str, text: str, language: str = "pt-BR"
             )
         if reason == "faq_site":
             return _kb([_btn("site", d["site"], language)])
+        # Parcerias JG (23/12/2026): no LH é só o ponteiro pro hub e
+        # pro bot que atende o assunto.
+        if reason == "faq_parcerias":
+            return _kb(
+                [_btn("parc_pagina", PARCERIAS_URL, language)],
+                [_btn("jtm_bot", JTM_BOT_URL, language)],
+            )
         return None
     # jontattomasso
     if reason in ("faq_preco_planos", "faq_o_que_e_vip", "faq_privacidade"):
@@ -237,6 +275,14 @@ def faq_keyboard(org: OrgConfig, reason: str, text: str, language: str = "pt-BR"
         return _kb([_btn("site_official", org.site_url, language)])
     if reason == "faq_identidade":
         return _kb([_btn("vip", MADBOT_URL, language)])
+    # Parcerias JG (23/12/2026): as duas frentes + hub em TODAS as FAQs
+    # de parceria (a mãe e as sub-FAQs) — é o destino da resposta.
+    if reason == "faq_parcerias" or reason.startswith("faq_parcerias_"):
+        return _kb(
+            [_btn("parc_contratar", PARC_CONTRATAR_URL, language)],
+            [_btn("parc_cadastrar", PARC_CADASTRAR_URL, language)],
+            [_btn("parc_pagina", PARCERIAS_URL, language)],
+        )
     return None
 
 

@@ -590,6 +590,10 @@ class BotService:
         if handoff is not None:
             if handoff.critical:
                 self._alert(handoff.category, chat_id, text, "Cliente encaminhado ao canal oficial.")
+            elif handoff.notify_category:
+                # Handoff com aviso interno não crítico (ex.: parceria
+                # comercial — Jonathan acompanha sem ser emergência).
+                self._alert(handoff.notify_category, chat_id, text, "Cliente encaminhado à equipe responsável.")
             log.info("rota=handoff org=%s chat=%s", self.org.org_id, chat_id)
             return OutgoingMessage(
                 self._handoff_reply(handoff, language),
@@ -832,6 +836,8 @@ class BotService:
                 "handoff_support", language,
                 label=handoff.target_label, url=handoff.target_url,
             )
+        if handoff.reason == "parceria_comercial":
+            return t("handoff_parcerias_jtm", language)
         target = handoff.target_label + (f" — {handoff.target_url}" if handoff.target_url else "")
         reply = t("handoff_generic", language, target=target)
         if self.org.org_id == "los_hombres":
