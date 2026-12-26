@@ -90,13 +90,19 @@ class BookingFlowTest(unittest.TestCase):
         r = flow.handle(ORG, CHAT, "Carlos Teste")
         self.assertIn("telefone", r.lower())
         r = flow.handle(ORG, CHAT, "31 98765-4321")
+        # Etapa do sinal (25/12/2026): pré-requisito ANTES da revisão —
+        # depois do telefone vem a pergunta do sinal, não a revisão.
+        self.assertIn("sinal", r.lower())
+        self.assertIn("R$ 30", r)
+        r = flow.handle(ORG, CHAT, "continuar sem comprovante")
         self.assertIn("Confere seu pedido", r)
         self.assertIn("Nuru Summa", r)
         r = flow.handle(ORG, CHAT, "sim")
         self.assertIn("Pedido registrado", r)
-        self.assertIn("R$ 30", r)  # frase-regra: sinal só na confirmação oficial
+        self.assertIn("R$ 30", r)  # sinal tratado na confirmação oficial
         self.assertEqual(len(created), 1)
-        self.assertEqual(created[0]["title"], "SOLICITAÇÃO LH — Nuru Summa — Carlos Teste")
+        # Sem comprovante (escolha explícita) → sufixo SEM SINAL.
+        self.assertEqual(created[0]["title"], "SOLICITAÇÃO LH — Nuru Summa — Carlos Teste — SEM SINAL")
         self.assertEqual(created[0]["location"], "Savassi")
         self.assertIn("5531987654321", created[0]["description"])
         self.assertEqual(len(notes), 1)
@@ -141,6 +147,8 @@ class BookingFlowTest(unittest.TestCase):
         flow.handle(ORG, CHAT, "1")
         flow.handle(ORG, CHAT, "João")
         flow.handle(ORG, CHAT, "31 99999-0000")
+        # Etapa do sinal (25/12/2026) antes da revisão/confirmação.
+        flow.handle(ORG, CHAT, "continuar sem comprovante")
         r = flow.handle(ORG, CHAT, "sim")
         self.assertIn("indisponível", r)
         self.assertTrue(flow.in_flow(ORG, CHAT))

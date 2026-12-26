@@ -200,6 +200,9 @@ def _ate_revisao(env: Env):
     env.send("1")
     env.send("Carlos Teste")
     env.send("31 98765-4321")
+    # Etapa do sinal (25/12/2026): entre o telefone e a revisão há a
+    # escolha do sinal — sem ela, nada chega na revisão.
+    env.cb("bk:p:sem")
 
 
 # ============================================================ AGENDA (LH)
@@ -263,8 +266,11 @@ def c04():
     # 21/12, segunda, labels[0] é o slot de hoje, comportamento certo).
     do_dia = [lb for lb in labels if dm in lb]
     if do_dia:
-        f.chk(do_dia[0] == f"seg {dm} às 10:30",
-              f"primeiro slot de seg {dm} devia ser 10:30, veio {do_dia[0]!r}")
+        # Regra de 25/12/2026: segunda 9h–13h é descanso — o primeiro
+        # slot de segunda é 13:00 (antes da regra era 10:30, com o
+        # evento das 9h–10h ocupando o início da manhã).
+        f.chk(do_dia[0] == f"seg {dm} às 13:00",
+              f"primeiro slot de seg {dm} devia ser 13:00 (segunda de manhã fechada), veio {do_dia[0]!r}")
     for h in ("09:00", "09:30", "10:00"):
         f.chk(not any(f"{dm} às {h}" in lb for lb in labels), f"slot ocupado {h} foi ofertado")
     return ("CERTA" if not f.items else "ERRADA"), "; ".join(f.items)
@@ -357,6 +363,9 @@ def c09():
     env.cb("bk:s:1")
     env.send("Maria Teste")
     out = env.send("31 98765-4321")
+    # Etapa do sinal (25/12/2026) entre o telefone e a revisão.
+    f.has(out.text, "sinal")
+    out = env.cb("bk:p:sem")
     f.has(out.text, "Confere seu pedido")
     out = env.cb("bk:r:sim")
     f.has(out.text, "Pedido registrado")
@@ -381,6 +390,7 @@ def c10():
     env.send("1")
     env.send("João Teste")
     env.send("31 98765-4321")
+    env.send("continuar sem comprovante")  # etapa do sinal (25/12/2026)
     out = env.send("sim")
     f.has(out.text, "Pedido registrado")
     f.chk(len(env.adapter.created) == 1 and
@@ -397,6 +407,7 @@ def c11():
     env.send("1")
     env.send("Paulo Teste")
     env.send("31 98765-4321")
+    env.send("continuar sem comprovante")  # etapa do sinal (25/12/2026)
     out = env.send("sim")
     f.has(out.text, "Pedido registrado")
     if env.adapter.created:
@@ -518,6 +529,7 @@ def c18():
     f.chk(env.step() == "name", f"stale devia manter name, foi pra {env.step()}")
     env.send("Rui Teste")
     env.send("31 98765-4321")
+    env.cb("bk:p:sem")  # etapa do sinal (25/12/2026)
     out = env.cb("bk:r:sim")
     f.has(out.text, "Pedido registrado")
     f.chk(len(env.adapter.created) == 1, "devia ter criado exatamente 1 evento")
@@ -535,7 +547,10 @@ def c19():
     f.has(out.text, "Não consegui entender o telefone")
     f.chk(env.step() == "phone", f"devia seguir em phone, está em {env.step()}")
     out = env.send("31 98765-4321")
-    f.has(out.text, "Confere seu pedido")
+    # Telefone válido avança pra etapa do sinal (25/12/2026) — a
+    # revisão vem depois da escolha do sinal.
+    f.has(out.text, "sinal")
+    f.chk(env.step() == "sinal", f"devia ir pra sinal, está em {env.step()}")
     return ("CERTA" if not f.items else "ERRADA"), "; ".join(f.items)
 
 
@@ -642,7 +657,10 @@ def c28():
     env.send("1")
     env.send("Lia Teste")
     out = env.send("(31) 99876-5432")
-    f.has(out.text, "Confere seu pedido")
+    # Telefone com parênteses é aceito e avança pra etapa do sinal
+    # (25/12/2026) — antes ia direto pra revisão.
+    f.has(out.text, "sinal")
+    f.chk(env.step() == "sinal", f"devia ir pra sinal, está em {env.step()}")
     return ("CERTA" if not f.items else "ERRADA"), "; ".join(f.items)
 
 
@@ -654,9 +672,9 @@ def c29():
     env.send("1")
     env.send("Lia Teste")
     out = env.send("+55 31 99876-5432")
-    f.has(out.text, "Confere seu pedido")
-    if env.adapter.created is not None:
-        pass
+    # Telefone com DDI é aceito e avança pra etapa do sinal (25/12/2026).
+    f.has(out.text, "sinal")
+    env.send("continuar sem comprovante")
     out2 = env.send("sim")
     f.has(out2.text, "Pedido registrado")
     if env.adapter.created:

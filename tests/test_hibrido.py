@@ -129,6 +129,13 @@ class BotoesFluxoTest(unittest.TestCase):
         self.assertIn("telefone", out.text.lower())
 
         out = svc.reply_full(chat, "31 98765-4321")
+        # Etapa do sinal (25/12/2026): depois do telefone, os botões do
+        # sinal — a revisão só vem depois da escolha.
+        self.assertIn("bk:p:pago", callbacks_of(out.reply_markup))
+        self.assertIn("bk:p:dados", callbacks_of(out.reply_markup))
+        self.assertIn("bk:p:sem", callbacks_of(out.reply_markup))
+
+        out = svc.handle_callback(chat, "bk:p:sem", "cq6b")
         self.assertIn("Confere seu pedido", out.text)
         self.assertIn("bk:r:sim", callbacks_of(out.reply_markup))
         self.assertIn("bk:r:nao", callbacks_of(out.reply_markup))
@@ -139,7 +146,7 @@ class BotoesFluxoTest(unittest.TestCase):
         self.assertEqual(len(adapter.created), 1)
         self.assertEqual(
             adapter.created[0]["title"],
-            "SOLICITAÇÃO LH — Summa Experientia — Carlos Teste",
+            "SOLICITAÇÃO LH — Summa Experientia — Carlos Teste — SEM SINAL",
         )
         self.assertEqual(adapter.created[0]["location"], "Savassi")
         self.assertEqual(len(notes), 1)
