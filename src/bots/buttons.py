@@ -414,6 +414,33 @@ def booking_review_keyboard() -> dict:
     )
 
 
+def booking_sinal_keyboard() -> dict:
+    """Etapa do sinal (25/12/2026): pré-requisito do registro.
+    A chave Pix NUNCA aparece em botão nem em texto do bot."""
+    return _kb(
+        [{"text": "✅ Já paguei — enviar comprovante", "callback_data": "bk:p:pago"}],
+        [{"text": "💳 Preciso dos dados do Pix", "callback_data": "bk:p:dados"}],
+        [
+            {"text": "➡️ Continuar sem comprovante", "callback_data": "bk:p:sem"},
+            {"text": "❌ Cancelar", "callback_data": "bk:cancel"},
+        ],
+    )
+
+
+def booking_sinal_date_keyboard() -> dict:
+    """Data do pagamento do sinal: atalho hoje/agora + digitar a data."""
+    return _kb(
+        [{"text": "📅 Hoje / agora", "callback_data": "bk:p:data:hoje"}],
+        [{"text": "❌ Cancelar", "callback_data": "bk:cancel"}],
+    )
+
+
+def group_private_keyboard() -> dict:
+    """Grupo ≠ agendamento (25/12/2026): o fluxo é 1:1 — botão de URL
+    pro chat privado do bot Los Hombres."""
+    return _kb([{"text": "💬 Agendar no atendimento privado", "url": LH_BOT_URL}])
+
+
 def fallback_keyboard(org: OrgConfig, language: str = "pt-BR") -> dict:
     """Fallback de IA fora do ar: botão pro canal oficial da org."""
     if org.org_id == "los_hombres":

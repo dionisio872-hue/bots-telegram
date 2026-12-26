@@ -33,6 +33,10 @@ _CATEGORY_LABELS = {
     "vazamento": "Vazamento de conteúdo",
     "profissional_nao_apareceu": "Profissional não apareceu",
     "reserva_solicitada": "Nova SOLICITAÇÃO de reserva pelo bot",
+    # Etapa do sinal (25/12/2026).
+    "sinal_dados": "Cliente aguardando os DADOS DO SINAL (Pix)",
+    "sinal_comprovante": "Comprovante do sinal recebido pelo bot",
+    "solicitacao_falha": "FALHA ao registrar SOLICITAÇÃO pelo bot",
     "reembolso": "Pedido de reembolso de assinatura (JTM)",
     # Parcerias JG (23/12/2026): notificação NÃO crítica — proposta/
     # negociação de parceria chegou e o cliente foi pra equipe.
@@ -68,3 +72,32 @@ def safe_notify(notify_fn: Callable[[str], None] | None, text: str) -> None:
         notify_fn(text)
     except Exception:  # noqa: BLE001 — notificação nunca derruba o atendimento
         log.exception("Falha ao notificar o Jonathan (ignorada)")
+
+
+def deliver_with_retries(
+    notify_fn: Callable[[str], object] | None,
+    text: str,
+    attempts: int = 3,
+) -> tuple[bool, int]:
+    """Entrega VERIFICADA com até `attempts` tentativas (método 2 da
+    estratégia de 5 métodos, 25/12/2026 — fluxo de reserva).
+
+    Sucesso = a chamada não levantou exceção E não devolveu False
+    (notify_fn legado que devolve None conta como sucesso quando não
+    levanta). Devolve (ok, tentativas_usadas). Diferente de
+    safe_notify: aqui a falha é RETORNADA e registrada por quem chama
+    — no fluxo de reserva, nenhuma falha de canal é silenciosa.
+    """
+    if notify_fn is None:
+        return False, 0
+    used = 0
+    for _ in range(max(1, attempts)):
+        used += 1
+        try:
+            result = notify_fn(text)
+        except Exception:  # noqa: BLE001 — tenta de novo; o resultado é do chamador
+            log.exception("Tentativa %d de notificação ao Jonathan falhou", used)
+            continue
+        if result is not False:
+            return True, used
+    return False, used

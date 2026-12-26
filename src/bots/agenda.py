@@ -47,6 +47,41 @@ OPENING_HOURS: dict[int, tuple[int, int] | None] = {
 DEFAULT_BUFFER_MIN = 15
 SLOT_STEP_MIN = 30
 
+# Feriados nacionais — regra do Jonathan de 25/12/2026: domingo e
+# feriado NÃO agenda (nenhuma frente). Fixos por (mês, dia) + móveis
+# com data explícita (Carnaval, Sexta-feira Santa, Corpus Christi).
+# Conferir/atualizar a lista móvel a cada ano.
+_FIXED_HOLIDAYS: frozenset[tuple[int, int]] = frozenset({
+    (1, 1),    # Confraternização Universal
+    (4, 21),   # Tiradentes
+    (5, 1),    # Dia do Trabalho
+    (9, 7),    # Independência
+    (10, 12),  # Nossa Senhora Aparecida
+    (11, 2),   # Finados
+    (11, 15),  # Proclamação da República
+    (11, 20),  # Consciência Negra
+    (12, 25),  # Natal
+})
+_MOVABLE_HOLIDAYS: frozenset[date] = frozenset({
+    # 2026: Carnaval 16–17/02, Sexta-feira Santa 03/04, Corpus Christi 04/06
+    date(2026, 2, 16), date(2026, 2, 17), date(2026, 4, 3), date(2026, 6, 4),
+    # 2027: Carnaval 08–09/02, Sexta-feira Santa 26/03, Corpus Christi 27/05
+    date(2027, 2, 8), date(2027, 2, 9), date(2027, 3, 26), date(2027, 5, 27),
+})
+
+
+def is_holiday(day: date) -> bool:
+    """Feriado nacional (fixo ou móvel): dia sem agendamento."""
+    return (day.month, day.day) in _FIXED_HOLIDAYS or day in _MOVABLE_HOLIDAYS
+
+
+# Janelas bloqueadas DENTRO de um dia que abre — regra do Jonathan de
+# 25/12/2026: segunda de manhã (9h–13h) é descanso, NÃO oferecer.
+# weekday() -> lista de (início, fim) em horas.
+BLOCKED_WINDOWS: dict[int, list[tuple[int, int]]] = {
+    0: [(9, 13)],  # segunda 9h–13h fechado pra descanso
+}
+
 # weekday() do Python: seg=0 ... dom=6
 WEEKLY_UNITS: dict[int, tuple[str, ...]] = {
     0: ("Savassi",),            # segunda
@@ -156,7 +191,13 @@ def format_suggestions(suggestions: list[DateSuggestion], unit: str, language: s
                 "agenda_line",
                 language,
                 marker=marker,
-                date=s.day.strftime("%a %d/%m"),
+                # pt-BR: WEEKDAY_PT (strftime('%a') sai em inglês no
+                # servidor); demais idiomas mantêm o %a de hoje.
+                date=(
+                    f"{WEEKDAY_PT[s.day.weekday()]} {s.day.strftime('%d/%m')}"
+                    if language == "pt-BR"
+                    else s.day.strftime("%a %d/%m")
+                ),
                 units=units_txt,
                 note=s.busy_note_i18n(language),
             )
@@ -187,16 +228,22 @@ def generate_slots(
     limit: int = 5,
     buffer_min: int = DEFAULT_BUFFER_MIN,
     step_min: int = SLOT_STEP_MIN,
+    per_day: int | None = None,
 ) -> list[Slot]:
     """Gera até `limit` horários livres reais na janela de 14 dias.
 
     - Grade: abertura→fechamento por dia (OPENING_HOURS), passos de
-      `step_min`; domingo nunca entra.
+      `step_min`; domingo e feriado nunca entram; janelas bloqueadas
+      do dia (segunda 9h–13h) são respeitadas.
     - Um slot é livre se não colide com nenhum evento da agenda comum
       (considerando `buffer_min` de respiro após cada evento).
     - Ordem: dias exclusivos da unidade pedida → compartilhados → demais
       dias (preferência da semana padrão, nunca bloqueio); dentro do
       grupo, ordem cronológica. Slots que já passaram (hoje) são pulados.
+    - `per_day`: teto de slots por dia — sem ele, o limite é consumido
+      pelos primeiros horários do primeiro dia do ranking e os demais
+      dias nem aparecem na oferta (bug do "amanhã não existe",
+      25/12/2026). Com per_day=2 a oferta espalha por vários dias.
     """
     if unit is not None and unit not in UNITS:
         raise ValueError(f"Unidade desconhecida: {unit!r} (esperado: {UNITS})")
@@ -225,8 +272,18 @@ def generate_slots(
         hours = OPENING_HOURS[day.weekday()]
         if hours is None:
             continue  # domingo: sem atendimento definido
+        if is_holiday(day):
+            continue  # feriado: não agenda (regra de 25/12/2026)
         open_dt = datetime.combine(day, time(hours[0], 0), tzinfo=TZ)
         close_dt = datetime.combine(day, time(hours[1], 0), tzinfo=TZ)
+        blocked = [
+            (
+                datetime.combine(day, time(h1, 0), tzinfo=TZ),
+                datetime.combine(day, time(h2, 0), tzinfo=TZ),
+            )
+            for h1, h2 in BLOCKED_WINDOWS.get(day.weekday(), [])
+        ]
+        day_count = 0
         cursor = open_dt
         while cursor + duration <= close_dt:
             slot_end = cursor + duration
@@ -234,6 +291,9 @@ def generate_slots(
                 busy = any(
                     _overlaps(cursor, slot_end, e.start, e.end + buffer)
                     for e in events
+                ) or any(
+                    _overlaps(cursor, slot_end, b_start, b_end)
+                    for b_start, b_end in blocked
                 )
                 if not busy:
                     preferred = units_for_day(day)
@@ -245,8 +305,11 @@ def generate_slots(
                             matches_unit=(unit in preferred) if unit else True,
                         )
                     )
+                    day_count += 1
                     if len(slots) >= limit:
                         return slots
+                    if per_day is not None and day_count >= per_day:
+                        break
             cursor += step
     return slots
 
@@ -260,10 +323,15 @@ def slot_label(start: datetime) -> str:
 
 
 def format_slots(slots: list[Slot]) -> str:
-    """Lista numerada de horários livres para o cliente escolher."""
+    """Lista numerada de horários livres para o cliente escolher.
+
+    Dia da semana via WEEKDAY_PT (como em slot_label): strftime('%a')
+    no servidor (locale C) saía em INGLÊS — "Wed 30/12" — no fluxo de
+    reserva, que é pt-BR (print do Jonathan de 25/12/2026).
+    """
     lines = []
     for i, s in enumerate(slots, start=1):
-        lines.append(f"{i}. {s.start.strftime('%a %d/%m')} às {s.start.strftime('%H:%M')}")
+        lines.append(f"{i}. {slot_label(s.start)}")
     return "\n".join(lines)
 
 

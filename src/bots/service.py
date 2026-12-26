@@ -67,12 +67,14 @@ from .agenda import (
 )
 from .ai import OpenAIClient
 from .ai_health import AIHealth, classify_ai_error
+from .alerts import AlertDispatcher, AlertOutbox
 from .booking import BookingFlow
 from .buttons import (
     agenda_keyboard,
     ai_keyboard,
     contingency_keyboard,
     faq_keyboard,
+    group_private_keyboard,
     handoff_keyboard,
     schedule_keyboard,
     start_keyboard,
@@ -225,11 +227,26 @@ class BotService:
         if adapter is not None:
             self.events_provider = adapter.fetch_events
             if org.org_id == "los_hombres" and service_config.agenda_ativa:
+                # Entrega verificada (25/12/2026): o fluxo despacha os
+                # alertas de agendamento pela outbox (método 3, exposta
+                # no /healthz), com Telegram verificado em até 3
+                # tentativas (método 2), leitura de volta do evento
+                # (método 1) e encaminhamento do comprovante do sinal.
+                self.alert_outbox = AlertOutbox(self.state, org.org_id)
+                alerts = AlertDispatcher(
+                    self.alert_outbox,
+                    self._notify,
+                    media_fn=self._forward_proof_media,
+                )
                 self.booking = BookingFlow(
                     self.state,
                     adapter.fetch_events,
                     adapter.create_event,
                     notify_fn=self._notify,
+                    alerts=alerts,
+                    # Adaptador sem get_event (fakes antigos): o canal
+                    # calendário fica "não verificado" (None) no alerta.
+                    event_reader=getattr(adapter, "get_event", None),
                 )
         # Estado da agenda por organização (diagnóstico pós-deploy):
         # AGENDA_ATIVA ligada sem adaptador = booking NÃO subiu — warning
@@ -402,11 +419,33 @@ class BotService:
 
     # ---------- notificação interna (H-5) ----------
 
-    def _notify(self, text: str) -> None:
+    def _notify(self, text: str) -> bool:
+        """Notificação interna ao Jonathan. Devolve True/False pra
+        entrega verificada (25/12/2026): quem chama com retry precisa
+        saber se a entrega falhou. Uma notify_fn que devolve None
+        (legado) conta como entregue — só False explícito ou exceção
+        contam como falha."""
         if self._notify_fn is not None:
-            self._notify_fn(text)
-        else:
-            self.telegram.send_message(self.cfg.jonathan_chat_id, text)
+            return self._notify_fn(text) is not False
+        return self.telegram.send_message(self.cfg.jonathan_chat_id, text) is not False
+
+    def _forward_proof_media(self, file_id: str, kind: str, caption: str) -> bool:
+        """Encaminha o comprovante do sinal (foto/documento) ao
+        Jonathan no Telegram, com a legenda do alerta. False/exceção
+        = canal falhou (o alerta registra — nunca silencioso)."""
+        if kind == "document":
+            return self.telegram.send_document(self.cfg.jonathan_chat_id, file_id, caption) is not False
+        return self.telegram.send_photo(self.cfg.jonathan_chat_id, file_id, caption) is not False
+
+    def pending_alerts(self) -> list[dict]:
+        """Método 3 da estratégia de entrega (25/12/2026): alertas de
+        agendamento pendentes (48h) pra seção "alertas" do /healthz —
+        a vigia do Muse consome e despacha WhatsApp/e-mail/Agenda
+        Mensal com deduplicação por id."""
+        outbox = getattr(self, "alert_outbox", None)
+        if outbox is None:
+            return []
+        return outbox.snapshot()
 
     def _alert(self, category: str, chat_id: int, client_text: str, action_note: str = "") -> None:
         alert = build_alert(self.org.display_name, category, chat_id, client_text, action_note)
@@ -414,11 +453,61 @@ class BotService:
 
     # ---------- núcleo testável (sem rede) ----------
 
+    # ---------- grupo ≠ agendamento (25/12/2026) ----------
+
+    _GROUP_CHAT_TYPES = ("group", "supergroup")
+
+    def _is_group(self, chat_type: str | None) -> bool:
+        return (chat_type or "private") in self._GROUP_CHAT_TYPES
+
+    def _group_booking_refusal(self) -> OutgoingMessage:
+        """Em grupo, o bot NÃO coleta nome/telefone nem roda o fluxo:
+        responde com o botão pro chat privado do bot. (O teste do
+        Jonathan de 25/12/2026 rodou o fluxo DENTRO do grupo público
+        Los Hombres, expondo os dados pros membros.)"""
+        return OutgoingMessage(
+            "Agendamento é só no atendimento privado, pra proteger seus dados 💬\n"
+            "Toque no botão abaixo pra abrir o chat privado comigo e a gente agenda por lá:",
+            reply_markup=group_private_keyboard(),
+        )
+
     def reply_media(self, chat_id: int, kind: str, language_code: str | None = None) -> str:
         """Resposta para mensagem sem texto (foto, áudio, vídeo etc.),
         no idioma salvo/do Telegram do usuário."""
+        return self.handle_media(chat_id, kind, language_code=language_code).text
+
+    def handle_media(
+        self,
+        chat_id: int,
+        kind: str,
+        file_id: str | None = None,
+        chat_type: str = "private",
+        language_code: str | None = None,
+    ) -> OutgoingMessage:
+        """Mídia recebida. No privado, com o fluxo na etapa do
+        comprovante, a mídia é do FLUXO (comprovante do sinal) —
+        foto/documento avança a etapa; outra mídia ganha o tratamento
+        padrão + a etapa reapresentada. Fora disso (e sempre em
+        grupo), vale o tratamento padrão de mídia (P0-1)."""
         language = self._resolve_language(chat_id, "", language_code)
-        return _media_reply(self.org, kind, language)
+        if (
+            not self._is_group(chat_type)
+            and self.booking is not None
+            and self.booking.in_flow(self.org.org_id, chat_id)
+        ):
+            reply = self.booking.handle_media(self.org.org_id, chat_id, kind, file_id)
+            if reply is not None:
+                log.info("rota=flow:comprovante org=%s chat=%s", self.org.org_id, chat_id)
+                return OutgoingMessage(reply.text, reply_markup=reply.reply_markup)
+            reprompt = self.booking.current_prompt(self.org.org_id, chat_id)
+            base = _media_reply(self.org, kind, language)
+            if reprompt is not None:
+                return OutgoingMessage(
+                    f"{base}\n\nContinuando seu agendamento: {reprompt.text}",
+                    reply_markup=reprompt.reply_markup,
+                )
+            return OutgoingMessage(base)
+        return OutgoingMessage(_media_reply(self.org, kind, language))
 
     def reply(self, chat_id: int, text: str, language_code: str | None = None) -> str:
         """Decide a resposta para uma mensagem de texto (só o texto)."""
@@ -465,11 +554,33 @@ class BotService:
         )
 
     def reply_full(
-        self, chat_id: int, text: str, language_code: str | None = None
+        self,
+        chat_id: int,
+        text: str,
+        language_code: str | None = None,
+        chat_type: str = "private",
     ) -> OutgoingMessage:
         """Decide a resposta completa (texto + teclado/efeitos, se houver)."""
         self._parcerias_digest_check()
         text = (text or "").strip()
+        # GRUPO ≠ AGENDAMENTO (25/12/2026): em grupo/supergroup o fluxo
+        # de reserva NÃO roda — nem inicia, nem continua (nome e
+        # telefone ficariam expostos pros membros). Fluxo aberto em
+        # grupo é encerrado sem registrar nada; intenção de agendar
+        # recebe o botão pro chat privado. O restante do atendimento
+        # em grupo (FAQ, informações) segue normal.
+        if (
+            self._is_group(chat_type)
+            and self.org.org_id == "los_hombres"
+            and self.booking is not None
+        ):
+            if self.booking.in_flow(self.org.org_id, chat_id):
+                self.booking.cancel_flow(self.org.org_id, chat_id)
+                log.info("rota=grupo-recusa org=%s chat=%s (fluxo encerrado)", self.org.org_id, chat_id)
+                return self._group_booking_refusal()
+            if _BOOKING_START_RE.search(text):
+                log.info("rota=grupo-recusa org=%s chat=%s (início de fluxo)", self.org.org_id, chat_id)
+                return self._group_booking_refusal()
         if text.startswith("/"):
             # Comando (/start, /idioma, /help...) cancela a busca de
             # idioma pendente: a próxima mensagem volta a ser conversa.
@@ -796,11 +907,28 @@ class BotService:
         callback_query_id: str = "",
         message_id: int | None = None,
         language_code: str | None = None,
+        chat_type: str = "private",
     ) -> OutgoingMessage | None:
         """Callback dos botões inline: fluxo de reserva (bk:), menu de
         contingência (menu:), qualificação de parcerias (parc:) e
         seletor de idioma (lang:)."""
         self._parcerias_digest_check()
+        # GRUPO ≠ AGENDAMENTO (25/12/2026): botão do fluxo (bk:) ou o
+        # [Agendar] do menu tocados NUM GRUPO não rodam o fluxo —
+        # mesma recusa com botão pro privado dos textos.
+        if (
+            self._is_group(chat_type)
+            and self.org.org_id == "los_hombres"
+            and ((data or "").startswith("bk:") or (data or "") == "menu:agendar")
+        ):
+            if self.booking is not None and self.booking.in_flow(self.org.org_id, chat_id):
+                self.booking.cancel_flow(self.org.org_id, chat_id)
+            log.info("rota=grupo-recusa org=%s chat=%s (callback)", self.org.org_id, chat_id)
+            refusal = self._group_booking_refusal()
+            answer = (callback_query_id, "Agendamento é no chat privado 💬") if callback_query_id else None
+            return OutgoingMessage(
+                refusal.text, reply_markup=refusal.reply_markup, callback_answer=answer
+            )
         if (data or "") != SEARCH_CALLBACK:
             # Qualquer callback cancela a busca de idioma pendente —
             # menos o próprio botão de busca, que a CRIA.
@@ -1070,6 +1198,7 @@ class BotService:
                             cq.get("id") or "",
                             cmsg.get("message_id"),
                             (cq.get("from") or {}).get("language_code"),
+                            chat_type=cchat.get("type") or "private",
                         )
                         if out is not None:
                             self.deliver(cchat["id"], out)
@@ -1079,11 +1208,35 @@ class BotService:
                     if "id" not in chat:
                         continue
                     language_code = (msg.get("from") or {}).get("language_code")
+                    chat_type = chat.get("type") or "private"
                     if "text" in msg:
-                        self.deliver(chat["id"], self.reply_full(chat["id"], msg["text"], language_code))
+                        self.deliver(
+                            chat["id"],
+                            self.reply_full(
+                                chat["id"], msg["text"], language_code, chat_type=chat_type
+                            ),
+                        )
                     elif media_kind(msg) is not None:
-                        answer = self.reply_media(chat["id"], media_kind(msg) or "", language_code)
-                        self.telegram.send_message(chat["id"], answer)
+                        # file_id da mídia (maior foto / documento):
+                        # é o que permite o comprovante do sinal chegar
+                        # ao fluxo e ser encaminhado ao Jonathan.
+                        file_id = None
+                        photos = msg.get("photo") or []
+                        if photos:
+                            file_id = (photos[-1] or {}).get("file_id")
+                        document = msg.get("document") or {}
+                        if document.get("file_id"):
+                            file_id = document["file_id"]
+                        self.deliver(
+                            chat["id"],
+                            self.handle_media(
+                                chat["id"],
+                                media_kind(msg) or "",
+                                file_id=file_id,
+                                chat_type=chat_type,
+                                language_code=language_code,
+                            ),
+                        )
                 except Exception:  # noqa: BLE001
                     log.exception("Erro ao responder no bot %s", self.org.org_id)
 

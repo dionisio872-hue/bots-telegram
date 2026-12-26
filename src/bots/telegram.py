@@ -41,6 +41,21 @@ class TelegramClient:
             params["parse_mode"] = parse_mode
         return self._call("sendMessage", params)
 
+    def send_photo(self, chat_id: int, file_id: str, caption: str = "") -> dict:
+        """Reenvia uma foto já existente no Telegram pelo file_id
+        (comprovante do sinal → Jonathan, etapa do sinal 25/12/2026)."""
+        params: dict = {"chat_id": chat_id, "photo": file_id}
+        if caption:
+            params["caption"] = caption[:1024]
+        return self._call("sendPhoto", params)
+
+    def send_document(self, chat_id: int, file_id: str, caption: str = "") -> dict:
+        """Reenvia um documento pelo file_id (comprovante em arquivo)."""
+        params: dict = {"chat_id": chat_id, "document": file_id}
+        if caption:
+            params["caption"] = caption[:1024]
+        return self._call("sendDocument", params)
+
     def edit_message_reply_markup(self, chat_id: int, message_id: int, reply_markup: dict) -> dict:
         return self._call(
             "editMessageReplyMarkup",

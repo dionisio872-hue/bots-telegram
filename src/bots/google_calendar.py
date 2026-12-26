@@ -247,3 +247,21 @@ class GoogleCalendarAdapter:
             created = json.loads(resp.read().decode("utf-8"))
         self._cache = None  # a agenda mudou: invalida a leitura cacheada
         return created
+
+    def get_event(self, event_id: str, calendar_id: str = "") -> dict:
+        """Leitura de volta (método 1 da estratégia de 5 métodos,
+        25/12/2026): relê o evento recém-criado pelo id. Sem esta
+        confirmação, a criação NÃO conta como entregue — quem chama
+        registra o canal calendário como falho no alerta."""
+        if not event_id:
+            raise CalendarUnavailable("Leitura de volta sem event_id.")
+        token = self._auth.access_token()
+        cal_id = calendar_id or self._calendar_ids[0]
+        url = (
+            f"{API_BASE}/calendars/{urllib.parse.quote(cal_id, safe='')}"
+            f"/events/{urllib.parse.quote(event_id, safe='')}"
+        )
+        data = self._http(url, None, {"Authorization": f"Bearer {token}"})
+        if not data or data.get("status") == "cancelled":
+            raise CalendarUnavailable(f"Evento {event_id} não confirmado na leitura de volta.")
+        return data
