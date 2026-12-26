@@ -94,13 +94,28 @@ class BotResponder:
         else:
             self._send(chat_id, out.text)
 
-    def handle_text(self, chat_id: int, text: str, language_code: str | None = None) -> None:
-        out = self.service.reply_full(chat_id, text, language_code)
+    def handle_text(
+        self,
+        chat_id: int,
+        text: str,
+        language_code: str | None = None,
+        chat_type: str = "private",
+    ) -> None:
+        out = self.service.reply_full(chat_id, text, language_code, chat_type=chat_type)
         self._deliver(chat_id, out)
 
-    def handle_media(self, chat_id: int, kind: str, language_code: str | None = None) -> None:
-        answer = self.service.reply_media(chat_id, kind, language_code)
-        self._send(chat_id, answer)
+    def handle_media(
+        self,
+        chat_id: int,
+        kind: str,
+        language_code: str | None = None,
+        file_id: str | None = None,
+        chat_type: str = "private",
+    ) -> None:
+        out = self.service.handle_media(
+            chat_id, kind, file_id=file_id, chat_type=chat_type, language_code=language_code
+        )
+        self._deliver(chat_id, out)
 
     def handle_callback(
         self,
@@ -109,8 +124,11 @@ class BotResponder:
         callback_query_id: str = "",
         message_id: int | None = None,
         language_code: str | None = None,
+        chat_type: str = "private",
     ) -> None:
-        out = self.service.handle_callback(chat_id, data, callback_query_id, message_id, language_code)
+        out = self.service.handle_callback(
+            chat_id, data, callback_query_id, message_id, language_code, chat_type=chat_type
+        )
         if out is not None:
             self._deliver(chat_id, out)
 
@@ -132,6 +150,18 @@ class WebhookDispatcher:
         """
         return {
             org_id: responder.service.ai_health.snapshot()
+            for org_id, responder in self.responders.items()
+        }
+
+    def alertas(self) -> dict:
+        """Alertas de agendamento pendentes por bot para o /healthz
+        (método 3 da estratégia de entrega, 25/12/2026): a vigia do
+        Muse lê esta seção e despacha os métodos 4 (WhatsApp
+        gravíssimo) e 5 (e-mail + Agenda Mensal), com deduplicação
+        por id. Formato por org_id: lista de {"id", "tipo", "resumo",
+        "criado_em", "canais_ok", "critico"} — janela de 48h."""
+        return {
+            org_id: responder.service.pending_alerts()
             for org_id, responder in self.responders.items()
         }
 
@@ -170,6 +200,7 @@ class WebhookDispatcher:
                 cq.get("id") or "",
                 cmsg.get("message_id"),
                 (cq.get("from") or {}).get("language_code"),
+                cchat.get("type") or "private",
             )
             if defer:
                 threading.Thread(target=self._safe_dispatch, args=(responder, payload), daemon=True).start()
@@ -184,13 +215,28 @@ class WebhookDispatcher:
             return WebhookResult(200, {"ok": True, "ignored": True})
 
         chat_id = chat["id"]
+        chat_type = chat.get("type") or "private"
         language_code = (msg.get("from") or {}).get("language_code")
         text = msg.get("text") or msg.get("caption") or ""
         kind = "" if text else (media_kind(msg) or "")
         if not text and not kind:
             return WebhookResult(200, {"ok": True, "ignored": True})
 
-        payload = ("media", chat_id, kind, language_code) if kind else ("text", chat_id, text, language_code)
+        # file_id da mídia: maior foto ou documento — é o que permite
+        # o comprovante do sinal chegar ao fluxo (25/12/2026).
+        file_id = None
+        photos = msg.get("photo") or []
+        if photos:
+            file_id = (photos[-1] or {}).get("file_id")
+        document = msg.get("document") or {}
+        if document.get("file_id"):
+            file_id = document["file_id"]
+
+        payload = (
+            ("media", chat_id, kind, language_code, file_id, chat_type)
+            if kind
+            else ("text", chat_id, text, language_code, chat_type)
+        )
         if defer:
             threading.Thread(target=self._safe_dispatch, args=(responder, payload), daemon=True).start()
         else:
@@ -202,14 +248,14 @@ class WebhookDispatcher:
         try:
             kind = payload[0]
             if kind == "callback":
-                _, chat_id, data, cq_id, message_id, language_code = payload
-                responder.handle_callback(chat_id, data, cq_id, message_id, language_code)
+                _, chat_id, data, cq_id, message_id, language_code, chat_type = payload
+                responder.handle_callback(chat_id, data, cq_id, message_id, language_code, chat_type)
             elif kind == "media":
-                _, chat_id, media, language_code = payload
-                responder.handle_media(chat_id, media, language_code)
+                _, chat_id, media, language_code, file_id, chat_type = payload
+                responder.handle_media(chat_id, media, language_code, file_id, chat_type)
             else:
-                _, chat_id, text, language_code = payload
-                responder.handle_text(chat_id, text, language_code)
+                _, chat_id, text, language_code, chat_type = payload
+                responder.handle_text(chat_id, text, language_code, chat_type)
         except Exception:  # noqa: BLE001 — erro de IA/rede não pode virar retry do Telegram
             log.exception("Erro ao processar update (chat %s)", payload[1] if len(payload) > 1 else "?")
 

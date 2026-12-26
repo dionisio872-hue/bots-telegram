@@ -23,9 +23,14 @@ dispatcher = build_dispatcher()
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802 (API do http.server)
         if self.path == "/healthz":
-            # "ok" continua true mesmo com a IA fora: quem lê a seção
-            # "ai" é a vigia do Muse (alerta de WhatsApp do plano).
-            payload = {"ok": True, "ai": dispatcher.ai_health()}
+            # "ok" continua true mesmo com a IA fora: quem lê as seções
+            # "ai" (saúde da IA) e "alertas" (agendamentos pendentes —
+            # estratégia de entrega de 25/12/2026) é a vigia do Muse.
+            payload = {
+                "ok": True,
+                "ai": dispatcher.ai_health(),
+                "alertas": dispatcher.alertas(),
+            }
             self._respond(200, json.dumps(payload).encode("utf-8"))
         else:
             self._respond(404, b'{"ok": false}')
