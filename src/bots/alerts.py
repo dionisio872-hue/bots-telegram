@@ -146,6 +146,26 @@ class AlertDispatcher:
     def outbox(self) -> AlertOutbox:
         return self._outbox
 
+    def _deliver_media(
+        self, file_id: str, kind: str, caption: str, attempts: int = 3
+    ) -> tuple[bool, int]:
+        """Encaminha a mídia (comprovante) ao Jonathan com até
+        `attempts` tentativas — mesma régua do texto. Sucesso = a
+        chamada não levantou exceção E não devolveu False. Devolve
+        (ok, tentativas_usadas); a falha é registrada por quem chama,
+        nunca silenciosa."""
+        used = 0
+        for _ in range(max(1, attempts)):
+            used += 1
+            try:
+                result = self._media(file_id, kind, caption)  # type: ignore[misc]
+            except Exception:  # noqa: BLE001 — tenta de novo; o resultado é do chamador
+                log.exception("Tentativa %d de encaminhar a mídia do alerta falhou", used)
+                continue
+            if result is not False:
+                return True, used
+        return False, used
+
     def dispatch(
         self,
         *,
@@ -158,26 +178,42 @@ class AlertDispatcher:
     ) -> dict:
         """Envia o alerta ao Jonathan (Telegram, até 3 tentativas) e,
         se `media` = (file_id, kind) vier junto, encaminha a mídia
-        (comprovante) com a mesma régua. Registra TUDO na outbox e
-        devolve o alerta gravado (com `canais` preenchido).
+        (comprovante). Registra TUDO na outbox e devolve o alerta
+        gravado (com `canais` preenchido).
+
+        Com mídia, a notificação sai UMA vez só: a legenda da foto/
+        documento encaminhado CARREGA o texto completo do alerta —
+        mandar também a mensagem de texto avulsa duplicava a
+        notificação (prova ao vivo de 25/12/2026 22:17: o Jonathan
+        recebeu "[Los Hombres] Comprovante do sinal recebido pelo
+        bot" duas vezes, idênticas). Se o encaminhamento da mídia
+        falhar nas 3 tentativas, o texto avulso entra como reserva —
+        o alerta chega de qualquer jeito, com o canal do comprovante
+        marcado False e crítico forçado.
 
         `critico` é forçado quando algum canal direto falha — a vigia
         trata crítico com prioridade (métodos 4 e 5).
         """
         canais = dict(canais or {})
-        ok_tg, tentativas = deliver_with_retries(self._notify, texto, attempts=3)
-        canais["telegram"] = ok_tg
         if media is not None and self._media is not None:
             file_id, kind = media
-            try:
-                result = self._media(file_id, kind, texto)
-                canais["comprovante"] = result is not False
-            except Exception:  # noqa: BLE001 — registrado no alerta, nunca silencioso
-                log.exception("Falha ao encaminhar a mídia do alerta ao Jonathan")
+            ok_media, tentativas = self._deliver_media(file_id, kind, texto)
+            canais["comprovante"] = ok_media
+            if ok_media:
+                # A legenda da mídia É a notificação (Telegram entregue).
+                canais["telegram"] = True
+            else:
+                ok_tg, tentativas_txt = deliver_with_retries(
+                    self._notify, texto, attempts=3
+                )
+                canais["telegram"] = ok_tg
+                tentativas = max(tentativas, tentativas_txt)
+        else:
+            ok_tg, tentativas = deliver_with_retries(self._notify, texto, attempts=3)
+            canais["telegram"] = ok_tg
+            if media is not None:
                 canais["comprovante"] = False
-        elif media is not None:
-            canais["comprovante"] = False
-        if not ok_tg or canais.get("comprovante") is False:
+        if not canais.get("telegram") or canais.get("comprovante") is False:
             critico = True
         alert = self._outbox.add(
             {
